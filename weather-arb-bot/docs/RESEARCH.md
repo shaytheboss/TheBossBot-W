@@ -58,7 +58,11 @@ The short version. Each line points to the entries behind it.
    the next). Any rule must be re-checked on new data.
 9. **Settlement:** with the correct station, METAR (hourly + SPECI, rounded) matches
    the settled bucket on 98.7% of days. Hong Kong settles on HKO headquarters,
-   not the airport the bot reads (15% match) — not fixed. (§4)
+   not the airport the bot reads (15% match) — not fixed. (§4) **Since at least
+   2 Nov the rules count routine METARs only — SPECI does not count** — in tenths
+   of °C from the T-group; counting SPECI changed the settled value on 2 of 113
+   station-days (1.8%). The rules name **EGLC** for London and **KDEN** for Denver;
+   the bot's neighbour table was built on EGLL and KBKF. **Open.** (R-2026-11-28b)
 10. **Information the market does not have yet is the only edge with evidence:**
     nearby stations lead the market by ~10–30 minutes (paper test live since
     #135). On 26.11 the market was faster than the neighbours in Asia. (R-2026-11-26a)
@@ -72,7 +76,9 @@ The short version. Each line points to the entries behind it.
 12. **Polymarket moved resolution from Wunderground to the weather.gov time series**
     (#129, Oct 2026). Several guards were built on "resolves on Wunderground"
     (WU-anchored bias, WU-confirmed locks, the intraday running max scraped from
-    WU) and have not been re-checked since. **Open.**
+    WU) and have not been re-checked since. **Open.** By November the rules had
+    moved again: routine METARs on aviationweather.gov, with Wunderground only as
+    the fallback if no METAR is published (R-2026-11-28b).
 
 The full May–November record — 143 findings, 56 incidents, 33 things tried and
 reverted, and 23 places where sources conflict — is in
@@ -283,6 +289,49 @@ reverted, and 23 places where sources conflict — is in
   (t −0.25) — the window stays closed. 0x9506… +$6,377 (16.6%), event day, buying
   01:00–05:00 local; copy +1 h +7.2¢ (t 1.52, not significant) — watch. The
   "NO near 99¢" bots earn ~0% on temperature markets.
+- **Status:** adopted (research only; nothing trades).
+
+### R-2026-11-28b · The settlement rules as written in November
+- **Question:** what exactly settles each market now, and does the bot read it?
+  (Found while building Adama's station folder.)
+- **Data:** descriptions of the 1,165 closed temperature events, 2–26 Nov (Gamma);
+  aviationweather.gov METARs for the 48 settlement airports, last 96 h (to 28.11).
+- **The rule (every city except Hong Kong, unchanged 2–26 Nov):** the highest
+  temperature in the hourly T-group remark of any **routine** METAR on the
+  station's local date, in tenths of °C ("a report whose line begins with SPECI …
+  does not count"); body temperature in whole °C if a report lacks the T-group;
+  converted to °F where the buckets are °F, rounded half up. Source:
+  `aviationweather.gov/api/data/metar`; Wunderground only if no METAR is published
+  by 23:59 ET the next day. Hong Kong: HKO "Absolute Daily Max", Daily Extract.
+- **Stations:** London **EGLC** (24/24 events), Denver **KDEN** (24/24), New York
+  KLGA, Houston KHOU, Dallas KDAL. The bot's neighbour table
+  (`app/nearby/stations.py`, built 16 Nov from the live city rows) is keyed on
+  **EGLL** and **KBKF**, and the seed has London as EGLL. §4 lists KBKF as Denver's
+  rules station in late October, so Denver's rule may have changed since then.
+- **SPECI, measured** (`research/scripts/15_speci_vs_routine_max.py`, 96 h): 113
+  complete station-days, 31 with at least one SPECI; counting SPECI changed the
+  settled whole-degree value on **2 of 113 (1.8%)**, both one degree higher
+  (KATL 25.11: 47→48°F; KLGA 26.11: 53→54°F, from a SPECI with no T-group, 12°C
+  whole). Four days only — small. It fits the 1.3% residual mismatch in §1 item 9.
+- **Why it matters:** the bot's METAR collector stores whichever report is latest
+  when it polls (`app/collectors/metar_collector.py`, `data[0]`, no `metarType`
+  filter), so SPECI reports enter its running max. On those days it can treat
+  a bucket as reached when the settled value has not reached it — exactly the
+  case of locks declared when the max "only touched the edge" (§1 item 11).
+  Hypothesis, not measured.
+- **Decision:** none yet — needs the owner. Candidates: (1) check the station audit
+  for London and Denver on the admin screen; (2) measure SPECI-only maxima against
+  the settled intraday lock bets; (3) if confirmed, ignore SPECI in the running max.
+- **Status:** open.
+
+### R-2026-11-28c · The team
+- **What:** specialist subagents with the main session as manager
+  (`docs/team/README.md`): **Adama** (geography; measured station table for all 49
+  settlement stations and 110 neighbours, plus per-station terrain notes marked
+  "not measured"), **Mr. Mispar** (statistics; `docs/team/mispar/stats_toolkit.py`,
+  self-checked, and the evidence standard `methods.md`), **the Challenger**
+  (attack playbook built from this file, and a log of challenges and outcomes),
+  alongside the scheduled Researcher.
 - **Status:** adopted (research only; nothing trades).
 
 ### Smaller findings this phase
