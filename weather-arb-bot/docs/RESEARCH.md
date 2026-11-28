@@ -399,8 +399,29 @@ reverted, and 23 places where sources conflict — is in
 - **Also seen:** Lucknow's reference station is the literal text "ICAO" (the bot polls
   a METAR for "ICAO" every 5 minutes; harmless, but should be cleared). Hong Kong
   reads VHHH (known, §1 item 9).
-- **Decision:** fix proposed to the owner (seed must not overwrite station fields;
-  seed values corrected). **Status:** open.
+- **Owner's full screenshot (28.11, 48 rows):** 43 cities on the rules' station;
+  New York KNYC, Houston KIAH, Dallas KDFW, London EGLL wrong as predicted; Hong
+  Kong VHHH (known); Lucknow reference "ICAO"; **Moscow missing** (24 Moscow events
+  in November).
+- **Fix (owner approved 28.11; Challenger C-2026-11-28b "survives with
+  conditions"):** the seed only inserts missing cities and fills empty fields —
+  never overwrites; seed values corrected; migration `036_settlement_stations`
+  moves the four rows once (guarded by the old value; old primary kept as the
+  reference; Wunderground URL follows) and clears Lucknow's "ICAO"; Moscow added
+  (UUWW, Europe/Moscow) **blacklisted and with intraday off** until it has ~5 days
+  of history. In November UUWW's SPECI never raised its daily max (0/25 days),
+  so the SPECI concern does not apply there. Checked on a real Postgres 16 loaded
+  with the 48 live rows: after `alembic upgrade head` and the new seed, all 49
+  cities read the rules' station (HK aside); a second seed changes nothing.
+- **After deploy, expect:** London has no EGLC history (it was never collected), so
+  its bias is the +1.5°F default for ~5 days and its running max starts at the
+  deploy — deploy at London night (≈ 02:00–09:00 Israel) or ignore London intraday
+  that day. New York, Houston and Dallas have full history (the right stations were
+  their references). Positions open in those four cities are re-estimated on the
+  new station — possible exit alerts. The nearby paper test drops London and gains
+  New York, Houston and Dallas: do not pool its data across the deploy.
+- **Status:** adopted when PR #148 is merged and deployed (deploy time to be noted
+  here).
 
 ### R-2026-11-28c · The team
 - **What:** specialist subagents with the main session as manager

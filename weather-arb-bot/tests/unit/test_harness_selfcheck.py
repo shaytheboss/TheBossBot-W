@@ -340,11 +340,12 @@ class TestDataFixtures:
         assert len(cities.CITIES) == len(SEED)
         assert [c.name for c in cities.CITIES] == [s[0] for s in SEED]
 
-    def test_nyc_resolves_on_knyc_not_the_airport(self, cities):
-        """Polymarket settles NYC on Central Park. Hard-coding KLGA anywhere
-        is a resolution bug, so the fixture pins the real station."""
-        assert cities.NYC.primary_icao == "KNYC"
-        assert cities.NYC.reference_icao == "KLGA"
+    def test_nyc_resolves_on_laguardia_not_central_park(self, cities):
+        """The November 2026 rules settle NYC on LaGuardia (KLGA); Central Park
+        (KNYC) gave the settled bucket on 10 of 24 days (R-2026-11-28e). The
+        fixture pins the rules' station and keeps KNYC as the reference."""
+        assert cities.NYC.primary_icao == "KLGA"
+        assert cities.NYC.reference_icao == "KNYC"
 
     def test_city_rows_build_against_the_real_model(self, austin):
         from app.models.city import City

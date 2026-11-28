@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import select
 
 import app.nearby.job as job
+from app.models.city import City
 from app.models.market import Market
 from app.models.metar import MetarObservation
 from app.nearby.stations import NEARBY, neighbours
@@ -19,6 +20,8 @@ from tests.mocks import weather_payloads as wx
 # 20:06 UTC = 14:06 in Austin (CST) — inside the window; 20:06 in London — outside.
 T = datetime(2026, 11, 16, 20, 6, tzinfo=timezone.utc)
 AUSTIN_NB = neighbours("KAUS")
+DAL = city_fixtures.icao("Dallas")     # KDAL since R-2026-11-28e: a station with neighbours
+DALLAS_NB = neighbours(DAL)
 
 
 def _batch(icaos, temp_c=22.0, at=T - timedelta(minutes=13)):
@@ -66,12 +69,25 @@ class TestWhoAndWhen:
 
     @pytest.mark.asyncio
     async def test_one_request_for_the_cities_inside_their_window(self, http, world):
+        wanted = set(AUSTIN_NB) | set(DALLAS_NB)
+        assert DALLAS_NB, "the rules' Dallas station has neighbours"
+        http.add(wx.METAR, json=_batch(sorted(wanted)))
+        stats = await _run(world)
+        assert http.count(wx.METAR) == 1, "Austin and Dallas share one request"
+        assert set(http.param(wx.METAR, "ids").split(",")) == wanted, \
+            "London is outside its window (and EGLC has no neighbours)"
+        assert stats["cities"] == 2 and stats["stations"] == len(wanted) and stats["stored"] == len(wanted)
+
+    @pytest.mark.asyncio
+    async def test_a_city_whose_station_has_no_neighbours_adds_nothing(self, http, world):
+        async with world() as db:
+            dallas = await db.get(City, city_fixtures.get("Dallas").id)
+            dallas.primary_icao = "KDFW"          # the station the old seed kept restoring
+            await db.commit()
         http.add(wx.METAR, json=_batch(AUSTIN_NB))
         stats = await _run(world)
-        assert http.count(wx.METAR) == 1
-        assert set(http.param(wx.METAR, "ids").split(",")) == set(AUSTIN_NB), \
-            "London is outside its window; Dallas's station has no neighbours"
-        assert stats["cities"] == 1 and stats["stations"] == 5 and stats["stored"] == 5
+        assert set(http.param(wx.METAR, "ids").split(",")) == set(AUSTIN_NB)
+        assert stats["cities"] == 1
 
     @pytest.mark.asyncio
     async def test_outside_every_window_nothing_is_fetched(self, http, world):
@@ -81,8 +97,8 @@ class TestWhoAndWhen:
     @pytest.mark.asyncio
     async def test_no_open_market_nothing_is_fetched(self, http, world):
         async with world() as db:
-            m = await db.get(Market, 1)
-            m.resolved = True
+            for m in (await db.execute(select(Market))).scalars().all():
+                m.resolved = True
             await db.commit()
         stats = await _run(world)
         assert http.count() == 0 and stats["stations"] == 0
@@ -136,7 +152,7 @@ class TestExport:
         from tests.flow.test_model_run_values import _body
         now = datetime.now(timezone.utc).replace(microsecond=0)
         async with world() as db:
-            for icao in ("KAUS", AUSTIN_NB[0], "KDFW"):
+            for icao in ("KAUS", AUSTIN_NB[0], DAL):
                 db.add(MetarObservation(icao=icao, observed_at=now - timedelta(hours=2), temperature_f=70.0))
             db.add(MetarObservation(icao="KAUS", observed_at=now - timedelta(days=20), temperature_f=60.0))
             await db.commit()
@@ -145,5 +161,5 @@ class TestExport:
         assert lines[0] == "observed_at,icao,city,role,temperature_f,wind_direction,wind_speed_kt"
         got = {(ln.split(",")[1], ln.split(",")[3]) for ln in lines[1:]}
         assert ("KAUS", "settlement") in got and (AUSTIN_NB[0], "nearby") in got
-        assert ("KDFW", "settlement") in got, "Dallas's own station (fixture) is exported"
+        assert (DAL, "settlement") in got, "Dallas's own station (fixture) is exported"
         assert len(lines) == 4, "the reading from 20 days ago is outside the window"

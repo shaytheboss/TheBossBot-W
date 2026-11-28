@@ -30,3 +30,22 @@ Format:
   parked. Manager's check of the Challenger's cheapest test: halves flip sign
   with and without Mexico City → item 2 parked.
 - Outcome (later): —
+
+### C-2026-11-28b · Fill-only seed, migration 036 for four stations, add Moscow
+- Plan: seed stops overwriting station fields; seed values corrected; one-time
+  guarded migration for New York, Houston, Dallas, London (+ Lucknow "ICAO");
+  Moscow added.
+- Main objections: London has no EGLC history — bias default and an empty running
+  max on deploy day (serious, temporary); Moscow should start blacklisted with
+  intraday off — most SPECIs, no history (serious, partly speculative); possible
+  exit alerts on open positions after the switch; nearby paper test changes cities
+  at deploy; a URL already on the new station would be replaced by the short form;
+  a meaningless `count("EGLL") == 0` test.
+- Verdict: **survives with conditions** — Moscow blacklisted + intraday off;
+  deploy at London night or warn; keep URLs already on the new station; fix the
+  test; note the deploy time.
+- Manager's actions: all conditions applied (Moscow flags; URL kept when already
+  on the new station, London given the seed's London City URL; tests use the
+  fixture's stations). Cheapest test run: UUWW SPECI raised the daily max on 0/25
+  November days. EGLC backfill not built — the owner is told instead.
+- Outcome (later): —

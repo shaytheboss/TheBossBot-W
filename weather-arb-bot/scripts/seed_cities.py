@@ -1,10 +1,11 @@
-"""Seed the 12 Polymarket weather cities into the database.
+"""Seed the Polymarket weather cities listed in app/utils/seed.py.
 
 Run once after migrations:
   python -m scripts.seed_cities
 
-Idempotent — matches existing rows by NAME (not ICAO), so primary_icao can be
-updated for cities like NYC (KLGA -> KNYC).
+Idempotent — matches existing rows by NAME; inserts missing cities and fills
+empty fields, never overwrites a value already set (stations are changed on
+the admin screen or by a data migration).
 
 On Railway, cities are seeded automatically at startup via app/utils/seed.py.
 This script is for local one-off runs only.

@@ -90,7 +90,8 @@ def rows(*names: str) -> list:
 DEFAULT = BY_NAME["Austin"]
 
 # NYC earns a named constant because its resolution station is a documented
-# trap — Polymarket settles NYC on KNYC (Central Park), not the airport KLGA.
+# trap — the November 2026 rules settle NYC on LaGuardia (KLGA), not Central
+# Park (KNYC), and the old seed kept resetting it to KNYC (R-2026-11-28e).
 # Any test about station choice should use this rather than a literal.
 NYC = BY_NAME["New York"]
 
