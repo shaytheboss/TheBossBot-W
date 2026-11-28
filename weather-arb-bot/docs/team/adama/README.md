@@ -21,6 +21,9 @@ Observatory headquarters. If Polymarket changes a station, update `SETTLEMENT` i
 
 ## Open questions (found while building this folder, 2026-11-28)
 
+0. **Answered and fixed 28.11 (R-2026-11-28e, migration 036):** the live rows read London EGLL and Houston
+   KIAH (owner's screenshot), Denver KDEN (correct). The start-up seed resets
+   London, New York, Houston and Dallas to non-rules stations on every deploy.
 1. **London and Denver: the bot may be reading the wrong station.** The rules
    settle London on **EGLC** (London City) and Denver on **KDEN** (all 24 events
    each, 2–26 Nov). The bot's neighbour table (`app/nearby/stations.py`, generated

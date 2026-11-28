@@ -15,4 +15,37 @@ Format:
 
 ---
 
-*No challenges yet. The team was set up on 2026-11-28.*
+### C-2026-11-28a · Routine-only daily max; no SPECI strategy; London/Denver audit
+- Plan: (1) the bot's daily max counts routine METARs only; (2) no SPECI trading
+  strategy; (3) check London (EGLC) and Denver (KDEN) in the station audit.
+- Main objections: locks run through Wunderground's high, which may include SPECI,
+  so a METAR-only fix may not change lock decisions (serious); the daily max is
+  computed in ≥5 places — filter the max queries only, not the parser or the
+  nearby job (serious); polling only the latest report can lose a routine report
+  behind a quick SPECI (minor); +1-minute "edges" are look-ahead (minor); item 3 is
+  probably worth more than item 1, and the bias resets on a station switch.
+- Verdict: **survives with conditions** — item 3 first, with bias backfill; item 1
+  only after checking WU on one of the 7 days, with one shared filter, `hours=2`,
+  and a flow test replaying Chicago 6.11 (no lock) plus the failure case; item 2
+  parked. Manager's check of the Challenger's cheapest test: halves flip sign
+  with and without Mexico City → item 2 parked.
+- Outcome (later): —
+
+### C-2026-11-28b · Fill-only seed, migration 036 for four stations, add Moscow
+- Plan: seed stops overwriting station fields; seed values corrected; one-time
+  guarded migration for New York, Houston, Dallas, London (+ Lucknow "ICAO");
+  Moscow added.
+- Main objections: London has no EGLC history — bias default and an empty running
+  max on deploy day (serious, temporary); Moscow should start blacklisted with
+  intraday off — most SPECIs, no history (serious, partly speculative); possible
+  exit alerts on open positions after the switch; nearby paper test changes cities
+  at deploy; a URL already on the new station would be replaced by the short form;
+  a meaningless `count("EGLL") == 0` test.
+- Verdict: **survives with conditions** — Moscow blacklisted + intraday off;
+  deploy at London night or warn; keep URLs already on the new station; fix the
+  test; note the deploy time.
+- Manager's actions: all conditions applied (Moscow flags; URL kept when already
+  on the new station, London given the seed's London City URL; tests use the
+  fixture's stations). Cheapest test run: UUWW SPECI raised the daily max on 0/25
+  November days. EGLC backfill not built — the owner is told instead.
+- Outcome (later): —

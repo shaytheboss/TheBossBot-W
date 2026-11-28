@@ -15,6 +15,8 @@ from tests.mocks import sqlite_compat
 from tests.mocks import weather_payloads as wx
 
 T0 = datetime(2026, 11, 16, 15, 3, tzinfo=timezone.utc)
+DAL = city_fixtures.icao("Dallas")     # the fixture's station, not a literal (KDAL since R-2026-11-28e)
+LON = city_fixtures.icao("London")
 
 
 def _readings(start: datetime, temps_c, metar_every: int = 12):
@@ -59,12 +61,12 @@ class TestRecording:
     @pytest.mark.asyncio
     async def test_it_stores_every_reading_of_the_us_stations_only(self, http, world):
         _route(http, "KAUS", _readings(T0, [9, 9, 10, 10.6]))
-        _route(http, "KDFW", _readings(T0, [11, 12]))
+        _route(http, DAL, _readings(T0, [11, 12]))
         stats = await _run(world, T0)
         rows = await _stored(world)
         assert stats["stations"] == 2 and stats["stored"] == 6 and stats["errors"] == 0
-        assert {r.icao for r in rows} == {"KAUS", "KDFW"}
-        assert http.count("EGLL") == 0, "London is not on api.weather.gov — never asked"
+        assert {r.icao for r in rows} == {"KAUS", DAL}
+        assert http.count(LON) == 0, "London is not on api.weather.gov — never asked"
         kaus = [r for r in rows if r.icao == "KAUS"]
         assert [r.temperature_c for r in kaus] == [9, 9, 10, pytest.approx(10.6)]
         assert [r.is_metar for r in kaus] == [True, False, False, False]
@@ -74,7 +76,7 @@ class TestRecording:
     async def test_the_next_run_adds_only_what_is_new(self, http, world):
         first = _readings(T0, [9, 10])
         _route(http, "KAUS", first)
-        _route(http, "KDFW", [])
+        _route(http, DAL, [])
         await _run(world, T0)
         later = first + [(T0 + timedelta(minutes=5), 11, False)]
         http.prepend(f"{wx.NWS_OBS}/KAUS/observations", json=wx.nws_observations("KAUS", later))
@@ -85,7 +87,7 @@ class TestRecording:
     @pytest.mark.asyncio
     async def test_a_missing_temperature_is_kept_as_null(self, http, world):
         _route(http, "KAUS", [(T0, None, False)])
-        _route(http, "KDFW", [])
+        _route(http, DAL, [])
         await _run(world, T0)
         (r,) = await _stored(world)
         assert r.temperature_c is None and r.qc == "Z"
@@ -93,10 +95,10 @@ class TestRecording:
     @pytest.mark.asyncio
     async def test_one_failing_station_does_not_stop_the_others(self, http, world):
         http.add(f"{wx.NWS_OBS}/KAUS/observations", status=404, json={"title": "Not Found"})
-        _route(http, "KDFW", _readings(T0, [12]))
+        _route(http, DAL, _readings(T0, [12]))
         stats = await _run(world, T0)
         assert stats["errors"] == 1 and stats["stored"] == 1
-        assert [r.icao for r in await _stored(world)] == ["KDFW"]
+        assert [r.icao for r in await _stored(world)] == [DAL]
 
     @pytest.mark.asyncio
     async def test_old_rows_are_pruned_at_midnight(self, http, world):
@@ -105,7 +107,7 @@ class TestRecording:
                                   is_metar=True, fetched_at=T0 - timedelta(days=61)))
             await db.commit()
         _route(http, "KAUS", [])
-        _route(http, "KDFW", [])
+        _route(http, DAL, [])
         await _run(world, T0.replace(hour=0, minute=3))
         assert await _stored(world) == []
 
@@ -118,7 +120,7 @@ class TestRecording:
     @pytest.mark.asyncio
     async def test_the_scheduled_job_runs_and_reports(self, http, world):
         _route(http, "KAUS", _readings(datetime.now(timezone.utc), [9]))
-        _route(http, "KDFW", [])
+        _route(http, DAL, [])
         await job.job_record_nws_observations()
         assert job.LAST_RUN["stored"] == 1 and len(await _stored(world)) == 1
 

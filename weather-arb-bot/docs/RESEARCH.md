@@ -60,9 +60,11 @@ The short version. Each line points to the entries behind it.
    the settled bucket on 98.7% of days. Hong Kong settles on HKO headquarters,
    not the airport the bot reads (15% match) — not fixed. (§4) **Since at least
    2 Nov the rules count routine METARs only — SPECI does not count** — in tenths
-   of °C from the T-group; counting SPECI changed the settled value on 2 of 113
-   station-days (1.8%). The rules name **EGLC** for London and **KDEN** for Denver;
-   the bot's neighbour table was built on EGLL and KBKF. **Open.** (R-2026-11-28b)
+   of °C from the T-group. That reading reproduced **1142/1142** settled November
+   buckets; counting SPECI as well (as the bot does) got 7 wrong (~9 city-days a
+   month). The market prices SPECI crossings about right — nothing to trade. The
+   rules name **EGLC** for London and **KDEN** for Denver; the bot's neighbour table
+   was built on EGLL and KBKF. **Open.** (R-2026-11-28b, d)
 10. **Information the market does not have yet is the only edge with evidence:**
     nearby stations lead the market by ~10–30 minutes (paper test live since
     #135). On 26.11 the market was faster than the neighbours in Asia. (R-2026-11-26a)
@@ -308,11 +310,15 @@ reverted, and 23 places where sources conflict — is in
   (`app/nearby/stations.py`, built 16 Nov from the live city rows) is keyed on
   **EGLL** and **KBKF**, and the seed has London as EGLL. §4 lists KBKF as Denver's
   rules station in late October, so Denver's rule may have changed since then.
-- **SPECI, measured** (`research/scripts/15_speci_vs_routine_max.py`, 96 h): 113
-  complete station-days, 31 with at least one SPECI; counting SPECI changed the
-  settled whole-degree value on **2 of 113 (1.8%)**, both one degree higher
-  (KATL 25.11: 47→48°F; KLGA 26.11: 53→54°F, from a SPECI with no T-group, 12°C
-  whole). Four days only — small. It fits the 1.3% residual mismatch in §1 item 9.
+- **SPECI, measured** (`research/scripts/15_speci_vs_routine_max.py`, 96 h to
+  28.11): 144 complete station-days, 40 with at least one SPECI; counting SPECI
+  changed the settled whole-degree value on **1 of 144 (0.7%)** — KLGA 26.11:
+  53→54°F, from a SPECI with no T-group (12°C whole, routine max 11.7°C).
+  *Correction:* the first run reported 2 of 113 (1.8%) including KATL 25.11; it
+  asked for four stations per request and the API silently stops at 400 records,
+  so reports were missing (KATL's 16:52 routine at 8.9°C among them). Found by
+  Mr. Mispar's cross-check; the script now asks one station at a time. The full
+  November check is R-2026-11-28d.
 - **Why it matters:** the bot's METAR collector stores whichever report is latest
   when it polls (`app/collectors/metar_collector.py`, `data[0]`, no `metarType`
   filter), so SPECI reports enter its running max. On those days it can treat
@@ -323,6 +329,99 @@ reverted, and 23 places where sources conflict — is in
   for London and Denver on the admin screen; (2) measure SPECI-only maxima against
   the settled intraday lock bets; (3) if confirmed, ignore SPECI in the running max.
 - **Status:** open.
+
+### R-2026-11-28d · SPECI: settlement check on all of November, and a trading test (team review)
+- **Question:** is "routine METARs only" exactly the rule; how often does counting
+  SPECI (as the bot does) give the wrong bucket; does the market misprice SPECI?
+- **Data:** every closed temperature market 2–26 Nov except Hong Kong (1,142 city-days,
+  48 airports); November METARs from aviationweather.gov history (`date=`+`hours=`,
+  one station, 4-day windows); 1-minute mids from `ph/`.
+  Scripts `16_` (check), `17_` (Mr. Mispar's statistics), `18_`/`19_` (Adama's counts).
+- **Rule:** routine-only reproduced the settled bucket on **1142/1142** (error ≤ 0.32%,
+  95%); counting SPECI too: 1135/1142. The 7 days where the two differ all went to
+  routine-only (p = 0.016). Station, T-group tenths and half-up rounding confirmed.
+- **Exposure:** 7/1142 → **≈ 8.8 affected city-days a month (95% 3.6–18.1)** across 48
+  cities, November rate. The bot only sees a SPECI if it is the latest report when it
+  polls (every 5 min), and per the Challenger only 2–3 of the 7 fell inside its 70–88¢
+  entry window — so ~2 bets a month at November's rate, likely more in convective
+  seasons.
+- **Why SPECIs run warm (Adama, from the raw reports):** they are triggered by the same
+  events that make short warm spikes — cloud breaking (Houston 3.11, Chicago 6.11),
+  gusts ahead of rain (NYC 12.11), a front at midnight (Ankara 24.11) — or they are a
+  rounding artifact: a SPECI without a T-group reports whole °C (Atlanta 4.11: "22"
+  vs routine 21.7°C). Mexico City (226 SPECI of 893 reports) and Cape Town (68/729)
+  appear to send a SPECI when the temperature jumps ~2°C (+2/+3°C in 59 MMMX SPECIs;
+  national practice not checked); they inflate crossings but rarely move the final
+  bucket. The half-hourly European/Asian stations sent none in this feed.
+- **Trading test:** the 7 days look dramatic (losing bucket bid to 55–96¢ within 5 min)
+  but were picked on the outcome. Over all 114 real-time SPECI crossings (42 in
+  Mexico City): the crossed-into bucket was priced 0.229 at +5 min and won 25%
+  (+2.6¢ at the mid, t 0.80); the routine-max bucket 0.051, won 4% (−0.8¢, t −0.38).
+  Largest |t| of 20 slices 1.46 vs 2.12 expected by chance; Holm p = 1.0. Halves flip
+  sign (crossed-into: −2.7¢ then +7.5¢; routine-max: +3.6¢ then −4.8¢). +1-minute
+  results are look-ahead (observation time ≠ publication time). A +3¢ edge would
+  need ~800–1,300 events (6–9 months).
+- **Challenger's conditions** (log C-2026-11-28a): (1) fixing METAR alone may not fix
+  locks — the official running max takes Wunderground's high whenever it is higher
+  and locks need WU confirmation; WU likely includes SPECI and is not the settlement
+  source any more; (2) the daily max is computed in ≥5 places — one shared filter on
+  the max queries only, never in the parser/collector (the nearby signal needs SPECI);
+  (3) store every report (`hours=2`), not only the latest, so a routine report hidden
+  behind a quick SPECI is not lost; (4) London/Denver first — if the live rows read
+  EGLL/KBKF, all London events were on the wrong station, and EGLC/KDEN were scored as
+  *neighbours* in the nearby paper test.
+- **Decision:** SPECI trading — **parked** (noise). Bot fix — **open, needs the owner**:
+  station audit for London/Denver first; then a settlement-true running max (routine
+  METAR, WU only as fallback) after checking WU on one of the 7 days.
+- **Status:** open.
+
+### R-2026-11-28e · The seed resets four cities to the wrong station on every start-up
+- **Found:** the owner's screenshot of the admin cities table (28.11) shows London
+  **EGLL** and Houston **KIAH**; the rules settle on EGLC and KHOU. Denver reads KDEN
+  (correct under the November rules).
+- **Cause:** `app/utils/seed.py` runs at every start-up (`app/main.py`) and, for
+  each of its 12 cities that already exists, **overwrites `primary_icao` and
+  `reference_icao` with the seed values**. Four seed values are not the rules'
+  stations: London EGLL (rules EGLC), New York KNYC (KLGA), Houston KIAH (KHOU),
+  Dallas KDFW (KDAL). Every deploy since the #135 station fix put them back — the
+  neighbour table, generated from the live rows on 16.11, still shows KLGA, KHOU
+  and KDAL. New York and Dallas are inferred from the seed, not seen on screen.
+- **How wrong those stations are** (`research/scripts/21_wrong_station_check.py`,
+  24 November days each): the seeded station's daily max gives the settled bucket
+  on **New York 10/24 (42%), Houston 14/24 (58%), Dallas 12/24 (50%), London 19/24
+  (79%)**; the rules' station (routine only) 24/24 in all four. Daily-high
+  differences reach −3..+3°F (KNYC), −5..+3°F (KIAH), −2..+1°F (KDFW), −1..+2°C (EGLL).
+  How many November days each city actually ran on the wrong station depends on the
+  deploy dates (not measured).
+- **What it touches:** for those cities, everything keyed on `primary_icao` — the
+  intraday running max and locks, the METAR bias, the nearby-station signal (New
+  York on KNYC has no neighbours), the resolution reference figures.
+- **Also seen:** Lucknow's reference station is the literal text "ICAO" (the bot polls
+  a METAR for "ICAO" every 5 minutes; harmless, but should be cleared). Hong Kong
+  reads VHHH (known, §1 item 9).
+- **Owner's full screenshot (28.11, 48 rows):** 43 cities on the rules' station;
+  New York KNYC, Houston KIAH, Dallas KDFW, London EGLL wrong as predicted; Hong
+  Kong VHHH (known); Lucknow reference "ICAO"; **Moscow missing** (24 Moscow events
+  in November).
+- **Fix (owner approved 28.11; Challenger C-2026-11-28b "survives with
+  conditions"):** the seed only inserts missing cities and fills empty fields —
+  never overwrites; seed values corrected; migration `036_settlement_stations`
+  moves the four rows once (guarded by the old value; old primary kept as the
+  reference; Wunderground URL follows) and clears Lucknow's "ICAO"; Moscow added
+  (UUWW, Europe/Moscow) **blacklisted and with intraday off** until it has ~5 days
+  of history. In November UUWW's SPECI never raised its daily max (0/25 days),
+  so the SPECI concern does not apply there. Checked on a real Postgres 16 loaded
+  with the 48 live rows: after `alembic upgrade head` and the new seed, all 49
+  cities read the rules' station (HK aside); a second seed changes nothing.
+- **After deploy, expect:** London has no EGLC history (it was never collected), so
+  its bias is the +1.5°F default for ~5 days and its running max starts at the
+  deploy — deploy at London night (≈ 02:00–09:00 Israel) or ignore London intraday
+  that day. New York, Houston and Dallas have full history (the right stations were
+  their references). Positions open in those four cities are re-estimated on the
+  new station — possible exit alerts. The nearby paper test drops London and gains
+  New York, Houston and Dallas: do not pool its data across the deploy.
+- **Status:** adopted when PR #149 is merged and deployed (deploy time to be noted
+  here).
 
 ### R-2026-11-28c · The team
 - **What:** specialist subagents with the main session as manager

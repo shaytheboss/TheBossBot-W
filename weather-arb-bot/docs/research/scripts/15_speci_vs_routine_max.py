@@ -63,10 +63,15 @@ def main(hours: int = 96):
     ids = list(STATIONS)
     rows = []
     with httpx.Client(headers={"User-Agent": "Mozilla/5.0"}, timeout=60) as cl:
-        for i in range(0, len(ids), 4):
+        # One station per request: the API silently stops at 400 records, and
+        # four stations x 96 h exceeded that (the first version lost reports).
+        for icao in ids:
             r = cl.get("https://aviationweather.gov/api/data/metar",
-                       params={"ids": ",".join(ids[i:i + 4]), "format": "json", "hours": hours})
-            rows += r.json() if r.status_code == 200 else []
+                       params={"ids": icao, "format": "json", "hours": hours})
+            got = r.json() if r.status_code == 200 else []
+            if len(got) >= 400:
+                print(f"warning: {icao} hit the 400-record cap; shorten the window", flush=True)
+            rows += got
     now = datetime.now(timezone.utc)
     start = now - timedelta(hours=hours)
     days = defaultdict(lambda: {"routine": [], "all": [], "speci": 0})

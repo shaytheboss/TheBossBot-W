@@ -11,6 +11,18 @@ hypotheses: before a note drives a decision, measure it. Measured facts
 When a note is confirmed or contradicted by data, change it here and point to the
 RESEARCH.md entry. Format: setting · what moves the daily high · caution.
 
+## Measured: how stations send SPECI reports (November 2026, R-2026-11-28d)
+
+SPECI reports do not count for settlement. Per station (SPECI / all reports):
+UUWW 447/1781, MMMX 226/893, KSEA 130, KSFO 125, KMIA 110, KATL 109, KHOU 85/749,
+FACT 68/729; the half-hourly European, Chinese and other stations sent none in
+the aviationweather.gov feed. MMMX and FACT SPECIs often follow a ~2°C jump
+(MMMX: +2/+3°C in 59, −2°C in 48), so they cross buckets in the morning warm-up
+and the next routine catches up. US SPECIs follow weather: cloud breaking, gusts,
+showers, fronts. That is where a SPECI can set a higher max than any routine
+report. A SPECI without a T-group carries whole °C only, which can round up past
+a bucket edge (Atlanta 4.11).
+
 ---
 
 ## Europe and the Middle East

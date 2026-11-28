@@ -60,12 +60,13 @@ POLYMARKET_ICAO_TO_CITY_SLUG = {
     "KLAX": "los-angeles", "KMIA": "miami", "KDEN": "denver",
     "KORD": "chicago", "KAUS": "austin",
     "KIAH": "houston", "KHOU": "houston",
-    "KDFW": "dallas", "KPHL": "philadelphia",
+    "KDFW": "dallas", "KDAL": "dallas", "KPHL": "philadelphia",
     "KATL": "atlanta", "KSEA": "seattle",
     "KSFO": "san-francisco", "KDCA": "washington-dc",
     "KPHX": "phoenix", "KBOS": "boston",
     "KLAS": "las-vegas", "KPDX": "portland",
-    "EGLL": "london",
+    "EGLL": "london", "EGLC": "london",
+    "UUWW": "moscow",
 }
 
 WUNDERGROUND_ICAO_RX = re.compile(
