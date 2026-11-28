@@ -60,8 +60,8 @@ The short version. Each line points to the entries behind it.
    the settled bucket on 98.7% of days. Hong Kong settles on HKO headquarters,
    not the airport the bot reads (15% match) — not fixed. (§4) **Since at least
    2 Nov the rules count routine METARs only — SPECI does not count** — in tenths
-   of °C from the T-group; counting SPECI changed the settled value on 2 of 113
-   station-days (1.8%). The rules name **EGLC** for London and **KDEN** for Denver;
+   of °C from the T-group; counting SPECI changed the settled value on 1 of 144
+   station-days (0.7%, 96 h). The rules name **EGLC** for London and **KDEN** for Denver;
    the bot's neighbour table was built on EGLL and KBKF. **Open.** (R-2026-11-28b)
 10. **Information the market does not have yet is the only edge with evidence:**
     nearby stations lead the market by ~10–30 minutes (paper test live since
@@ -308,11 +308,15 @@ reverted, and 23 places where sources conflict — is in
   (`app/nearby/stations.py`, built 16 Nov from the live city rows) is keyed on
   **EGLL** and **KBKF**, and the seed has London as EGLL. §4 lists KBKF as Denver's
   rules station in late October, so Denver's rule may have changed since then.
-- **SPECI, measured** (`research/scripts/15_speci_vs_routine_max.py`, 96 h): 113
-  complete station-days, 31 with at least one SPECI; counting SPECI changed the
-  settled whole-degree value on **2 of 113 (1.8%)**, both one degree higher
-  (KATL 25.11: 47→48°F; KLGA 26.11: 53→54°F, from a SPECI with no T-group, 12°C
-  whole). Four days only — small. It fits the 1.3% residual mismatch in §1 item 9.
+- **SPECI, measured** (`research/scripts/15_speci_vs_routine_max.py`, 96 h to
+  28.11): 144 complete station-days, 40 with at least one SPECI; counting SPECI
+  changed the settled whole-degree value on **1 of 144 (0.7%)** — KLGA 26.11:
+  53→54°F, from a SPECI with no T-group (12°C whole, routine max 11.7°C).
+  *Correction:* the first run reported 2 of 113 (1.8%) including KATL 25.11; it
+  asked for four stations per request and the API silently stops at 400 records,
+  so reports were missing (KATL's 16:52 routine at 8.9°C among them). Found by
+  Mr. Mispar's cross-check; the script now asks one station at a time. The full
+  November check is R-2026-11-28d.
 - **Why it matters:** the bot's METAR collector stores whichever report is latest
   when it polls (`app/collectors/metar_collector.py`, `data[0]`, no `metarType`
   filter), so SPECI reports enter its running max. On those days it can treat
