@@ -272,6 +272,19 @@ reverted, and 23 places where sources conflict — is in
 - **Decision:** not acted on (owner: keep it simple; v2 — which fixes several — did
   not beat the market, R-2026-11-27c).
 
+### R-2026-11-28a · The Researcher (scheduled) — first run
+- **What:** an agent (`.claude/agents/researcher.md`) that every two days runs
+  `research/scripts/20_researcher_wallets.py` (weather leaderboard → top 20 wallets
+  by month P&L → their temperature trades, last 14 days → settlement → P&L, method,
+  copy test), writes `research/reports/<date>-wallets.md`, and adds an entry here
+  only when something materially changes.
+- **Baseline (14 days to 28.11):** WrongBy1Degree +$13,705 on $80,597 (17.0%),
+  positive in both halves, same ECMWF-release bursts; copying it 1 h later −1.1¢
+  (t −0.25) — the window stays closed. 0x9506… +$6,377 (16.6%), event day, buying
+  01:00–05:00 local; copy +1 h +7.2¢ (t 1.52, not significant) — watch. The
+  "NO near 99¢" bots earn ~0% on temperature markets.
+- **Status:** adopted (research only; nothing trades).
+
 ### Smaller findings this phase
 - **Clock "bug" (27.11):** Helsinki and Israel are both UTC+2 in winter; an alert at
   00:04 Helsinki was 00:04 Israel. Not a bug.
