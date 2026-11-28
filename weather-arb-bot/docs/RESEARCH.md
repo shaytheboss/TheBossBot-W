@@ -375,6 +375,33 @@ reverted, and 23 places where sources conflict — is in
   METAR, WU only as fallback) after checking WU on one of the 7 days.
 - **Status:** open.
 
+### R-2026-11-28e · The seed resets four cities to the wrong station on every start-up
+- **Found:** the owner's screenshot of the admin cities table (28.11) shows London
+  **EGLL** and Houston **KIAH**; the rules settle on EGLC and KHOU. Denver reads KDEN
+  (correct under the November rules).
+- **Cause:** `app/utils/seed.py` runs at every start-up (`app/main.py`) and, for
+  each of its 12 cities that already exists, **overwrites `primary_icao` and
+  `reference_icao` with the seed values**. Four seed values are not the rules'
+  stations: London EGLL (rules EGLC), New York KNYC (KLGA), Houston KIAH (KHOU),
+  Dallas KDFW (KDAL). Every deploy since the #135 station fix put them back — the
+  neighbour table, generated from the live rows on 16.11, still shows KLGA, KHOU
+  and KDAL. New York and Dallas are inferred from the seed, not seen on screen.
+- **How wrong those stations are** (`research/scripts/21_wrong_station_check.py`,
+  24 November days each): the seeded station's daily max gives the settled bucket
+  on **New York 10/24 (42%), Houston 14/24 (58%), Dallas 12/24 (50%), London 19/24
+  (79%)**; the rules' station (routine only) 24/24 in all four. Daily-high
+  differences reach −3..+3°F (KNYC), −5..+3°F (KIAH), −2..+1°F (KDFW), −1..+2°C (EGLL).
+  How many November days each city actually ran on the wrong station depends on the
+  deploy dates (not measured).
+- **What it touches:** for those cities, everything keyed on `primary_icao` — the
+  intraday running max and locks, the METAR bias, the nearby-station signal (New
+  York on KNYC has no neighbours), the resolution reference figures.
+- **Also seen:** Lucknow's reference station is the literal text "ICAO" (the bot polls
+  a METAR for "ICAO" every 5 minutes; harmless, but should be cleared). Hong Kong
+  reads VHHH (known, §1 item 9).
+- **Decision:** fix proposed to the owner (seed must not overwrite station fields;
+  seed values corrected). **Status:** open.
+
 ### R-2026-11-28c · The team
 - **What:** specialist subagents with the main session as manager
   (`docs/team/README.md`): **Adama** (geography; measured station table for all 49
