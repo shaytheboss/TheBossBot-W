@@ -27,4 +27,6 @@ htmlcov/
 .idea/
 .vscode/
 *.swp
-.claude/
+# Local Claude settings stay out; shared agent definitions are versioned.
+.claude/*
+!.claude/agents/
