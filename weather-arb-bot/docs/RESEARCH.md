@@ -420,7 +420,7 @@ reverted, and 23 places where sources conflict — is in
   their references). Positions open in those four cities are re-estimated on the
   new station — possible exit alerts. The nearby paper test drops London and gains
   New York, Houston and Dallas: do not pool its data across the deploy.
-- **Status:** adopted when PR #148 is merged and deployed (deploy time to be noted
+- **Status:** adopted when PR #149 is merged and deployed (deploy time to be noted
   here).
 
 ### R-2026-11-28c · The team
