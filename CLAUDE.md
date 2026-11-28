@@ -25,6 +25,20 @@ findings lived only in chat and in temp folders that were wiped.
 
 ---
 
+## The team — the main session is the manager
+
+Research is done with specialist subagents (`.claude/agents/`), described in
+`weather-arb-bot/docs/team/README.md`: **adama** (geography and terrain),
+**mispar** (statistics and probability), **challenger** (argues the opposite
+case), **researcher** (scheduled wallet study). The main session decides who to
+call and passes each one the context it needs; members return text and never
+edit files, so the main session records their results (RESEARCH.md, the
+member's folder). Before building anything or changing a trading rule, put the
+plan to the challenger. Do not call an agent for a question you can answer
+directly — each call costs tokens.
+
+---
+
 ## The three rules
 
 ### 1. Run the tests and the linter after every code change

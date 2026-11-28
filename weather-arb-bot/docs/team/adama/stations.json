@@ -1,0 +1,1851 @@
+{
+ "Amsterdam": {
+  "icao": "EHAM",
+  "site": "Amsterdam/Schiphol Arpt",
+  "lat": 52.315,
+  "lon": 4.79,
+  "elev": -2,
+  "country": "NL",
+  "sea_km": 10.0,
+  "neighbours": [
+   {
+    "icao": "EHRD",
+    "site": "Rotterdam/The Hague Arpt",
+    "km": 46.6,
+    "bearing": 210,
+    "elev": -4,
+    "d_elev": -2,
+    "sea_km": 20.0,
+    "d_sea_km": 10.0,
+    "lift_jul_sep": 10.7,
+    "lift_oct_nov": 7.2
+   },
+   {
+    "icao": "EHQS",
+    "site": "Hollandse Kust Zuid Alpha Heliport",
+    "km": 49.5,
+    "bearing": 347,
+    "elev": 0,
+    "d_elev": 2,
+    "sea_km": 0.0,
+    "d_sea_km": -10.0,
+    "lift_jul_sep": 7.8,
+    "lift_oct_nov": 4.9
+   },
+   {
+    "icao": "EHQW",
+    "site": "Hollandse Kust West Alpha Heliport",
+    "km": 49.6,
+    "bearing": 347,
+    "elev": 0,
+    "d_elev": 2,
+    "sea_km": 0.0,
+    "d_sea_km": -10.0,
+    "lift_jul_sep": 9.8,
+    "lift_oct_nov": 0.8
+   },
+   {
+    "icao": "EHQN",
+    "site": "Hollandse Kust Noord Heliport",
+    "km": 50.2,
+    "bearing": 348,
+    "elev": 0,
+    "d_elev": 2,
+    "sea_km": 0.0,
+    "d_sea_km": -10.0,
+    "lift_jul_sep": 7.6,
+    "lift_oct_nov": -1.1
+   },
+   {
+    "icao": "EHLE",
+    "site": "Lelystad Arpt",
+    "km": 52.5,
+    "bearing": 72,
+    "elev": -3,
+    "d_elev": -1,
+    "sea_km": 10.0,
+    "d_sea_km": 0.0,
+    "lift_jul_sep": 7.4,
+    "lift_oct_nov": -1.5
+   }
+  ]
+ },
+ "Ankara": {
+  "icao": "LTAC",
+  "site": "Ankara/Esenboğa Intl",
+  "lat": 40.128,
+  "lon": 32.995,
+  "elev": 952,
+  "country": "TR",
+  "sea_km": 181.0,
+  "neighbours": []
+ },
+ "Atlanta": {
+  "icao": "KATL",
+  "site": "Atlanta/Hartsfield-Jackson Intl",
+  "lat": 33.62972,
+  "lon": -84.44223,
+  "elev": 309,
+  "country": "US",
+  "sea_km": 366.0,
+  "neighbours": [
+   {
+    "icao": "KFTY",
+    "site": "Atlanta/Fulton Cnty",
+    "km": 18.2,
+    "bearing": 337,
+    "elev": 245,
+    "d_elev": -64,
+    "sea_km": 380.0,
+    "d_sea_km": 14.0,
+    "lift_jul_sep": 8.5,
+    "lift_oct_nov": 11.5
+   },
+   {
+    "icao": "KHMP",
+    "site": "Hampton/Henry Cnty",
+    "km": 28.6,
+    "bearing": 159,
+    "elev": 263,
+    "d_elev": -46,
+    "sea_km": 337.0,
+    "d_sea_km": -29.0,
+    "lift_jul_sep": 9.9,
+    "lift_oct_nov": 13.2
+   },
+   {
+    "icao": "KPDK",
+    "site": "Atlanta/Dekalb-Peachtree Arpt",
+    "km": 30.2,
+    "bearing": 25,
+    "elev": 299,
+    "d_elev": -10,
+    "sea_km": 365.0,
+    "d_sea_km": -1.0,
+    "lift_jul_sep": 10.6,
+    "lift_oct_nov": 7.2
+   },
+   {
+    "icao": "KMGE",
+    "site": "Marietta/Dobbins AFB",
+    "km": 32.5,
+    "bearing": 348,
+    "elev": 309,
+    "d_elev": 0,
+    "sea_km": 377.0,
+    "d_sea_km": 11.0,
+    "lift_jul_sep": 19.0,
+    "lift_oct_nov": 13.6
+   },
+   {
+    "icao": "KFFC",
+    "site": "Peachtree City/Falcon Fld",
+    "km": 32.7,
+    "bearing": 201,
+    "elev": 242,
+    "d_elev": -67,
+    "sea_km": 354.0,
+    "d_sea_km": -12.0,
+    "lift_jul_sep": 15.7,
+    "lift_oct_nov": 13.3
+   }
+  ]
+ },
+ "Austin": {
+  "icao": "KAUS",
+  "site": "Austin/Bergstrom Intl",
+  "lat": 30.1831,
+  "lon": -97.68063,
+  "elev": 148,
+  "country": "US",
+  "sea_km": 194.0,
+  "neighbours": [
+   {
+    "icao": "KATT",
+    "site": "Austin/Camp Mabry",
+    "km": 17.2,
+    "bearing": 333,
+    "elev": 203,
+    "d_elev": 55,
+    "sea_km": 222.0,
+    "d_sea_km": 28.0,
+    "lift_jul_sep": 9.8,
+    "lift_oct_nov": 5.3
+   },
+   {
+    "icao": "KEDC",
+    "site": "Austin/Executive Arpt",
+    "km": 25.9,
+    "bearing": 26,
+    "elev": 184,
+    "d_elev": 36,
+    "sea_km": 206.0,
+    "d_sea_km": 12.0,
+    "lift_jul_sep": 9.6,
+    "lift_oct_nov": 13.3
+   },
+   {
+    "icao": "KHYI",
+    "site": "San Marcos Muni",
+    "km": 36.8,
+    "bearing": 209,
+    "elev": 180,
+    "d_elev": 32,
+    "sea_km": 179.0,
+    "d_sea_km": -15.0,
+    "lift_jul_sep": 13.9,
+    "lift_oct_nov": 4.3
+   },
+   {
+    "icao": "KRYW",
+    "site": "Lago Vista/Allen Arpt",
+    "km": 44.4,
+    "bearing": 322,
+    "elev": 370,
+    "d_elev": 222,
+    "sea_km": 235.0,
+    "d_sea_km": 41.0,
+    "lift_jul_sep": 9.7,
+    "lift_oct_nov": 9.0
+   },
+   {
+    "icao": "KGTU",
+    "site": "Georgetown Muni",
+    "km": 55.4,
+    "bearing": 0,
+    "elev": 232,
+    "d_elev": 84,
+    "sea_km": 242.0,
+    "d_sea_km": 48.0,
+    "lift_jul_sep": 12.9,
+    "lift_oct_nov": 4.9
+   }
+  ]
+ },
+ "Beijing": {
+  "icao": "ZBAA",
+  "site": "Beijing Intl",
+  "lat": 40.082,
+  "lon": 116.603,
+  "elev": 31,
+  "country": "CN",
+  "sea_km": 147.0,
+  "neighbours": [
+   {
+    "icao": "ZBAD",
+    "site": "Beijing/Daxing Arpt",
+    "km": 64.6,
+    "bearing": 193,
+    "elev": 25,
+    "d_elev": -6,
+    "sea_km": 125.0,
+    "d_sea_km": -22.0,
+    "lift_jul_sep": 6.5,
+    "lift_oct_nov": 8.8
+   }
+  ]
+ },
+ "Buenos Aires": {
+  "icao": "SAEZ",
+  "site": "Buenos Aires/Pistarini Arpt",
+  "lat": -34.822,
+  "lon": -58.536,
+  "elev": 16,
+  "country": "AR",
+  "sea_km": 27.0,
+  "neighbours": [
+   {
+    "icao": "SADM",
+    "site": "Buenos Aires/Moron",
+    "km": 18.9,
+    "bearing": 329,
+    "elev": 18,
+    "d_elev": 2,
+    "sea_km": 23.0,
+    "d_sea_km": -4.0,
+    "lift_jul_sep": 14.2,
+    "lift_oct_nov": 3.3
+   },
+   {
+    "icao": "SADP",
+    "site": "El Palomar Arpt",
+    "km": 24.6,
+    "bearing": 343,
+    "elev": 19,
+    "d_elev": 3,
+    "sea_km": 16.0,
+    "d_sea_km": -11.0,
+    "lift_jul_sep": 11.5,
+    "lift_oct_nov": 2.0
+   },
+   {
+    "icao": "SABE",
+    "site": "Buenos Aires/Newbery Arpt",
+    "km": 31.2,
+    "bearing": 21,
+    "elev": 3,
+    "d_elev": -13,
+    "sea_km": 1.0,
+    "d_sea_km": -26.0,
+    "lift_jul_sep": 7.5,
+    "lift_oct_nov": -2.9
+   },
+   {
+    "icao": "SADJ",
+    "site": "Mariano Moreno Arpt",
+    "km": 37.3,
+    "bearing": 322,
+    "elev": 32,
+    "d_elev": 16,
+    "sea_km": 29.0,
+    "d_sea_km": 2.0,
+    "lift_jul_sep": 7.1,
+    "lift_oct_nov": 4.4
+   },
+   {
+    "icao": "SADF",
+    "site": "San Fernando Intl",
+    "km": 41.3,
+    "bearing": 353,
+    "elev": 4,
+    "d_elev": -12,
+    "sea_km": 8.0,
+    "d_sea_km": -19.0,
+    "lift_jul_sep": 4.1,
+    "lift_oct_nov": -1.2
+   }
+  ]
+ },
+ "Busan": {
+  "icao": "RKPK",
+  "site": "Busan/Gimhae Intl",
+  "lat": 35.179,
+  "lon": 128.938,
+  "elev": 3,
+  "country": "KR",
+  "sea_km": 2.0,
+  "neighbours": []
+ },
+ "Cape Town": {
+  "icao": "FACT",
+  "site": "Capetown Intl",
+  "lat": -33.965,
+  "lon": 18.602,
+  "elev": 48,
+  "country": "ZA",
+  "sea_km": 13.0,
+  "neighbours": []
+ },
+ "Chengdu": {
+  "icao": "ZUUU",
+  "site": "Chengdu/Shuangliu Intl",
+  "lat": 30.576,
+  "lon": 103.95,
+  "elev": 494,
+  "country": "CN",
+  "sea_km": null,
+  "neighbours": [
+   {
+    "icao": "ZUTF",
+    "site": "Chengdu/Tianfu Arpt",
+    "km": 56.4,
+    "bearing": 133,
+    "elev": 443,
+    "d_elev": -51,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 9.4,
+    "lift_oct_nov": 0.0
+   }
+  ]
+ },
+ "Chicago": {
+  "icao": "KORD",
+  "site": "Chicago/O'Hare Intl",
+  "lat": 41.96017,
+  "lon": -87.93161,
+  "elev": 202,
+  "country": "US",
+  "sea_km": null,
+  "neighbours": [
+   {
+    "icao": "KPWK",
+    "site": "Chicago Exec",
+    "km": 18.0,
+    "bearing": 7,
+    "elev": 194,
+    "d_elev": -8,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 13.8,
+    "lift_oct_nov": 3.7
+   },
+   {
+    "icao": "KMDW",
+    "site": "Chicago/Midway Intl",
+    "km": 24.4,
+    "bearing": 143,
+    "elev": 186,
+    "d_elev": -16,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 4.0,
+    "lift_oct_nov": 4.6
+   },
+   {
+    "icao": "KDPA",
+    "site": "Dupage Cnty Arpt",
+    "km": 26.9,
+    "bearing": 257,
+    "elev": 228,
+    "d_elev": 26,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 3.3,
+    "lift_oct_nov": 14.1
+   },
+   {
+    "icao": "KLOT",
+    "site": "Romeoville/Lewis Univ Arpt",
+    "km": 41.5,
+    "bearing": 199,
+    "elev": 205,
+    "d_elev": 3,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 6.4,
+    "lift_oct_nov": 8.1
+   },
+   {
+    "icao": "KARR",
+    "site": "Aurora Muni",
+    "km": 50.1,
+    "bearing": 245,
+    "elev": 213,
+    "d_elev": 11,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 4.2,
+    "lift_oct_nov": 14.0
+   }
+  ]
+ },
+ "Chongqing": {
+  "icao": "ZUCK",
+  "site": "Chongqing/Jiangbei Intl",
+  "lat": 29.718,
+  "lon": 106.639,
+  "elev": 416,
+  "country": "CN",
+  "sea_km": null,
+  "neighbours": []
+ },
+ "Dallas": {
+  "icao": "KDAL",
+  "site": "Dallas/Love Fld",
+  "lat": 32.83836,
+  "lon": -96.83584,
+  "elev": 148,
+  "country": "US",
+  "sea_km": 393.0,
+  "neighbours": [
+   {
+    "icao": "KADS",
+    "site": "Dallas/Addison Arpt",
+    "km": 13.6,
+    "bearing": 6,
+    "elev": 198,
+    "d_elev": 50,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 4.3,
+    "lift_oct_nov": 3.9
+   },
+   {
+    "icao": "KDFW",
+    "site": "Dallas-Ft Worth Intl",
+    "km": 18.2,
+    "bearing": 288,
+    "elev": 168,
+    "d_elev": 20,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 1.6,
+    "lift_oct_nov": 3.9
+   },
+   {
+    "icao": "KRBD",
+    "site": "Dallas/Executive Arpt",
+    "km": 18.7,
+    "bearing": 185,
+    "elev": 200,
+    "d_elev": 52,
+    "sea_km": 379.0,
+    "d_sea_km": -14.0,
+    "lift_jul_sep": 4.5,
+    "lift_oct_nov": 3.9
+   },
+   {
+    "icao": "KGPM",
+    "site": "Grand Prairie Muni",
+    "km": 24.6,
+    "bearing": 228,
+    "elev": 178,
+    "d_elev": 30,
+    "sea_km": 388.0,
+    "d_sea_km": -5.0,
+    "lift_jul_sep": 6.2,
+    "lift_oct_nov": 4.2
+   },
+   {
+    "icao": "KGKY",
+    "site": "Arlington Muni",
+    "km": 30.5,
+    "bearing": 228,
+    "elev": 189,
+    "d_elev": 41,
+    "sea_km": 391.0,
+    "d_sea_km": -2.0,
+    "lift_jul_sep": 8.8,
+    "lift_oct_nov": 3.9
+   }
+  ]
+ },
+ "Denver": {
+  "icao": "KDEN",
+  "site": "Denver Intl",
+  "lat": 39.84657,
+  "lon": -104.65623,
+  "elev": 1656,
+  "country": "US",
+  "sea_km": null,
+  "neighbours": []
+ },
+ "Guangzhou": {
+  "icao": "ZGGG",
+  "site": "Guangzhou/Baiyun Intl",
+  "lat": 23.392,
+  "lon": 113.307,
+  "elev": 11,
+  "country": "CN",
+  "sea_km": 45.0,
+  "neighbours": []
+ },
+ "Helsinki": {
+  "icao": "EFHK",
+  "site": "Helsinki/Vantaa Arpt",
+  "lat": 60.327,
+  "lon": 24.957,
+  "elev": 56,
+  "country": "FI",
+  "sea_km": 13.0,
+  "neighbours": []
+ },
+ "Hong Kong": {
+  "icao": "HKO",
+  "site": "Hong Kong Observatory HQ (Tsim Sha Tsui)",
+  "lat": 22.302,
+  "lon": 114.174,
+  "elev": 32,
+  "country": "HK",
+  "sea_km": 1.0,
+  "neighbours": [],
+  "bot_reads": {
+   "icao": "VHHH",
+   "site": "Hong Kong Intl",
+   "lat": 22.309,
+   "lon": 113.922,
+   "elev": 9,
+   "sea_km": 0.0,
+   "km_from_settlement": 25.9
+  }
+ },
+ "Houston": {
+  "icao": "KHOU",
+  "site": "Houston/Hobby Arpt",
+  "lat": 29.64582,
+  "lon": -95.28214,
+  "elev": 13,
+  "country": "US",
+  "sea_km": 27.0,
+  "neighbours": [
+   {
+    "icao": "KEFD",
+    "site": "Houston/Ellington Arpt",
+    "km": 12.4,
+    "bearing": 106,
+    "elev": 9,
+    "d_elev": -4,
+    "sea_km": 15.0,
+    "d_sea_km": -12.0,
+    "lift_jul_sep": 10.2,
+    "lift_oct_nov": 6.3
+   },
+   {
+    "icao": "KLVJ",
+    "site": "Houston/Pearland Rgnl",
+    "km": 13.8,
+    "bearing": 163,
+    "elev": 11,
+    "d_elev": -2,
+    "sea_km": 23.0,
+    "d_sea_km": -4.0,
+    "lift_jul_sep": null,
+    "lift_oct_nov": null
+   },
+   {
+    "icao": "KMCJ",
+    "site": "Houston/Rice Mem Hospital",
+    "km": 13.8,
+    "bearing": 308,
+    "elev": 70,
+    "d_elev": 57,
+    "sea_km": 39.0,
+    "d_sea_km": 12.0,
+    "lift_jul_sep": 3.6,
+    "lift_oct_nov": -3.9
+   },
+   {
+    "icao": "KAXH",
+    "site": "Houston/SW Arpt",
+    "km": 23.8,
+    "bearing": 232,
+    "elev": 18,
+    "d_elev": 5,
+    "sea_km": 45.0,
+    "d_sea_km": 18.0,
+    "lift_jul_sep": null,
+    "lift_oct_nov": null
+   },
+   {
+    "icao": "KSGR",
+    "site": "Houston/Sugar Land Rgnl",
+    "km": 36.2,
+    "bearing": 267,
+    "elev": 22,
+    "d_elev": 9,
+    "sea_km": 63.0,
+    "d_sea_km": 36.0,
+    "lift_jul_sep": null,
+    "lift_oct_nov": null
+   }
+  ]
+ },
+ "Istanbul": {
+  "icao": "LTFM",
+  "site": "Istanbul Arpt",
+  "lat": 41.262,
+  "lon": 28.74,
+  "elev": 99,
+  "country": "TR",
+  "sea_km": 7.0,
+  "neighbours": [
+   {
+    "icao": "LTBA",
+    "site": "Istanbul/Ataturk Intl",
+    "km": 32.4,
+    "bearing": 169,
+    "elev": 33,
+    "d_elev": -66,
+    "sea_km": 2.0,
+    "d_sea_km": -5.0,
+    "lift_jul_sep": 5.5,
+    "lift_oct_nov": 8.2
+   },
+   {
+    "icao": "LTFJ",
+    "site": "Istanbul/Gokcen Intl",
+    "km": 62.5,
+    "bearing": 130,
+    "elev": 83,
+    "d_elev": -16,
+    "sea_km": 5.0,
+    "d_sea_km": -2.0,
+    "lift_jul_sep": 10.0,
+    "lift_oct_nov": 9.0
+   },
+   {
+    "icao": "LTBU",
+    "site": "Corlu Arpt",
+    "km": 70.2,
+    "bearing": 259,
+    "elev": 165,
+    "d_elev": 66,
+    "sea_km": 14.0,
+    "d_sea_km": 7.0,
+    "lift_jul_sep": 7.1,
+    "lift_oct_nov": 11.2
+   }
+  ]
+ },
+ "Jeddah": {
+  "icao": "OEJN",
+  "site": "Jeddah/King Abdulaziz Intl",
+  "lat": 21.685,
+  "lon": 39.166,
+  "elev": 8,
+  "country": "SA",
+  "sea_km": 7.0,
+  "neighbours": []
+ },
+ "Karachi": {
+  "icao": "OPKC",
+  "site": "Karachi/Jinnah Intl",
+  "lat": 24.902,
+  "lon": 67.139,
+  "elev": 20,
+  "country": "PK",
+  "sea_km": 13.0,
+  "neighbours": []
+ },
+ "Kuala Lumpur": {
+  "icao": "WMKK",
+  "site": "Kuala Lumpur Intl",
+  "lat": 2.747,
+  "lon": 101.714,
+  "elev": 21,
+  "country": "MY",
+  "sea_km": 16.0,
+  "neighbours": [
+   {
+    "icao": "WMSA",
+    "site": "Kuala Lumpur/Shah Arpt",
+    "km": 48.0,
+    "bearing": 344,
+    "elev": 19,
+    "d_elev": -2,
+    "sea_km": 23.0,
+    "d_sea_km": 7.0,
+    "lift_jul_sep": 8.3,
+    "lift_oct_nov": 2.3
+   },
+   {
+    "icao": "WMKM",
+    "site": "Malacca Arpt",
+    "km": 79.3,
+    "bearing": 129,
+    "elev": 9,
+    "d_elev": -12,
+    "sea_km": 7.0,
+    "d_sea_km": -9.0,
+    "lift_jul_sep": 6.7,
+    "lift_oct_nov": 4.2
+   }
+  ]
+ },
+ "London": {
+  "icao": "EGLC",
+  "site": "London City Arpt",
+  "lat": 51.505,
+  "lon": 0.055,
+  "elev": 10,
+  "country": "GB",
+  "sea_km": 23.0,
+  "neighbours": []
+ },
+ "Los Angeles": {
+  "icao": "KLAX",
+  "site": "Los Angeles Intl",
+  "lat": 33.93817,
+  "lon": -118.3866,
+  "elev": 30,
+  "country": "US",
+  "sea_km": 5.0,
+  "neighbours": [
+   {
+    "icao": "KHHR",
+    "site": "Hawthorne Muni",
+    "km": 5.0,
+    "bearing": 110,
+    "elev": 21,
+    "d_elev": -9,
+    "sea_km": 9.0,
+    "d_sea_km": 4.0,
+    "lift_jul_sep": 13.3,
+    "lift_oct_nov": 12.0
+   },
+   {
+    "icao": "KSMO",
+    "site": "Santa Monica Muni",
+    "km": 10.8,
+    "bearing": 329,
+    "elev": 56,
+    "d_elev": 26,
+    "sea_km": 5.0,
+    "d_sea_km": 0.0,
+    "lift_jul_sep": 9.5,
+    "lift_oct_nov": 15.9
+   },
+   {
+    "icao": "KTOA",
+    "site": "Torrance Muni",
+    "km": 15.6,
+    "bearing": 164,
+    "elev": 30,
+    "d_elev": 0,
+    "sea_km": 6.0,
+    "d_sea_km": 1.0,
+    "lift_jul_sep": 8.5,
+    "lift_oct_nov": 15.5
+   },
+   {
+    "icao": "KLGB",
+    "site": "Long Beach Arpt",
+    "km": 26.2,
+    "bearing": 122,
+    "elev": 10,
+    "d_elev": -20,
+    "sea_km": 7.0,
+    "d_sea_km": 2.0,
+    "lift_jul_sep": 8.1,
+    "lift_oct_nov": 14.4
+   },
+   {
+    "icao": "KBUR",
+    "site": "Burbank/Bob Hope Arpt",
+    "km": 29.3,
+    "bearing": 5,
+    "elev": 221,
+    "d_elev": 191,
+    "sea_km": 25.0,
+    "d_sea_km": 20.0,
+    "lift_jul_sep": -1.2,
+    "lift_oct_nov": 5.3
+   }
+  ]
+ },
+ "Lucknow": {
+  "icao": "VILK",
+  "site": "Lucknow/Singh Arpt",
+  "lat": 26.761,
+  "lon": 80.889,
+  "elev": 121,
+  "country": "IN",
+  "sea_km": null,
+  "neighbours": []
+ },
+ "Madrid": {
+  "icao": "LEMD",
+  "site": "Madrid/Barajas Arpt",
+  "lat": 40.466,
+  "lon": -3.555,
+  "elev": 589,
+  "country": "ES",
+  "sea_km": 296.0,
+  "neighbours": [
+   {
+    "icao": "LETO",
+    "site": "Torrejon ",
+    "km": 9.1,
+    "bearing": 78,
+    "elev": 598,
+    "d_elev": 9,
+    "sea_km": 287.0,
+    "d_sea_km": -9.0,
+    "lift_jul_sep": 4.7,
+    "lift_oct_nov": 9.2
+   },
+   {
+    "icao": "LEVS",
+    "site": "Madrid/Vientos Arpt",
+    "km": 22.1,
+    "bearing": 243,
+    "elev": 683,
+    "d_elev": 94,
+    "sea_km": 310.0,
+    "d_sea_km": 14.0,
+    "lift_jul_sep": 5.8,
+    "lift_oct_nov": 14.5
+   },
+   {
+    "icao": "LEGT",
+    "site": "Madrid/Getafe Arpt",
+    "km": 23.3,
+    "bearing": 217,
+    "elev": 619,
+    "d_elev": 30,
+    "sea_km": 303.0,
+    "d_sea_km": 7.0,
+    "lift_jul_sep": 10.2,
+    "lift_oct_nov": 9.6
+   },
+   {
+    "icao": "LECV",
+    "site": "Madrid-Colmenar",
+    "km": 31.2,
+    "bearing": 326,
+    "elev": 995,
+    "d_elev": 406,
+    "sea_km": 300.0,
+    "d_sea_km": 4.0,
+    "lift_jul_sep": 7.9,
+    "lift_oct_nov": 15.4
+   }
+  ]
+ },
+ "Manila": {
+  "icao": "RPLL",
+  "site": "Manila/Aquino Intl",
+  "lat": 14.507,
+  "lon": 121.004,
+  "elev": 15,
+  "country": "PH",
+  "sea_km": 3.0,
+  "neighbours": []
+ },
+ "Mexico City": {
+  "icao": "MMMX",
+  "site": "Mexico City Intl",
+  "lat": 19.436,
+  "lon": -99.072,
+  "elev": 2224,
+  "country": "MX",
+  "sea_km": 243.0,
+  "neighbours": [
+   {
+    "icao": "MMSM",
+    "site": "Santa Lucia",
+    "km": 35.9,
+    "bearing": 9,
+    "elev": 2250,
+    "d_elev": 26,
+    "sea_km": 217.0,
+    "d_sea_km": -26.0,
+    "lift_jul_sep": 8.9,
+    "lift_oct_nov": 12.1
+   },
+   {
+    "icao": "MMTO",
+    "site": "Toluca Arpt",
+    "km": 53.0,
+    "bearing": 258,
+    "elev": 2582,
+    "d_elev": 358,
+    "sea_km": 270.0,
+    "d_sea_km": 27.0,
+    "lift_jul_sep": 4.5,
+    "lift_oct_nov": 6.6
+   },
+   {
+    "icao": "MMCB",
+    "site": "Cuernavaca Intl",
+    "km": 62.8,
+    "bearing": 196,
+    "elev": 1281,
+    "d_elev": -943,
+    "sea_km": 228.0,
+    "d_sea_km": -15.0,
+    "lift_jul_sep": 4.2,
+    "lift_oct_nov": 7.8
+   }
+  ]
+ },
+ "Miami": {
+  "icao": "KMIA",
+  "site": "Miami Intl",
+  "lat": 25.78806,
+  "lon": -80.31692,
+  "elev": 1,
+  "country": "US",
+  "sea_km": 11.0,
+  "neighbours": [
+   {
+    "icao": "KOPF",
+    "site": "Miami/Opa Locka Arpt",
+    "km": 14.0,
+    "bearing": 14,
+    "elev": 1,
+    "d_elev": 0,
+    "sea_km": 13.0,
+    "d_sea_km": 2.0,
+    "lift_jul_sep": 8.4,
+    "lift_oct_nov": 2.6
+   },
+   {
+    "icao": "KHWO",
+    "site": "Hollywood/North Perry Arpt",
+    "km": 24.7,
+    "bearing": 18,
+    "elev": 2,
+    "d_elev": 1,
+    "sea_km": 13.0,
+    "d_sea_km": 2.0,
+    "lift_jul_sep": 6.9,
+    "lift_oct_nov": 1.1
+   },
+   {
+    "icao": "KHST",
+    "site": "Homestead AFB",
+    "km": 34.0,
+    "bearing": 191,
+    "elev": 1,
+    "d_elev": 0,
+    "sea_km": 5.0,
+    "d_sea_km": -6.0,
+    "lift_jul_sep": 9.6,
+    "lift_oct_nov": 1.2
+   },
+   {
+    "icao": "KFLL",
+    "site": "Ft Lauderdale-Hollywood Intl",
+    "km": 35.8,
+    "bearing": 26,
+    "elev": 1,
+    "d_elev": 0,
+    "sea_km": 6.0,
+    "d_sea_km": -5.0,
+    "lift_jul_sep": 2.2,
+    "lift_oct_nov": 4.6
+   },
+   {
+    "icao": "KFXE",
+    "site": "Ft Lauderdale Exec",
+    "km": 48.1,
+    "bearing": 18,
+    "elev": 3,
+    "d_elev": 2,
+    "sea_km": 9.0,
+    "d_sea_km": -2.0,
+    "lift_jul_sep": 4.3,
+    "lift_oct_nov": 4.6
+   }
+  ]
+ },
+ "Milan": {
+  "icao": "LIMC",
+  "site": "Milan/Malpensa Arpt",
+  "lat": 45.631,
+  "lon": 8.728,
+  "elev": 221,
+  "country": "IT",
+  "sea_km": 136.0,
+  "neighbours": [
+   {
+    "icao": "LIMN",
+    "site": "Cameri",
+    "km": 11.9,
+    "bearing": 201,
+    "elev": 168,
+    "d_elev": -53,
+    "sea_km": 124.0,
+    "d_sea_km": -12.0,
+    "lift_jul_sep": 4.7,
+    "lift_oct_nov": 4.1
+   },
+   {
+    "icao": "LIML",
+    "site": "Milan/Linate Arpt",
+    "km": 46.0,
+    "bearing": 114,
+    "elev": 109,
+    "d_elev": -112,
+    "sea_km": 121.0,
+    "d_sea_km": -15.0,
+    "lift_jul_sep": 4.1,
+    "lift_oct_nov": 5.0
+   },
+   {
+    "icao": "LIME",
+    "site": "Milan/Bergamo",
+    "km": 76.1,
+    "bearing": 87,
+    "elev": 239,
+    "d_elev": 18,
+    "sea_km": 154.0,
+    "d_sea_km": 18.0,
+    "lift_jul_sep": -2.3,
+    "lift_oct_nov": 5.9
+   }
+  ]
+ },
+ "Moscow": {
+  "icao": "UUWW",
+  "site": "Moscow/Vnukovo Arpt",
+  "lat": 55.592,
+  "lon": 37.261,
+  "elev": 195,
+  "country": "RU",
+  "sea_km": null,
+  "neighbours": []
+ },
+ "Munich": {
+  "icao": "EDDM",
+  "site": "Munich Intl",
+  "lat": 48.348,
+  "lon": 11.813,
+  "elev": 445,
+  "country": "DE",
+  "sea_km": 308.0,
+  "neighbours": [
+   {
+    "icao": "ETSI",
+    "site": "Ingolstadt-Manching Arpt",
+    "km": 44.6,
+    "bearing": 333,
+    "elev": 366,
+    "d_elev": -79,
+    "sea_km": 356.0,
+    "d_sea_km": 48.0,
+    "lift_jul_sep": 7.3,
+    "lift_oct_nov": -3.5
+   },
+   {
+    "icao": "EDMO",
+    "site": "Oberpfaffenhofe Arpt",
+    "km": 49.7,
+    "bearing": 232,
+    "elev": 587,
+    "d_elev": 142,
+    "sea_km": 296.0,
+    "d_sea_km": -12.0,
+    "lift_jul_sep": 9.0,
+    "lift_oct_nov": -0.7
+   },
+   {
+    "icao": "ETSN",
+    "site": "Nueburg/Donau Arpt",
+    "km": 58.9,
+    "bearing": 312,
+    "elev": 378,
+    "d_elev": -67,
+    "sea_km": 361.0,
+    "d_sea_km": 53.0,
+    "lift_jul_sep": 6.0,
+    "lift_oct_nov": 3.3
+   },
+   {
+    "icao": "EDMA",
+    "site": "Augsberg Arpt",
+    "km": 64.4,
+    "bearing": 277,
+    "elev": 462,
+    "d_elev": 17,
+    "sea_km": 342.0,
+    "d_sea_km": 34.0,
+    "lift_jul_sep": 10.2,
+    "lift_oct_nov": 3.3
+   },
+   {
+    "icao": "ETSL",
+    "site": "Lechfeld ",
+    "km": 73.5,
+    "bearing": 255,
+    "elev": 548,
+    "d_elev": 103,
+    "sea_km": 319.0,
+    "d_sea_km": 11.0,
+    "lift_jul_sep": 9.2,
+    "lift_oct_nov": 1.3
+   }
+  ]
+ },
+ "New York": {
+  "icao": "KLGA",
+  "site": "New York/La Guardia Arpt",
+  "lat": 40.77945,
+  "lon": -73.88027,
+  "elev": 9,
+  "country": "US",
+  "sea_km": 2.0,
+  "neighbours": [
+   {
+    "icao": "KNYC",
+    "site": "New York/Central Park",
+    "km": 7.5,
+    "bearing": 270,
+    "elev": 33,
+    "d_elev": 24,
+    "sea_km": 3.0,
+    "d_sea_km": 1.0,
+    "lift_jul_sep": 8.9,
+    "lift_oct_nov": 9.7
+   },
+   {
+    "icao": "KJRB",
+    "site": "New York/Downtown",
+    "km": 13.9,
+    "bearing": 231,
+    "elev": 2,
+    "d_elev": -7,
+    "sea_km": 1.0,
+    "d_sea_km": -1.0,
+    "lift_jul_sep": 13.8,
+    "lift_oct_nov": 9.3
+   },
+   {
+    "icao": "KJFK",
+    "site": "New York/JF Kennedy Intl",
+    "km": 18.6,
+    "bearing": 148,
+    "elev": 3,
+    "d_elev": -6,
+    "sea_km": 2.0,
+    "d_sea_km": 0.0,
+    "lift_jul_sep": 6.0,
+    "lift_oct_nov": 6.7
+   },
+   {
+    "icao": "KHPN",
+    "site": "White Plains/Westchester Cnty",
+    "km": 35.1,
+    "bearing": 24,
+    "elev": 113,
+    "d_elev": 104,
+    "sea_km": 9.0,
+    "d_sea_km": 7.0,
+    "lift_jul_sep": 9.2,
+    "lift_oct_nov": 7.2
+   },
+   {
+    "icao": "KFRG",
+    "site": "Farmingdale/Republic Arpt",
+    "km": 39.7,
+    "bearing": 98,
+    "elev": 23,
+    "d_elev": 14,
+    "sea_km": 9.0,
+    "d_sea_km": 7.0,
+    "lift_jul_sep": 7.6,
+    "lift_oct_nov": 9.7
+   }
+  ]
+ },
+ "Panama City": {
+  "icao": "MPMG",
+  "site": "Panama/Gelabert Intl",
+  "lat": 8.967,
+  "lon": -79.555,
+  "elev": 6,
+  "country": "PA",
+  "sea_km": 3.0,
+  "neighbours": [
+   {
+    "icao": "MPPA",
+    "site": "Panama Pacifico Arpt",
+    "km": 11.9,
+    "bearing": 230,
+    "elev": 1,
+    "d_elev": -5,
+    "sea_km": 2.0,
+    "d_sea_km": -1.0,
+    "lift_jul_sep": 9.2,
+    "lift_oct_nov": 2.1
+   },
+   {
+    "icao": "MPTO",
+    "site": "Tocumen Intl",
+    "km": 18.1,
+    "bearing": 66,
+    "elev": 7,
+    "d_elev": 1,
+    "sea_km": 5.0,
+    "d_sea_km": 2.0,
+    "lift_jul_sep": 8.1,
+    "lift_oct_nov": 3.8
+   }
+  ]
+ },
+ "Paris": {
+  "icao": "LFPB",
+  "site": "Paris/Le Bourge Arpt",
+  "lat": 48.967,
+  "lon": 2.428,
+  "elev": 50,
+  "country": "FR",
+  "sea_km": 144.0,
+  "neighbours": [
+   {
+    "icao": "LFPG",
+    "site": "Paris/De Gaulle Arpt",
+    "km": 9.5,
+    "bearing": 56,
+    "elev": 107,
+    "d_elev": 57,
+    "sea_km": 145.0,
+    "d_sea_km": 1.0,
+    "lift_jul_sep": 8.1,
+    "lift_oct_nov": 4.2
+   },
+   {
+    "icao": "LFPV",
+    "site": "Villacoublay",
+    "km": 27.1,
+    "bearing": 218,
+    "elev": 171,
+    "d_elev": 121,
+    "sea_km": 152.0,
+    "d_sea_km": 8.0,
+    "lift_jul_sep": 3.6,
+    "lift_oct_nov": 0.3
+   },
+   {
+    "icao": "LFPO",
+    "site": "Paris/Orly Fld",
+    "km": 28.0,
+    "bearing": 187,
+    "elev": 88,
+    "d_elev": 38,
+    "sea_km": 165.0,
+    "d_sea_km": 21.0,
+    "lift_jul_sep": 8.8,
+    "lift_oct_nov": 2.7
+   },
+   {
+    "icao": "LFPT",
+    "site": "Pontoise-Cormeilles",
+    "km": 31.6,
+    "bearing": 297,
+    "elev": 91,
+    "d_elev": 41,
+    "sea_km": 116.0,
+    "d_sea_km": -28.0,
+    "lift_jul_sep": 14.4,
+    "lift_oct_nov": -0.2
+   },
+   {
+    "icao": "LFPN",
+    "site": "Toussus le Noble Arpt",
+    "km": 33.3,
+    "bearing": 224,
+    "elev": 152,
+    "d_elev": 102,
+    "sea_km": 152.0,
+    "d_sea_km": 8.0,
+    "lift_jul_sep": 12.3,
+    "lift_oct_nov": 1.4
+   }
+  ]
+ },
+ "Qingdao": {
+  "icao": "ZSQD",
+  "site": "Qingdao/Jiaodong Arpt",
+  "lat": 36.362,
+  "lon": 120.087,
+  "elev": 2,
+  "country": "CN",
+  "sea_km": 20.0,
+  "neighbours": []
+ },
+ "San Francisco": {
+  "icao": "KSFO",
+  "site": "San Francisco Intl",
+  "lat": 37.61961,
+  "lon": -122.36561,
+  "elev": 2,
+  "country": "US",
+  "sea_km": 1.0,
+  "neighbours": [
+   {
+    "icao": "KHAF",
+    "site": "Half Moon Bay Arpt",
+    "km": 16.1,
+    "bearing": 223,
+    "elev": 11,
+    "d_elev": 9,
+    "sea_km": 1.0,
+    "d_sea_km": 0.0,
+    "lift_jul_sep": 7.3,
+    "lift_oct_nov": 1.6
+   },
+   {
+    "icao": "KSQL",
+    "site": "San Carlos Arpt",
+    "km": 16.3,
+    "bearing": 137,
+    "elev": 1,
+    "d_elev": -1,
+    "sea_km": 4.0,
+    "d_sea_km": 3.0,
+    "lift_jul_sep": -3.1,
+    "lift_oct_nov": 14.7
+   },
+   {
+    "icao": "KOAK",
+    "site": "Oakland Intl",
+    "km": 16.6,
+    "bearing": 49,
+    "elev": 3,
+    "d_elev": 1,
+    "sea_km": 1.0,
+    "d_sea_km": 0.0,
+    "lift_jul_sep": 9.4,
+    "lift_oct_nov": 7.5
+   },
+   {
+    "icao": "KHWD",
+    "site": "Hayward Exec",
+    "km": 22.8,
+    "bearing": 79,
+    "elev": 9,
+    "d_elev": 7,
+    "sea_km": 4.0,
+    "d_sea_km": 3.0,
+    "lift_jul_sep": 11.7,
+    "lift_oct_nov": 8.4
+   },
+   {
+    "icao": "KPAO",
+    "site": "Palo Alto Arpt",
+    "km": 28.9,
+    "bearing": 127,
+    "elev": 2,
+    "d_elev": 0,
+    "sea_km": 1.0,
+    "d_sea_km": 0.0,
+    "lift_jul_sep": 13.8,
+    "lift_oct_nov": 0.0
+   }
+  ]
+ },
+ "São Paulo": {
+  "icao": "SBGR",
+  "site": "Sao Paulo Intl",
+  "lat": -23.432,
+  "lon": -46.469,
+  "elev": 745,
+  "country": "BR",
+  "sea_km": 58.0,
+  "neighbours": [
+   {
+    "icao": "SBMT",
+    "site": "Campo de Marte Arpt",
+    "km": 19.2,
+    "bearing": 243,
+    "elev": 722,
+    "d_elev": -23,
+    "sea_km": 60.0,
+    "d_sea_km": 2.0,
+    "lift_jul_sep": 9.6,
+    "lift_oct_nov": 10.0
+   },
+   {
+    "icao": "SBSP",
+    "site": "Sao Paulo/Congonhas",
+    "km": 28.8,
+    "bearing": 221,
+    "elev": 802,
+    "d_elev": 57,
+    "sea_km": 48.0,
+    "d_sea_km": -10.0,
+    "lift_jul_sep": 9.5,
+    "lift_oct_nov": 5.0
+   },
+   {
+    "icao": "SBST",
+    "site": "Santos",
+    "km": 57.9,
+    "bearing": 161,
+    "elev": 5,
+    "d_elev": -740,
+    "sea_km": 9.0,
+    "d_sea_km": -49.0,
+    "lift_jul_sep": -0.2,
+    "lift_oct_nov": 4.7
+   },
+   {
+    "icao": "SBSJ",
+    "site": "Sao Jose dos Campos Arpt",
+    "km": 66.1,
+    "bearing": 70,
+    "elev": 640,
+    "d_elev": -105,
+    "sea_km": 59.0,
+    "d_sea_km": 1.0,
+    "lift_jul_sep": 11.6,
+    "lift_oct_nov": 10.7
+   }
+  ]
+ },
+ "Seattle": {
+  "icao": "KSEA",
+  "site": "Seattle-Tacoma Intl",
+  "lat": 47.44467,
+  "lon": -122.31442,
+  "elev": 115,
+  "country": "US",
+  "sea_km": 3.0,
+  "neighbours": [
+   {
+    "icao": "KRNT",
+    "site": "Renton Muni",
+    "km": 9.2,
+    "bearing": 54,
+    "elev": 7,
+    "d_elev": -108,
+    "sea_km": 12.0,
+    "d_sea_km": 9.0,
+    "lift_jul_sep": 6.3,
+    "lift_oct_nov": -10.6
+   },
+   {
+    "icao": "KBFI",
+    "site": "Seattle/Boeing Fld",
+    "km": 9.5,
+    "bearing": 7,
+    "elev": 7,
+    "d_elev": -108,
+    "sea_km": 6.0,
+    "d_sea_km": 3.0,
+    "lift_jul_sep": 11.2,
+    "lift_oct_nov": -14.7
+   },
+   {
+    "icao": "KTIW",
+    "site": "Tacoma Narrows Arpt",
+    "km": 27.9,
+    "bearing": 225,
+    "elev": 89,
+    "d_elev": -26,
+    "sea_km": 2.0,
+    "d_sea_km": -1.0,
+    "lift_jul_sep": 11.2,
+    "lift_oct_nov": 1.4
+   },
+   {
+    "icao": "KPWT",
+    "site": "Bremerton Arpt",
+    "km": 34.2,
+    "bearing": 278,
+    "elev": 143,
+    "d_elev": 28,
+    "sea_km": 10.0,
+    "d_sea_km": 7.0,
+    "lift_jul_sep": 5.3,
+    "lift_oct_nov": 1.4
+   },
+   {
+    "icao": "KTCM",
+    "site": "Tacoma/McChord AFB",
+    "km": 36.3,
+    "bearing": 200,
+    "elev": 87,
+    "d_elev": -28,
+    "sea_km": 14.0,
+    "d_sea_km": 11.0,
+    "lift_jul_sep": 11.2,
+    "lift_oct_nov": -7.9
+   }
+  ]
+ },
+ "Seoul": {
+  "icao": "RKSI",
+  "site": "Seoul/Incheon Intl",
+  "lat": 37.469,
+  "lon": 126.451,
+  "elev": 7,
+  "country": "KR",
+  "sea_km": 0.0,
+  "neighbours": [
+   {
+    "icao": "RKSS",
+    "site": "Seoul/Gimpo Intl",
+    "km": 31.7,
+    "bearing": 71,
+    "elev": 18,
+    "d_elev": 11,
+    "sea_km": 7.0,
+    "d_sea_km": 7.0,
+    "lift_jul_sep": 12.2,
+    "lift_oct_nov": 20.1
+   },
+   {
+    "icao": "RKSM",
+    "site": "Seoul",
+    "km": 58.6,
+    "bearing": 92,
+    "elev": 18,
+    "d_elev": 11,
+    "sea_km": 30.0,
+    "d_sea_km": 30.0,
+    "lift_jul_sep": 2.6,
+    "lift_oct_nov": 20.3
+   },
+   {
+    "icao": "RKSO",
+    "site": "Osan Arpt",
+    "km": 66.2,
+    "bearing": 129,
+    "elev": 10,
+    "d_elev": 3,
+    "sea_km": 10.0,
+    "d_sea_km": 10.0,
+    "lift_jul_sep": null,
+    "lift_oct_nov": null
+   },
+   {
+    "icao": "RKSG",
+    "site": "Pyongtaek Arpt",
+    "km": 76.1,
+    "bearing": 138,
+    "elev": 12,
+    "d_elev": 5,
+    "sea_km": 2.0,
+    "d_sea_km": 2.0,
+    "lift_jul_sep": null,
+    "lift_oct_nov": null
+   }
+  ]
+ },
+ "Shanghai": {
+  "icao": "ZSPD",
+  "site": "Shanghai/Pudong Intl",
+  "lat": 31.146,
+  "lon": 121.8,
+  "elev": 4,
+  "country": "CN",
+  "sea_km": 1.0,
+  "neighbours": [
+   {
+    "icao": "ZSSS",
+    "site": "Shanghai/Hongqiao Intl",
+    "km": 41.9,
+    "bearing": 282,
+    "elev": 2,
+    "d_elev": -2,
+    "sea_km": 26.0,
+    "d_sea_km": 25.0,
+    "lift_jul_sep": 8.4,
+    "lift_oct_nov": 13.8
+   }
+  ]
+ },
+ "Shenzhen": {
+  "icao": "ZGSZ",
+  "site": "Shenzhen/Boan Intl",
+  "lat": 22.639,
+  "lon": 113.803,
+  "elev": 18,
+  "country": "CN",
+  "sea_km": 0.0,
+  "neighbours": []
+ },
+ "Singapore": {
+  "icao": "WSSS",
+  "site": "Singapore/Changi Intl",
+  "lat": 1.368,
+  "lon": 103.982,
+  "elev": 17,
+  "country": "SG",
+  "sea_km": 2.0,
+  "neighbours": [
+   {
+    "icao": "WSAP",
+    "site": "Singapore/Pays",
+    "km": 8.2,
+    "bearing": 265,
+    "elev": 20,
+    "d_elev": 3,
+    "sea_km": 4.0,
+    "d_sea_km": 2.0,
+    "lift_jul_sep": 13.9,
+    "lift_oct_nov": 8.1
+   },
+   {
+    "icao": "WSSL",
+    "site": "Singapore/Seletar Arpt",
+    "km": 16.7,
+    "bearing": 290,
+    "elev": 11,
+    "d_elev": -6,
+    "sea_km": 2.0,
+    "d_sea_km": 0.0,
+    "lift_jul_sep": 8.1,
+    "lift_oct_nov": 11.2
+   }
+  ]
+ },
+ "Taipei": {
+  "icao": "RCSS",
+  "site": "Taipei/Songshan Arpt",
+  "lat": 25.069,
+  "lon": 121.552,
+  "elev": 8,
+  "country": "TW",
+  "sea_km": 19.0,
+  "neighbours": [
+   {
+    "icao": "RCTP",
+    "site": "Taipei/Taoyuan Arpt",
+    "km": 32.1,
+    "bearing": 272,
+    "elev": 33,
+    "d_elev": 25,
+    "sea_km": 4.0,
+    "d_sea_km": -15.0,
+    "lift_jul_sep": 12.0,
+    "lift_oct_nov": 8.4
+   }
+  ]
+ },
+ "Tel Aviv": {
+  "icao": "LLBG",
+  "site": "Tel Aviv/Ben Gurion Arpt",
+  "lat": 32.011,
+  "lon": 34.887,
+  "elev": 35,
+  "country": "IL",
+  "sea_km": 14.0,
+  "neighbours": []
+ },
+ "Tokyo": {
+  "icao": "RJTT",
+  "site": "Tokyo/Haneda Intl",
+  "lat": 35.553,
+  "lon": 139.781,
+  "elev": 5,
+  "country": "JP",
+  "sea_km": 2.0,
+  "neighbours": [
+   {
+    "icao": "RJTR",
+    "site": "Kastner/Zama Fld",
+    "km": 35.3,
+    "bearing": 263,
+    "elev": 106,
+    "d_elev": 101,
+    "sea_km": 23.0,
+    "d_sea_km": 21.0,
+    "lift_jul_sep": 10.2,
+    "lift_oct_nov": 12.1
+   },
+   {
+    "icao": "RJTY",
+    "site": "Yokota",
+    "km": 44.7,
+    "bearing": 299,
+    "elev": 136,
+    "d_elev": 131,
+    "sea_km": 40.0,
+    "d_sea_km": 38.0,
+    "lift_jul_sep": null,
+    "lift_oct_nov": null
+   },
+   {
+    "icao": "RJAA",
+    "site": "Narita Intl",
+    "km": 59.5,
+    "bearing": 67,
+    "elev": 36,
+    "d_elev": 31,
+    "sea_km": 23.0,
+    "d_sea_km": 21.0,
+    "lift_jul_sep": null,
+    "lift_oct_nov": null
+   }
+  ]
+ },
+ "Toronto": {
+  "icao": "CYYZ",
+  "site": "Toronto/Pearson Intl",
+  "lat": 43.679,
+  "lon": -79.629,
+  "elev": 171,
+  "country": "CA",
+  "sea_km": null,
+  "neighbours": [
+   {
+    "icao": "CXTO",
+    "site": "Toronto City",
+    "km": 17.1,
+    "bearing": 96,
+    "elev": 115,
+    "d_elev": -56,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 7.1,
+    "lift_oct_nov": 9.2
+   },
+   {
+    "icao": "CYTZ",
+    "site": "Toronto/Bishop Arpt",
+    "km": 19.7,
+    "bearing": 106,
+    "elev": 76,
+    "d_elev": -95,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 7.5,
+    "lift_oct_nov": 5.9
+   },
+   {
+    "icao": "CWWB",
+    "site": "Burlington Pier",
+    "km": 43.9,
+    "bearing": 197,
+    "elev": 77,
+    "d_elev": -94,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 4.0,
+    "lift_oct_nov": 4.7
+   },
+   {
+    "icao": "CXHM",
+    "site": "Hamilton/Mt Hope",
+    "km": 48.8,
+    "bearing": 207,
+    "elev": 105,
+    "d_elev": -66,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 3.0,
+    "lift_oct_nov": 4.3
+   },
+   {
+    "icao": "CXVN",
+    "site": "Vineland",
+    "km": 58.0,
+    "bearing": 161,
+    "elev": 86,
+    "d_elev": -85,
+    "sea_km": null,
+    "d_sea_km": null,
+    "lift_jul_sep": 10.5,
+    "lift_oct_nov": 4.6
+   }
+  ]
+ },
+ "Warsaw": {
+  "icao": "EPWA",
+  "site": "Warsaw/Chopin Arpt",
+  "lat": 52.163,
+  "lon": 20.961,
+  "elev": 107,
+  "country": "PL",
+  "sea_km": 255.0,
+  "neighbours": [
+   {
+    "icao": "EPMO",
+    "site": "Modlin Arpt",
+    "km": 38.3,
+    "bearing": 327,
+    "elev": 102,
+    "d_elev": -5,
+    "sea_km": 219.0,
+    "d_sea_km": -36.0,
+    "lift_jul_sep": 8.3,
+    "lift_oct_nov": 7.1
+   }
+  ]
+ },
+ "Wellington": {
+  "icao": "NZWN",
+  "site": "Wellington Intl",
+  "lat": -41.331,
+  "lon": 174.806,
+  "elev": 12,
+  "country": "NZ",
+  "sea_km": 1.0,
+  "neighbours": []
+ },
+ "Wuhan": {
+  "icao": "ZHHH",
+  "site": "Wuhan/Tianhe Intl",
+  "lat": 30.783,
+  "lon": 114.205,
+  "elev": 33,
+  "country": "CN",
+  "sea_km": null,
+  "neighbours": []
+ }
+}
