@@ -15,7 +15,7 @@ from app.config import settings
 from app.database import AsyncSessionLocal
 from app.models.city import City
 from app.models.market import Market, MarketOutcome
-from app.models.metar import MetarObservation
+from app.models.metar import MetarObservation, routine_only
 from app.models.opportunity import Opportunity
 from app.collectors.metar_collector import MetarCollector
 from app.collectors.wunderground_collector import WundergroundCollector
@@ -1564,6 +1564,7 @@ async def job_check_resolutions(now: Optional[datetime] = None, include_straggle
                     MetarObservation.icao == city.primary_icao,
                     MetarObservation.observed_at >= day_start,
                     MetarObservation.observed_at < day_end,
+                    routine_only(),
                 )
             )
             actual_high_raw = temp_result.scalar_one_or_none()

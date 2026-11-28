@@ -21,7 +21,7 @@ from sqlalchemy import func, select
 from app.config import settings
 from app.database import AsyncSessionLocal
 from app.models.city import City
-from app.models.metar import MetarObservation
+from app.models.metar import MetarObservation, routine_only
 from app.peaks.compute import day_peak, group_by_local_day
 from app.peaks.models import DailyPeak
 
@@ -55,6 +55,7 @@ async def record_city(db, city, now: datetime) -> int:
             MetarObservation.observed_at >= _local_midnight_utc(start, tz),
             MetarObservation.observed_at < _local_midnight_utc(local_today, tz),
             MetarObservation.temperature_f.isnot(None),
+            routine_only(),              # SPECI does not count for settlement
         )
     )).all()
     written = 0

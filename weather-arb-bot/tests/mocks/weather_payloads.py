@@ -223,9 +223,15 @@ def metar_records(
     wind_dir: int = 170,
     wind_kt: int = 9,
     gust_kt: Optional[int] = None,
+    kind: Optional[str] = None,
 ) -> list[dict]:
-    """aviationweather.gov `/api/data/metar?format=json` returns a LIST."""
+    """aviationweather.gov `/api/data/metar?format=json` returns a LIST.
+
+    `kind` ("METAR" / "SPECI") sets `metarType` and prefixes the raw report as
+    the real feed does; the default keeps the older unprefixed shape.
+    """
     ts = observed or datetime.now(timezone.utc).replace(microsecond=0)
+    prefix = f"{kind} " if kind else ""
     return [{
         "icaoId": icao,
         "obsTime": int(ts.timestamp()),
@@ -239,9 +245,10 @@ def metar_records(
         "wxString": "",
         "clouds": [{"cover": "FEW", "base": 4000}],
         "rawOb": (
-            f"{icao} {ts:%d%H%M}Z {wind_dir:03d}{wind_kt:02d}KT 10SM FEW040 "
+            f"{prefix}{icao} {ts:%d%H%M}Z {wind_dir:03d}{wind_kt:02d}KT 10SM FEW040 "
             f"{int(temp_c):02d}/{int(dew_c):02d} A2993"
         ),
+        **({"metarType": kind} if kind else {}),
     }]
 
 

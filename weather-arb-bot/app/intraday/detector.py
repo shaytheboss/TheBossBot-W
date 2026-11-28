@@ -26,7 +26,7 @@ from app.intraday.estimator import (
 )
 from app.models.city import City
 from app.models.market import Market, MarketOutcome
-from app.models.metar import MetarObservation
+from app.models.metar import MetarObservation, routine_only
 from app.models.intraday import IntradayOpportunity
 from app.utils.units import resolve_bucket_unit
 
@@ -292,6 +292,7 @@ async def _minutes_since_running_max(
             MetarObservation.icao == icao,
             MetarObservation.observed_at >= day_start,
             MetarObservation.observed_at <= now_utc,
+            routine_only(),
         )
     )
     max_temp = max_q.scalar_one_or_none()
@@ -302,6 +303,7 @@ async def _minutes_since_running_max(
             MetarObservation.icao == icao,
             MetarObservation.observed_at >= day_start,
             MetarObservation.temperature_f == max_temp,
+            routine_only(),
         )
     )
     max_ts = ts_q.scalar_one_or_none()

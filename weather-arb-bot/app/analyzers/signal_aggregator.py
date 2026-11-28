@@ -25,7 +25,7 @@ from typing import Optional
 from sqlalchemy import select, desc, func as sqlfunc
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.metar import MetarObservation
+from app.models.metar import MetarObservation, routine_only
 from app.models.forecast import Forecast
 from app.models.pirep import Pirep
 from app.models.market import MarketPrice, MarketOutcome
@@ -227,6 +227,7 @@ class SignalAggregator:
                 MetarObservation.icao == icao,
                 MetarObservation.observed_at >= day_start_utc,
                 MetarObservation.temperature_f.isnot(None),
+                routine_only(),          # SPECI does not count for settlement
             )
         )
         temps = sorted(
