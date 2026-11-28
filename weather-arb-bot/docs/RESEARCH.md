@@ -463,7 +463,7 @@ reverted, and 23 places where sources conflict — is in
   and the intraday rows change meaning at the deploy: do not pool across it.
 - **Open:** the WU-anchored bias path (`bias_estimator`, WU forecasts as "actual")
   still assumes WU settles; not changed here.
-- **Status:** adopted when merged (deploy time to be noted here).
+- **Status:** adopted when PR #150 is merged (deploy time to be noted here).
 
 ### R-2026-11-28c · The team
 - **What:** specialist subagents with the main session as manager
