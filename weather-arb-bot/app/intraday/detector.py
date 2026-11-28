@@ -67,12 +67,11 @@ _last_alerted: dict[tuple, tuple] = {}
 BASKET_MIN_BUCKETS = 3
 
 
-# Wunderground observed-max floor: WU's history page for today shows the
-# OFFICIAL daily high so far — the number Polymarket actually resolves on.
-# METAR (different sampling, rounding) can lag it by 1-2°F, which is exactly
-# the kind of error that locks/kills a bucket without us noticing.
+# Wunderground's observed high: until October 2026 the markets resolved on it
+# and it was used as a floor under the METAR max. The rules now settle on
+# routine METARs (see official_running_max), so WU is shown for reference only.
 WU_MAX_STALE_MINUTES = 90.0       # ignore WU readings older than this
-WU_MAX_DISCREPANCY_F = 4.0        # WU way above METAR ⇒ probably scraped a forecast row
+WU_MAX_DISCREPANCY_F = 4.0        # flag a WU high this far from METAR (shown, not used)
 
 # ── Intraday cluster early-warning ──────────────────────────────────────────
 # When a city in a geographic cluster is already running above its NWP forecast,
@@ -116,31 +115,27 @@ def official_running_max(
     wu_high_f: Optional[float],
     wu_age_minutes: Optional[float],
 ) -> tuple[Optional[float], str, bool]:
-    """Resolution-source-aware running max.
+    """Settlement-true running max.
 
-    Returns (official_max, source, wu_suspect). The official max is the higher
-    of the METAR running max and Wunderground's observed-so-far high — WU is
-    the station Polymarket resolves on, so when it reads higher the METAR
-    number is simply behind reality. A WU value far above METAR (more than
-    WU_MAX_DISCREPANCY_F) is treated as suspect (the scraper may have caught a
-    forecast row instead of an observation) and NOT used, only flagged.
+    Returns (official_max, source, wu_differs). The market rules (November
+    2026) settle on the highest ROUTINE METAR of the local day, published on
+    aviationweather.gov; Wunderground is only the rules' fallback when no METAR
+    is published. The routine METAR max (SPECI excluded where it is computed,
+    app.models.metar.routine_only) therefore IS the official running max — it
+    reproduced 1142/1142 settled November buckets (RESEARCH.md R-2026-11-28d).
+
+    Wunderground's high is reported but never raises the max: a WU high above
+    the routine METAR is the shape of the false locks ("impossible" locks
+    confirmed on WU won 77.5%, §1 item 11). `wu_differs` flags a fresh WU
+    reading more than WU_MAX_DISCREPANCY_F away from METAR, for the operator.
     """
     if metar_max_f is None:
         return None, "none", False
-    if wu_high_f is None:
-        return metar_max_f, "metar", False
-    if wu_age_minutes is not None and wu_age_minutes > WU_MAX_STALE_MINUTES:
-        return metar_max_f, "metar", False
-    wu = float(wu_high_f)
-    if wu > metar_max_f + WU_MAX_DISCREPANCY_F:
-        return metar_max_f, "metar", True   # WU suspect — surface but don't trust
-    if metar_max_f > wu + WU_MAX_DISCREPANCY_F:
-        # METAR spike: one bad obs drove the max well above the WU station.
-        # Polymarket resolves on WU, so use WU as the official source.
-        return wu, "wunderground_spike_guard", True
-    if wu > metar_max_f:
-        return wu, "wunderground", False
-    return metar_max_f, "metar", False
+    differs = False
+    fresh = wu_age_minutes is None or wu_age_minutes <= WU_MAX_STALE_MINUTES
+    if wu_high_f is not None and fresh:
+        differs = abs(float(wu_high_f) - metar_max_f) > WU_MAX_DISCREPANCY_F
+    return metar_max_f, "metar", differs
 
 
 def _reset_realert_if_new_day() -> None:
@@ -241,10 +236,13 @@ def observed_readings(signals: dict, now_utc: datetime) -> Optional[dict]:
         "running_max": running_max,
         "max_source": max_source,
         "wu_suspect": wu_suspect,
-        # A yes_impossible lock is trustworthy only when WU (the Polymarket
-        # resolution source) directly confirmed the running max. METAR can
-        # run 2-4°F above WU causing false locks (Seoul/HK/Dallas incidents).
-        "wu_confirmed": max_source == "wunderground",
+        # Locks stay statistical ("unconfirmed"): a hard lock from the routine
+        # METAR is right (0 of 6,502 dead buckets won in November) but worth
+        # nothing — the market prices a dead bucket at ~0.3¢ by the time the
+        # report is public (R-2026-11-29a) — while a wrong one (a station that
+        # is not the rules' one, e.g. Hong Kong) costs 70-88¢ a share. The
+        # field keeps its name for stored breakdowns and the shadow study.
+        "wu_confirmed": False,
         "current_temp": float(current_temp) if current_temp is not None else None,
     }
 
@@ -656,16 +654,10 @@ async def _evaluate_intraday_outcome(
     breakdown["wu_high_f"] = float(wu_high) if wu_high is not None else None
     breakdown["wu_suspect"] = wu_suspect
     if wu_suspect:
-        if max_source == "wunderground_spike_guard":
-            logger.warning(
-                f"Intraday: METAR max {metar_max}°F is >{WU_MAX_DISCREPANCY_F}°F above "
-                f"WU {wu_high}°F for {city.name} — METAR spike, using WU as official source"
-            )
-        else:
-            logger.warning(
-                f"Intraday: WU high {wu_high}°F is >{WU_MAX_DISCREPANCY_F}°F above "
-                f"METAR max {metar_max}°F for {city.name} — ignoring as suspect scrape"
-            )
+        logger.info(
+            f"Intraday: WU high {wu_high}°F differs from the routine METAR max {metar_max}°F by "
+            f">{WU_MAX_DISCREPANCY_F}°F for {city.name} — shown, not used (settlement is METAR)"
+        )
 
     yes_entry = book["ask"]
     no_entry = round(1.0 - book["bid"], 4)

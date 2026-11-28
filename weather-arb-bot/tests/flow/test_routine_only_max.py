@@ -134,3 +134,43 @@ class TestCollectorKeepsEveryRecentReport:
         await MetarCollector().collect_and_store("KORD", sqlite_db)
         rows = (await sqlite_db.execute(select(MetarObservation))).scalars().all()
         assert len(rows) == 2
+
+
+class TestWundergroundNoLongerMovesTheDecision:
+    """End to end through the real helpers: signals → observed_readings →
+    estimate_intraday. Bucket 72-73°F, routine METAR max 73.0°F."""
+
+    NOW = datetime(2026, 11, 29, 19, 0, tzinfo=timezone.utc)
+
+    def _estimate(self, metar_max, wu_high=None):
+        from app.intraday.detector import observed_readings
+        from app.intraday.estimator import estimate_intraday
+        signals = {"metar_today_max_f": metar_max, "primary_metar": {"temperature_f": 72.0}}
+        if wu_high is not None:
+            signals["wunderground_forecast"] = {"predicted_high_f": wu_high,
+                                                "retrieved_at": (self.NOW - timedelta(minutes=20)).isoformat()}
+        r = observed_readings(signals, self.NOW)
+        return r, estimate_intraday(
+            running_max_f=r["running_max"], current_temp_f=r["current_temp"], minutes_since_max=30.0,
+            forecast_high_f=73.5, local_hour=14.0, bucket_min=72, bucket_max=73, bucket_unit="F",
+            metar_max_f=r["metar_max"], wu_confirmed=r["wu_confirmed"])
+
+    def test_a_wunderground_high_past_the_bucket_no_longer_kills_it(self):
+        """Before: WU 75°F became the running max, WU-confirmed, and the bucket
+        was declared impossible (a hard lock the NO side bought at 70-88¢).
+        Now the bucket is judged on the routine METAR, 73.0°F: alive."""
+        r, (p, bd) = self._estimate(73.0, wu_high=75.0)
+        assert r["running_max"] == 73.0
+        assert bd["lock_state"] is None
+        assert p > 0.05, "the bucket the max sits in keeps a real chance"
+
+    def test_a_routine_report_past_the_bucket_still_counts_but_stays_statistical(self):
+        """The failure case: the settlement reading itself is past the top —
+        the bucket is out, but as a statistical call, never a hard lock."""
+        r, (p, bd) = self._estimate(75.0)
+        assert r["running_max"] == 75.0
+        assert bd["lock_state"] == "yes_impossible_unconfirmed"
+        # The statistical path keeps a wide σ (≥2°F) from the Wunderground era,
+        # so a bucket 1.5°F under the max still gets ~23% — conservative for a
+        # NO buy, and a YES at that price is blocked by the buy floors.
+        assert p < 0.5

@@ -1,9 +1,10 @@
 """The helpers the intraday detector and the shadow study share.
 
 They were lifted out of _evaluate_intraday_outcome unchanged. Two of their
-rules had no test at all before — a city must never boost itself, and a
-running max counts as confirmed only when Wunderground set it — so a change
-to either would have passed the whole suite.
+rules had no test at all before — a city must never boost itself, and how the
+running max is chosen — so a change to either would have passed the whole
+suite. Since 29.11.2026 the running max is the routine METAR max (the rules'
+settlement reading) and Wunderground is reference only (R-2026-11-29a).
 """
 from __future__ import annotations
 
@@ -31,26 +32,28 @@ class TestObservedReadings:
     def test_no_metar_max_means_nothing_to_estimate_from(self):
         assert observed_readings({"metar_today_max_f": None}, NOW) is None
 
-    def test_a_wunderground_max_above_metar_is_confirmed(self):
+    def test_a_wunderground_high_above_metar_does_not_raise_the_max(self):
+        """It used to (WU was the resolution source). Now the market settles on
+        routine METARs, and a WU high above them was the shape of false locks."""
         r = observed_readings(_signals(95.9, 96.0), NOW)
-        assert r["running_max"] == 96.0 and r["wu_confirmed"] is True
+        assert r["running_max"] == 95.9 and r["max_source"] == "metar"
 
-    def test_a_metar_max_above_wunderground_is_not_confirmed(self):
-        """Polymarket resolves on WU; a METAR reading above it can be a
-        station difference, so it must not produce a hard lock."""
-        r = observed_readings(_signals(96.1, 96.0), NOW)
-        assert r["running_max"] == 96.1 and r["wu_confirmed"] is False
+    def test_nothing_is_hard_confirmed_any_more(self):
+        for metar, wu in ((95.9, 96.0), (96.1, 96.0), (95.0, None)):
+            assert observed_readings(_signals(metar, wu), NOW)["wu_confirmed"] is False
 
     def test_a_stale_wunderground_reading_is_ignored(self):
-        r = observed_readings(_signals(95.0, 97.0, wu_age_min=24 * 60), NOW)
-        assert r["running_max"] == 95.0 and r["wu_confirmed"] is False
+        r = observed_readings(_signals(95.0, 99.5, wu_age_min=24 * 60), NOW)
+        assert r["running_max"] == 95.0 and r["wu_suspect"] is False
 
     def test_the_age_is_measured_from_the_callers_clock(self):
         """The shadow study passes its own `now`; the detector passes the wall
-        clock. Same signals, different clocks, different freshness."""
-        fresh = observed_readings(_signals(95.0, 97.0, wu_age_min=10), NOW)
-        later = observed_readings(_signals(95.0, 97.0, wu_age_min=10), NOW + timedelta(days=1))
-        assert fresh["wu_confirmed"] is True and later["wu_confirmed"] is False
+        clock. Same signals, different clocks, different freshness — seen in
+        whether a far-off WU high is flagged."""
+        fresh = observed_readings(_signals(95.0, 99.5, wu_age_min=10), NOW)
+        later = observed_readings(_signals(95.0, 99.5, wu_age_min=10), NOW + timedelta(days=1))
+        assert fresh["wu_suspect"] is True and later["wu_suspect"] is False
+        assert fresh["running_max"] == later["running_max"] == 95.0
 
     def test_current_temperature_is_passed_through(self):
         assert observed_readings(_signals(95.0, temp="91.4"), NOW)["current_temp"] == 91.4

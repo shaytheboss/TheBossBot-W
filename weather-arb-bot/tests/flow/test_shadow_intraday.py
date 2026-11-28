@@ -1,9 +1,8 @@
 """The shadow study's intraday probability, on the pipeline harness.
 
 The world: Austin, market resolving today, every source forecasting 95°F,
-and the thermometer already at 96°F — Wunderground 96, METAR 95.9. (WU at or
-above METAR is what lets the estimator treat the max as confirmed; a METAR
-reading above WU is deliberately not trusted for a lock.) The daily
+and the thermometer already at 96°F (METAR 95.9, Wunderground 96 — reference
+only since 29.11.2026; the running max is the routine METAR). The daily
 model cannot see that; the intraday model can — which is the whole reason
 the study records both.
 """
@@ -70,13 +69,14 @@ async def _estimates(pipeline, now=None):
 class TestTheIntradayProbability:
     @pytest.mark.asyncio
     async def test_it_sees_the_thermometer_the_daily_model_cannot(self, pipeline, intraday_hours):
-        """96°F already measured: 93-94°F is impossible. The daily model,
-        forecasting 95°F with a 4°F spread, still gives it a real chance."""
-        await _world(pipeline)
+        """98°F already measured: 93-94°F is out. The daily model, forecasting
+        95°F with a 4°F spread, still gives it a real chance. (Locks are
+        statistical now, so "out" is the soft floor, not PROB_LO.)"""
+        await _world(pipeline, metar_f=97.9, wu_f=98.0)
         e = await _estimates(pipeline)
-        assert e["93-94°F"].intraday_p == pytest.approx(PROB_LO)
+        assert PROB_LO < e["93-94°F"].intraday_p <= 0.05
         assert e["93-94°F"].model_p > 0.10
-        assert e["95-96°F"].intraday_p > 0.5 > e["95-96°F"].model_p
+        assert e["97-98°F"].intraday_p > 0.5 > e["97-98°F"].model_p
 
     @pytest.mark.asyncio
     async def test_it_is_the_number_the_intraday_detector_computes(self, pipeline, intraday_hours):

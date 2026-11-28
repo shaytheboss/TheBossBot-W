@@ -33,7 +33,7 @@ async def _peaks(pipeline, peak_hour: float, n: int = 12, complete=True):
 
 async def _setup(pipeline, monkeypatch, *, peak_hour, enabled):
     monkeypatch.setattr("app.config.settings.intraday_peak_guard_enabled", enabled)
-    await _world(pipeline, metar_f=93.9, wu_f=94.0)
+    await _world(pipeline, metar_f=96.0, wu_f=96.0)   # a buyable soft lock
     pipeline.http.prepend(pm.CLOB_BOOK, pm.book(0.20, 0.22))     # NO costs 80c
     await _peaks(pipeline, peak_hour)
 
@@ -69,7 +69,7 @@ class TestThroughTheDetector:
     @pytest.mark.asyncio
     async def test_without_enough_measured_days_it_never_blocks(self, pipeline, monkeypatch):
         monkeypatch.setattr("app.config.settings.intraday_peak_guard_enabled", True)
-        await _world(pipeline, metar_f=93.9, wu_f=94.0)
+        await _world(pipeline, metar_f=96.0, wu_f=96.0)   # a buyable soft lock
         pipeline.http.prepend(pm.CLOB_BOOK, pm.book(0.20, 0.22))
         await _peaks(pipeline, 18.0, n=5)
         opp, _ = await _evaluate(pipeline)
@@ -84,7 +84,7 @@ class TestThroughTheDetector:
             raise RuntimeError("table missing")
         monkeypatch.setattr(guard, "_peak_hours", boom)
         monkeypatch.setattr("app.config.settings.intraday_peak_guard_enabled", True)
-        await _world(pipeline, metar_f=93.9, wu_f=94.0)
+        await _world(pipeline, metar_f=96.0, wu_f=96.0)   # a buyable soft lock
         pipeline.http.prepend(pm.CLOB_BOOK, pm.book(0.20, 0.22))
         opp, _ = await _evaluate(pipeline)
         assert opp.virtual_shares == 5 and opp.signals["_peak_passed_share"] is None

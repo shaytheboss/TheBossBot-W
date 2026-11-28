@@ -78,9 +78,11 @@ The short version. Each line points to the entries behind it.
 12. **Polymarket moved resolution from Wunderground to the weather.gov time series**
     (#129, Oct 2026). Several guards were built on "resolves on Wunderground"
     (WU-anchored bias, WU-confirmed locks, the intraday running max scraped from
-    WU) and have not been re-checked since. **Open.** By November the rules had
-    moved again: routine METARs on aviationweather.gov, with Wunderground only as
-    the fallback if no METAR is published (R-2026-11-28b).
+    WU) and have not been re-checked since. By November the rules had moved
+    again: routine METARs on aviationweather.gov, with Wunderground only as the
+    fallback if no METAR is published (R-2026-11-28b). The running max and the
+    locks now follow the routine METAR and WU is reference only (R-2026-11-29a);
+    the WU-anchored bias is still **open**.
 
 The full May–November record — 143 findings, 56 incidents, 33 things tried and
 reverted, and 23 places where sources conflict — is in
@@ -420,8 +422,48 @@ reverted, and 23 places where sources conflict — is in
   their references). Positions open in those four cities are re-estimated on the
   new station — possible exit alerts. The nearby paper test drops London and gains
   New York, Houston and Dallas: do not pool its data across the deploy.
-- **Status:** adopted when PR #149 is merged and deployed (deploy time to be noted
-  here).
+- **Status:** adopted — PR #149 merged 28.11.2026 22:01 UTC (deployed minutes later).
+  London's first full day on EGLC is 29.11. Data from before and after this time
+  must not be pooled for these four cities.
+
+### R-2026-11-29a · Locks from the settlement reading; the running max follows the rules
+- **Question:** with the rules settling on the highest routine METAR, are locks
+  built on that reading safe, and is there money in them? And what should the
+  bot's running max be?
+- **Data:** every closed November market except Hong Kong; the rules' stations'
+  routine METARs replayed in time order; 1-minute mids. Script
+  `research/scripts/22_routine_metar_locks.py`.
+- **Result:** 6,502 buckets became "dead" (the routine max already past their top)
+  — **0 of them won**; 10 open-ended top buckets "locked" — 0 lost. But the market
+  already knows: a dead bucket's YES mid was 5.59¢ ten minutes before the report,
+  **0.30¢** when it was public (obs + 5 min), 0.09¢ five minutes later, 0.05¢ after
+  an hour; ≥5¢ five minutes after publication in 5 of 6,502. A correct lock is
+  worth ~0 to a follower; a wrong one costs 70–88¢ a share. (Consistent with the
+  wallet that bought NO on ruled-out buckets at 80–97¢ and won 179/179: it was
+  faster, and copying it an hour later lost — R-2026-11-27g.)
+- **Change (owner: "continue with what's missing"; Challenger C-2026-11-29a
+  "survives with conditions"):**
+  1. Every daily-max reader counts routine METARs only (`app.models.metar.routine_only`):
+     running max, minutes since the max, the resolution reference figure, the
+     bias SQL, the daily peaks.
+  2. The METAR collector stores every report of the last 2 hours, so a routine
+     report followed by a SPECI within one poll is no longer lost.
+  3. The official running max is the routine METAR max. **Wunderground no longer
+     raises it** (reference only), and **locks stay statistical** — no hard
+     "impossible" lock (`wu_confirmed` is always False). A soft lock reaches the
+     94% buy threshold only ~3.5°F past the edge (NO certainty capped at 96%).
+  4. Neighbour table: London re-keyed to EGLC, Denver to KDEN, Moscow added.
+- **Checked:** tests fail before / pass after — the Chicago 6.11 shape (SPECI
+  48.9°F vs routine 46.9°F) in every reader; the real detector bought NO at 80¢
+  on a Wunderground 96°F high with METAR 92°F inside the bucket, and buys nothing
+  now. 1112 passed.
+- **Expect after deploy:** fewer intraday locks and buys; for buckets just past the
+  max the intraday probability is soft (~4–23%, not 1.5%) — conservative, and a
+  YES at that price is blocked by the buy floors. The shadow study's `intraday_p`
+  and the intraday rows change meaning at the deploy: do not pool across it.
+- **Open:** the WU-anchored bias path (`bias_estimator`, WU forecasts as "actual")
+  still assumes WU settles; not changed here.
+- **Status:** adopted when merged (deploy time to be noted here).
 
 ### R-2026-11-28c · The team
 - **What:** specialist subagents with the main session as manager
