@@ -60,9 +60,11 @@ The short version. Each line points to the entries behind it.
    the settled bucket on 98.7% of days. Hong Kong settles on HKO headquarters,
    not the airport the bot reads (15% match) — not fixed. (§4) **Since at least
    2 Nov the rules count routine METARs only — SPECI does not count** — in tenths
-   of °C from the T-group; counting SPECI changed the settled value on 1 of 144
-   station-days (0.7%, 96 h). The rules name **EGLC** for London and **KDEN** for Denver;
-   the bot's neighbour table was built on EGLL and KBKF. **Open.** (R-2026-11-28b)
+   of °C from the T-group. That reading reproduced **1142/1142** settled November
+   buckets; counting SPECI as well (as the bot does) got 7 wrong (~9 city-days a
+   month). The market prices SPECI crossings about right — nothing to trade. The
+   rules name **EGLC** for London and **KDEN** for Denver; the bot's neighbour table
+   was built on EGLL and KBKF. **Open.** (R-2026-11-28b, d)
 10. **Information the market does not have yet is the only edge with evidence:**
     nearby stations lead the market by ~10–30 minutes (paper test live since
     #135). On 26.11 the market was faster than the neighbours in Asia. (R-2026-11-26a)
@@ -326,6 +328,51 @@ reverted, and 23 places where sources conflict — is in
 - **Decision:** none yet — needs the owner. Candidates: (1) check the station audit
   for London and Denver on the admin screen; (2) measure SPECI-only maxima against
   the settled intraday lock bets; (3) if confirmed, ignore SPECI in the running max.
+- **Status:** open.
+
+### R-2026-11-28d · SPECI: settlement check on all of November, and a trading test (team review)
+- **Question:** is "routine METARs only" exactly the rule; how often does counting
+  SPECI (as the bot does) give the wrong bucket; does the market misprice SPECI?
+- **Data:** every closed temperature market 2–26 Nov except Hong Kong (1,142 city-days,
+  48 airports); November METARs from aviationweather.gov history (`date=`+`hours=`,
+  one station, 4-day windows); 1-minute mids from `ph/`.
+  Scripts `16_` (check), `17_` (Mr. Mispar's statistics), `18_`/`19_` (Adama's counts).
+- **Rule:** routine-only reproduced the settled bucket on **1142/1142** (error ≤ 0.32%,
+  95%); counting SPECI too: 1135/1142. The 7 days where the two differ all went to
+  routine-only (p = 0.016). Station, T-group tenths and half-up rounding confirmed.
+- **Exposure:** 7/1142 → **≈ 8.8 affected city-days a month (95% 3.6–18.1)** across 48
+  cities, November rate. The bot only sees a SPECI if it is the latest report when it
+  polls (every 5 min), and per the Challenger only 2–3 of the 7 fell inside its 70–88¢
+  entry window — so ~2 bets a month at November's rate, likely more in convective
+  seasons.
+- **Why SPECIs run warm (Adama, from the raw reports):** they are triggered by the same
+  events that make short warm spikes — cloud breaking (Houston 3.11, Chicago 6.11),
+  gusts ahead of rain (NYC 12.11), a front at midnight (Ankara 24.11) — or they are a
+  rounding artifact: a SPECI without a T-group reports whole °C (Atlanta 4.11: "22"
+  vs routine 21.7°C). Mexico City (226 SPECI of 893 reports) and Cape Town (68/729)
+  appear to send a SPECI when the temperature jumps ~2°C (+2/+3°C in 59 MMMX SPECIs;
+  national practice not checked); they inflate crossings but rarely move the final
+  bucket. The half-hourly European/Asian stations sent none in this feed.
+- **Trading test:** the 7 days look dramatic (losing bucket bid to 55–96¢ within 5 min)
+  but were picked on the outcome. Over all 114 real-time SPECI crossings (42 in
+  Mexico City): the crossed-into bucket was priced 0.229 at +5 min and won 25%
+  (+2.6¢ at the mid, t 0.80); the routine-max bucket 0.051, won 4% (−0.8¢, t −0.38).
+  Largest |t| of 20 slices 1.46 vs 2.12 expected by chance; Holm p = 1.0. Halves flip
+  sign (crossed-into: −2.7¢ then +7.5¢; routine-max: +3.6¢ then −4.8¢). +1-minute
+  results are look-ahead (observation time ≠ publication time). A +3¢ edge would
+  need ~800–1,300 events (6–9 months).
+- **Challenger's conditions** (log C-2026-11-28a): (1) fixing METAR alone may not fix
+  locks — the official running max takes Wunderground's high whenever it is higher
+  and locks need WU confirmation; WU likely includes SPECI and is not the settlement
+  source any more; (2) the daily max is computed in ≥5 places — one shared filter on
+  the max queries only, never in the parser/collector (the nearby signal needs SPECI);
+  (3) store every report (`hours=2`), not only the latest, so a routine report hidden
+  behind a quick SPECI is not lost; (4) London/Denver first — if the live rows read
+  EGLL/KBKF, all London events were on the wrong station, and EGLC/KDEN were scored as
+  *neighbours* in the nearby paper test.
+- **Decision:** SPECI trading — **parked** (noise). Bot fix — **open, needs the owner**:
+  station audit for London/Denver first; then a settlement-true running max (routine
+  METAR, WU only as fallback) after checking WU on one of the 7 days.
 - **Status:** open.
 
 ### R-2026-11-28c · The team

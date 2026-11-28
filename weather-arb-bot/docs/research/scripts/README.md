@@ -48,4 +48,6 @@ Most scripts take one argument, a working folder laid out like this:
 | `08`–`12` | What the profitable wallets do, and whether copying them pays | R-2026-11-27g |
 | `13`, `14` | Replay the nearby-station signal on today's METARs and prices | R-2026-11-26a |
 | `15_speci_vs_routine_max.py` | Does counting SPECI change the settled daily high? (Rules count routine METARs only.) No data folder; `[hours]` argument | R-2026-11-28b |
+| `16_speci_settlement_check.py` | All of November: routine-only vs all reports against every settled bucket, and prices after real-time SPECI crossings. Fetches `<DATA>/metar_nov/` once | R-2026-11-28d |
+| `17_`, `18_`, `19_` | The team's review of `16_`: statistics (Mr. Mispar), SPECI counts and temperature jumps per station (Adama) | R-2026-11-28d |
 | `20_researcher_wallets.py` | **The Researcher's data step** (runs every two days): who profits in temperature markets, how, and whether copying them pays. Public data only, ~1 minute. Writes `../reports/<date>-wallets.md` and `../reports/latest.json` | R-2026-11-28a |
