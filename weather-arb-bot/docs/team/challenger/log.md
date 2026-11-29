@@ -115,6 +115,6 @@ Format:
   falls before the report in Amsterdam, Tokyo, Taipei, São Paulo, Panama, Jeddah.
   Candidates kept: Munich (DWD), Singapore (NEA), then Tel Aviv, Madrid (free keys).
 - Outcome: Munich failed the match (89.6%) and the delay (30–55 min); Singapore was
-  fast (~3.5 min) but a different instrument (63–65% match) with no edge
-  (R-2026-11-29j). **Challenger right** on point 9 (a national mast is not the
+  fast (~3.5 min) but a different instrument (63–65% match) with no edge; Tel Aviv
+  has no IMS station at the airport (R-2026-11-29j). **Challenger right** on point 9 (a national mast is not the
   METAR sensor) — the match test was the cheap filter.

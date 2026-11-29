@@ -495,7 +495,7 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
-### R-2026-11-29j · Live sensor feeds abroad: Munich and Singapore fail
+### R-2026-11-29j · Live sensor feeds abroad: Munich, Singapore and Tel Aviv fail
 - **Question:** R-2026-11-29i's two keyless candidates for a free live feed of the
   settlement airport's sensor, in cities where the price waits for the report.
   The owner approved three hosts for the cloud sessions (opendata.dwd.de,
@@ -515,11 +515,19 @@ reverted, and 23 places where sources conflict — is in
 - **Also measured:** IEM's US one-minute archive runs ~28 h behind (21:05 UTC 29.11 →
   last reading 17:23 UTC 28.11) — not live, but enough for an out-of-sample re-run
   of `34_` on 27 Nov onward within days.
-- **Decision:** both rejected. Left: Tel Aviv (IMS 10-minute data) and Madrid (AEMET)
-  need free API keys the owner would have to request; no other city in the
-  "price waits" list has a known free sub-hourly airport feed. The US gap stays
-  open with no live source; next free step is the out-of-sample re-run of `34_`.
-- **Status:** rejected (Munich, Singapore); sensor gap open.
+- **Tel Aviv (IMS; owner approved ims.gov.il and api.ims.gov.il):** the API needs a
+  token by e-mail (`Authorization: ApiToken …`), but IMS's public
+  `imslasthour.xml` (no key, 10-minute values for ~85 stations) already shows the
+  answer: **no IMS station at Ben Gurion airport**. The nearest, Bet Dagan (~6 km),
+  read 15.8 °C at 21:20 UTC when the LLBG METAR said 17 °C, and the file was ~35 min
+  behind (21:55 UTC → newest 21:20). **Rejected without requesting a token.**
+- **Decision:** all three rejected. Madrid (AEMET) needs a key and its open data is
+  hourly; no other city in the "price waits" list has a known free sub-hourly
+  feed from the airport's own sensor. The US gap stays open with no live source.
+  **Next:** the out-of-sample re-run of `34_` on 27 Nov onward, scheduled for
+  10.12 with the pass rule fixed now: margin 1 °F positive at the +5 min mid with
+  clustered t > 2.
+- **Status:** rejected (Munich, Singapore, Tel Aviv); sensor gap open.
 
 ### R-2026-11-29i · Faster free feeds: none for the report; the airport sensor leads the market by ~40 min
 - **Question (owner: "keep looking for free faster sources — I believe there are"):**
