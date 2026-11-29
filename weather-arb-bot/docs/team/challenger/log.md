@@ -66,3 +66,18 @@ Format:
   the real detector. Not done: check B (replay on the bot's stored METARs) — needs
   the production database.
 - Outcome (later): —
+
+### C-2026-11-29b · Bias anchor; the roster
+- **A. Re-anchor the overall bias on the routine METAR (WU as fallback).**
+  Objections: the WU "anchor" is a regex on a scraped page, UTC-dated, sign
+  unknown — drop it rather than keep it as a fallback (serious); the fallback
+  would feed London EGLL-era data (serious, temporary); `bias_f or 1.5` turns a
+  zero bias into 1.5 (minor). Verdict: survives with conditions. Manager: WU path
+  removed, `overall_bias_f` helper, London on the default until ~4.12 (owner told).
+- **B. New members (Forecaster, Trader, Referee, Detective).** Verdict: survives
+  with conditions — add the Trader (owning risk) and the Referee (scheduled check
+  + on call, owns "which station settles" and data-source quality); the
+  Forecaster only with a written boundary against Adama (where vs when/models);
+  the Detective as an as-of timeline script + checklist, not an agent; post-mortem
+  winning trades too, as a control.
+- Outcome (later): —

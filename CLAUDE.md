@@ -29,8 +29,10 @@ findings lived only in chat and in temp folders that were wiped.
 
 Research is done with specialist subagents (`.claude/agents/`), described in
 `weather-arb-bot/docs/team/README.md`: **adama** (geography and terrain),
-**mispar** (statistics and probability), **challenger** (argues the opposite
-case), **researcher** (scheduled wallet study). The main session decides who to
+**forecaster** (models and weather timing), **trader** (execution and risk),
+**referee** (rules and settlement), **mispar** (statistics and probability),
+**challenger** (argues the opposite case), **researcher** (scheduled wallet
+study). Trade post-mortems follow `weather-arb-bot/docs/team/postmortem/`. The main session decides who to
 call and passes each one the context it needs; members return text and never
 edit files, so the main session records their results (RESEARCH.md, the
 member's folder). Before building anything or changing a trading rule, put the

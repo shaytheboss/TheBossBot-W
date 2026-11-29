@@ -1,19 +1,17 @@
 """Airport warm-bias estimator.
 
-Polymarket temperature markets resolve on Weather Underground (WU) station
-readings, which run 1-2°F warmer than METAR/ASOS official readings due to
-station siting, microclimate, and WU's max-temperature aggregation. Gridded
-NWP forecasts (GFS, ECMWF, HRRR, etc.) are calibrated against standard
-METAR observations, so there are two layers of bias:
+Gridded NWP forecasts (GFS, ECMWF, HRRR, etc.) miss the settlement station's
+daily high by a systematic amount:
 
-    METAR bias:  mean(actual_METAR_daily_max  - T-1 NWP forecast average)
-    WU bias:     mean(WU_observed_daily_high  - T-1 NWP forecast average)
+    METAR bias:  mean(routine_METAR_daily_max - T-1 NWP forecast average)
 
-Because Polymarket resolves on WU, the WU-anchored bias is the correct
-correction to apply before computing P(in bucket). When WU historical data
-is available in the forecasts table (source='wunderground', past dates),
-the WU bias is used as the primary bias_f. METAR bias is used as a fallback
-when WU data is insufficient.
+The markets settle on the highest ROUTINE METAR of the local day (the
+November 2026 rules; 1142/1142 settled buckets, RESEARCH.md R-2026-11-28d),
+so the bias is the METAR bias — routine reports only. The Wunderground-
+anchored bias, primary until 29.11.2026 when the markets were thought to
+resolve on WU, was removed (R-2026-11-29b): its "actual" was a regex on a
+scraped page, keyed on the UTC date, of unknown sign against METAR, and for a
+station that just changed it measured the old station.
 
 This module also computes a PER-SOURCE bias for each forecast model
 individually — GFS and HRRR have very different systematic errors, and
@@ -136,10 +134,8 @@ async def get_station_bias(
 ) -> dict:
     """Compute rolling airport warm bias for a given ICAO / city.
 
-    Primary path: WU-anchored bias using Weather Underground historical
-    observations (source='wunderground' in the forecasts table), since
-    Polymarket resolves on WU. Falls back to METAR-based bias when WU
-    data is insufficient.
+    METAR-based bias (routine reports only — the settlement reading); the
+    +1.5°F default when the history is shorter than MIN_SAMPLES days.
 
     Returns a dict:
         bias_f      float   overall bias in °F to ADD to model forecasts before CDF
@@ -200,93 +196,7 @@ async def get_station_bias(
         return _default_bias("query error")
 
     # ------------------------------------------------------------------ #
-    # 2. WU-anchored bias query (primary path for Polymarket resolution)  #
-    # ------------------------------------------------------------------ #
-    wu_bias_f: Optional[float] = None
-    wu_samples: int = 0
-    wu_notes: str = ""
-
-    try:
-        wu_result = await db.execute(
-            text("""
-                SELECT
-                    wu.fc_date,
-                    wu.wu_max_f,
-                    f.source,
-                    AVG(f.predicted_high_f) AS predicted_f
-                FROM (
-                    SELECT
-                        forecast_for_date AS fc_date,
-                        MAX(predicted_high_f) AS wu_max_f
-                    FROM forecasts
-                    WHERE city_id = :city_id
-                      AND source = 'wunderground'
-                      AND forecast_for_date >= :start
-                      AND forecast_for_date < :end_excl
-                      AND predicted_high_f IS NOT NULL
-                    GROUP BY forecast_for_date
-                    HAVING COUNT(*) >= 1
-                ) wu
-                JOIN forecasts f
-                  ON f.city_id           = :city_id
-                 AND f.forecast_for_date = wu.fc_date
-                 AND f.source            = ANY(:nwp_sources)
-                 AND DATE(f.retrieved_at AT TIME ZONE :tz) =
-                         (wu.fc_date - INTERVAL '1 day')::date
-                WHERE f.predicted_high_f IS NOT NULL
-                GROUP BY wu.fc_date, wu.wu_max_f, f.source
-            """),
-            {
-                "city_id": city_id,
-                "start": start,
-                "end_excl": end + timedelta(days=1),
-                "nwp_sources": list(_NWP_SOURCES),
-                "tz": tz,
-            },
-        )
-        wu_rows = wu_result.fetchall()
-
-        # Group by fc_date: compute mean(wu_max - mean(nwp_predictions))
-        wu_by_date: dict = {}  # fc_date → (wu_max, [nwp_predicted, ...])
-        for r in wu_rows:
-            if r.wu_max_f is None or r.predicted_f is None:
-                continue
-            entry = wu_by_date.setdefault(r.fc_date, (float(r.wu_max_f), []))
-            entry[1].append(float(r.predicted_f))
-
-        # Dated samples → recency-weighted (EWMA) bias so a heat wave is
-        # reflected within days rather than diluted over the full 14-day window.
-        wu_dated = [
-            (fc_date, wu_max - (sum(preds) / len(preds)))
-            for fc_date, (wu_max, preds) in wu_by_date.items()
-            if preds
-        ]
-        wu_samples = len(wu_dated)
-
-        if wu_samples >= MIN_SAMPLES:
-            candidate = _recency_weighted_mean(wu_dated)
-            if abs(candidate) > MAX_BIAS_ABS_F:
-                logger.warning(
-                    "WU bias outlier for %s: %.2f°F > %.1f°F cap — ignoring WU path",
-                    icao, candidate, MAX_BIAS_ABS_F,
-                )
-                wu_notes = f"WU outlier {candidate:.2f}°F capped"
-            else:
-                wu_bias_f = candidate
-                wu_flat = mean(v for _, v in wu_dated)
-                wu_stddev = pstdev([v for _, v in wu_dated])
-                wu_notes = (
-                    f"WU-anchored {window_days}d EWMA, "
-                    f"{wu_samples} samples, σ={wu_stddev:.2f}°F"
-                    + _regime_shift_note(wu_dated, wu_flat)
-                )
-
-    except Exception as exc:
-        logger.warning("WU bias query failed for %s city_id=%s: %s", icao, city_id, exc)
-        # Non-fatal — fall through to METAR path
-
-    # ------------------------------------------------------------------ #
-    # 3. Per-source biases (METAR-based; fine for relative comparison)    #
+    # 2. Per-source biases (METAR-based)                                   #
     # ------------------------------------------------------------------ #
     nwp_by_date: dict = {}       # fc_date → (actual_metar, [predicted...])
     per_source_errs: dict = {}   # source → [actual - predicted, ...]
@@ -322,19 +232,8 @@ async def get_station_bias(
         per_source[source] = round(b, 2)
 
     # ------------------------------------------------------------------ #
-    # 4. Pick primary bias: WU path if sufficient, else METAR fallback    #
+    # 3. The overall bias: METAR (the settlement reading), else default    #
     # ------------------------------------------------------------------ #
-    if wu_bias_f is not None:
-        # WU-anchored — preferred because Polymarket resolves on WU
-        return {
-            "bias_f": round(wu_bias_f, 2),
-            "per_source": per_source,
-            "samples": wu_samples,
-            "notes": wu_notes,
-            "is_default": False,
-        }
-
-    # METAR fallback
     if len(metar_samples_list) < MIN_SAMPLES:
         out = _default_bias(
             f"only {len(metar_samples_list)} day(s) of data (need {MIN_SAMPLES})"
@@ -343,7 +242,6 @@ async def get_station_bias(
         return out
 
     metar_bias = _recency_weighted_mean(metar_dated)
-
     if abs(metar_bias) > MAX_BIAS_ABS_F:
         logger.warning(
             "Bias outlier for %s: %.2f°F > %.1f°F cap — using default",
@@ -363,10 +261,18 @@ async def get_station_bias(
             f"METAR-based {window_days}d EWMA, "
             f"{len(metar_samples_list)} samples, σ={metar_stddev:.2f}°F"
             + _regime_shift_note(metar_dated, metar_flat)
-            + (f" (WU insufficient: {wu_samples} samples)" if wu_samples > 0 else "")
         ),
         "is_default": False,
     }
+
+
+def overall_bias_f(station_bias: Optional[dict]) -> float:
+    """The overall station bias in °F; the +1.5°F prior only when there is none.
+
+    `float(bias_f or 1.5)` turned a measured bias of exactly 0.0 into +1.5°F.
+    """
+    value = (station_bias or {}).get("bias_f")
+    return DEFAULT_BIAS_F if value is None else float(value)
 
 
 def _default_bias(reason: str) -> dict:
