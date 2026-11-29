@@ -49,6 +49,7 @@ Most scripts take one argument, a working folder laid out like this:
 | `13`, `14` | Replay the nearby-station signal on today's METARs and prices | R-2026-11-26a |
 | `15_speci_vs_routine_max.py` | Does counting SPECI change the settled daily high? (Rules count routine METARs only.) No data folder; `[hours]` argument | R-2026-11-28b |
 | `16_speci_settlement_check.py` | All of November: routine-only vs all reports against every settled bucket, and prices after real-time SPECI crossings. Fetches `<DATA>/metar_nov/` once | R-2026-11-28d |
+| `30_receipt_trades_check.py` | Trades at stale prices around each killing METAR's aviationweather receipt (idea E's kill-test) | R-2026-11-29g |
 | `28_nearby_by_city.py`, `29_upwind_fronts.py` | The nearby rule per city on November; upwind cold fronts as an early warning | R-2026-11-29f |
 | `25_five_minute_precall.py`, `26_ecmwf_release_window.py`, `27_maker_peak_no.py` | The team's money ideas C, B, D | R-2026-11-29e |
 | `23_`, `24_` | Real-track confidence vs price, the gap regression (post-mortem 29.11) | R-2026-11-29d |

@@ -490,6 +490,30 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-11-29g · Automated execution at METAR receipt (idea E): the aviationweather feed is too slow
+- **Question (owner: test automated execution without money or cost):** could a bot
+  that polls aviationweather.gov and buys NO on a bucket the new routine METAR just
+  killed get stale prices? The Challenger asked for a free check before building
+  the paper test.
+- **Data:** every US bucket a routine METAR killed, 2–26 Nov (1,481; 0 won), the
+  report's aviationweather `receiptTime`, and every trade in those markets
+  (data-api v2 trades, second timestamps; no market hit the 1,000-trade cap).
+  Script `30_`.
+- **Result:** trades at an implied YES ≥ 5¢ — certain profit for whoever bought NO —
+  by time relative to receipt: −600…−300 s 831 trades ($3,649); −300…−120 s 541
+  ($3,015); −120…−60 s 169 ($1,029); −60…−30 s 47 ($476); −30…0 s 11 ($527);
+  **after receipt: 0–60 s none; 60–120 s one trade of 2 shares; nothing after.**
+  The median report reaches aviationweather 3.5 min after its observation; the
+  stale prices are all taken in those minutes, by a handful of wallets — they
+  read the report before aviationweather publishes it (or trade the trend before
+  the observation).
+- **Decision:** the paper test as designed (30 s poll on aviationweather) would
+  record ~0 — **not built**. The edge belongs to whoever has the fastest feed. Open:
+  is any public feed faster than aviationweather (NOAA's station files on
+  tgftp — refused by these sessions' proxy; it can only be measured from the
+  bot's server, log-only)?
+- **Status:** rejected (aviationweather-based); faster-feed probe open.
+
 ### R-2026-11-29f · Which cities does the nearby signal help? Upwind fronts. The 5-minute feed's latency
 - **Nearby signal by city** (script `28_`): the bot's rule replayed on November with
   the rules' reading (routine METAR), first firing per city-day, bought 5 min later

@@ -81,3 +81,15 @@ Format:
   the Detective as an as-of timeline script + checklist, not an agent; post-mortem
   winning trades too, as a control.
 - Outcome (later): —
+
+### C-2026-11-29c · Receipt paper test (automated execution, idea E)
+- Plan: a 30 s aviationweather poller recording virtual NO buys on newly dead
+  buckets at the live book.
+- Objections: register in app/main.py; measure latency from receipt, not obs;
+  filter "lowest temperature" markets, Hong Kong and wrong stations; prime after
+  restarts and flag stale events; short timeouts; depth; headline only tradable
+  US events — and first a free kill-test on trade timestamps.
+- Verdict: survives with conditions, kill-test first.
+- Outcome: the kill-test killed it — 0 stale trades after receipt in 1,481 events;
+  all were taken before aviationweather had the report (R-2026-11-29g). Not built.
+  **Challenger right** — the cheapest test saved a build.
