@@ -495,6 +495,32 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-11-29j · Live sensor feeds abroad: Munich and Singapore fail
+- **Question:** R-2026-11-29i's two keyless candidates for a free live feed of the
+  settlement airport's sensor, in cities where the price waits for the report.
+  The owner approved three hosts for the cloud sessions (opendata.dwd.de,
+  api.data.gov.sg, api-open.data.gov.sg); nothing in the bot changed.
+- **Munich (DWD 10-minute data, station 01262 München-Flughafen; history since May
+  2025, 0.1 °C):** the reading at each routine METAR's minute rounds to the METAR's
+  whole °C on **89.6%** of 1,341 reports (below the 95% bar; 79% at ±10 min). The
+  "now" file is rewritten about every 30 min: at 20:16 UTC the newest reading was
+  19:20 — a 30–55 min delay, against reports every 30 min. **Fails** on both.
+- **Singapore (NEA one-minute air temperature, station S24 "Changi Meteorological
+  Station", ~1 km from WSSS; script `36_`):** live and fast — readings appear
+  ~3.5 min after their time (script `37_`, 29.11) — but not the METAR's
+  instrument: the reading rounds to the METAR's whole °C on only **63–65%** of
+  1,278 reports (mean +0.12 °C). The script-34 test on 2–26 Nov: margin 0 °C 52
+  crossings, 61.5% died, **−4.1¢**/share at the +1 min mid (t −1.08); margin
+  0.5 °C 28 crossings, 82.1% died, **+3.7¢** (t 0.58), −0.1¢ at +5 min. **No edge.**
+- **Also measured:** IEM's US one-minute archive runs ~28 h behind (21:05 UTC 29.11 →
+  last reading 17:23 UTC 28.11) — not live, but enough for an out-of-sample re-run
+  of `34_` on 27 Nov onward within days.
+- **Decision:** both rejected. Left: Tel Aviv (IMS 10-minute data) and Madrid (AEMET)
+  need free API keys the owner would have to request; no other city in the
+  "price waits" list has a known free sub-hourly airport feed. The US gap stays
+  open with no live source; next free step is the out-of-sample re-run of `34_`.
+- **Status:** rejected (Munich, Singapore); sensor gap open.
+
 ### R-2026-11-29i · Faster free feeds: none for the report; the airport sensor leads the market by ~40 min
 - **Question (owner: "keep looking for free faster sources — I believe there are"):**
   is any free feed faster than aviationweather, and is there a gap between what
