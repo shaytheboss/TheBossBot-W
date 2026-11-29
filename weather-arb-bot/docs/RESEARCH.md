@@ -82,7 +82,7 @@ The short version. Each line points to the entries behind it.
     again: routine METARs on aviationweather.gov, with Wunderground only as the
     fallback if no METAR is published (R-2026-11-28b). The running max and the
     locks now follow the routine METAR and WU is reference only (R-2026-11-29a);
-    the WU-anchored bias is still **open**.
+    the bias too (R-2026-11-29b). **Closed** once both are deployed.
 
 The full May–November record — 143 findings, 56 incidents, 33 things tried and
 reverted, and 23 places where sources conflict — is in
@@ -461,9 +461,25 @@ reverted, and 23 places where sources conflict — is in
   max the intraday probability is soft (~4–23%, not 1.5%) — conservative, and a
   YES at that price is blocked by the buy floors. The shadow study's `intraday_p`
   and the intraday rows change meaning at the deploy: do not pool across it.
-- **Open:** the WU-anchored bias path (`bias_estimator`, WU forecasts as "actual")
-  still assumes WU settles; not changed here.
-- **Status:** adopted when PR #150 is merged (deploy time to be noted here).
+- **Open → done:** the WU-anchored bias path — R-2026-11-29b.
+- **Status:** adopted — PR #150 merged 29.11.2026 07:40 UTC. Do not pool intraday or
+  shadow `intraday_p` data across that time.
+
+### R-2026-11-29b · The bias is anchored on the settlement reading, not Wunderground
+- **What:** `get_station_bias` preferred a Wunderground-anchored overall bias (WU's
+  observed high − the T-1 NWP average) because "Polymarket resolves on WU". The
+  rules settle on routine METARs, so the METAR path (routine only since
+  R-2026-11-29a) is now primary; WU is only the fallback when the METAR history is
+  shorter than 5 days (a station that just changed — London on 28.11); then the
+  +1.5°F default.
+- **Reach:** per-source biases were already METAR-based and the estimator prefers
+  them, so the overall bias mattered for sources without their own value, the base
+  of the intraday cluster boost, and the alert text.
+- **Test:** METAR +2°F vs WU +6°F → 2.0 (the old code returned 6.0).
+- **With this, nothing in the decision path assumes Wunderground settles any more**
+  (§1 item 12): the running max, the locks and the bias follow the routine METAR.
+  Wunderground stays as a forecast source and as reference text.
+- **Status:** adopted when merged.
 
 ### R-2026-11-28c · The team
 - **What:** specialist subagents with the main session as manager
