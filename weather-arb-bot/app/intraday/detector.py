@@ -15,6 +15,7 @@ import pytz
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func as sqlfunc
 
+from app.analyzers.bias_estimator import overall_bias_f
 from app.analyzers.signal_aggregator import SignalAggregator
 from app.collectors.polymarket_collector import PolymarketCollector
 from app.config import settings
@@ -271,7 +272,7 @@ def apply_cluster_boost(signals: dict, boost: float, note: str) -> None:
     station_bias dict rather than editing it, so a shallow copy of signals
     leaves the original untouched."""
     station_bias = signals.get("station_bias") or {}
-    existing_bias = float(station_bias.get("bias_f") or 1.5)
+    existing_bias = overall_bias_f(station_bias)
     signals["station_bias"] = {
         **station_bias,
         "bias_f": round(existing_bias + boost, 2),
@@ -774,7 +775,7 @@ async def _evaluate_intraday_outcome(
         "_wu_confirmed_for_lock": bool(wu_confirmed_for_lock),
         "_bucket_unit": bucket_unit,
         "_forecast_sources": forecast_sources,
-        "_forecast_bias_f": round(float(current_station_bias.get("bias_f") or 1.5), 2),
+        "_forecast_bias_f": round(overall_bias_f(current_station_bias), 2),
         "_forecast_bias_is_default": bool(current_station_bias.get("is_default", True)),
     }
 

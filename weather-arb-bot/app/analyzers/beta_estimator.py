@@ -26,6 +26,8 @@ import logging
 import math
 from typing import Optional, Tuple
 
+from app.analyzers.bias_estimator import overall_bias_f
+
 logger = logging.getLogger(__name__)
 
 # ── Constants ──────────────────────────────────────────────────────────────────
@@ -224,7 +226,7 @@ def _beta_source_bias(skill, signals_key: str, station_bias: dict) -> float:
             return float(per_source[src])
         except (TypeError, ValueError):
             pass
-    return float((station_bias or {}).get("bias_f") or 1.5)
+    return overall_bias_f(station_bias)
 
 
 def _beta_source_sigma(skill, sigma_global: float) -> float:

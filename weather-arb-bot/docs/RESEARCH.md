@@ -465,20 +465,29 @@ reverted, and 23 places where sources conflict — is in
 - **Status:** adopted — PR #150 merged 29.11.2026 07:40 UTC. Do not pool intraday or
   shadow `intraday_p` data across that time.
 
-### R-2026-11-29b · The bias is anchored on the settlement reading, not Wunderground
+### R-2026-11-29b · The bias is anchored on the settlement reading; the Wunderground path removed
 - **What:** `get_station_bias` preferred a Wunderground-anchored overall bias (WU's
   observed high − the T-1 NWP average) because "Polymarket resolves on WU". The
-  rules settle on routine METARs, so the METAR path (routine only since
-  R-2026-11-29a) is now primary; WU is only the fallback when the METAR history is
-  shorter than 5 days (a station that just changed — London on 28.11); then the
-  +1.5°F default.
+  rules settle on routine METARs, so the bias is now the METAR bias (routine only
+  since R-2026-11-29a), else the +1.5°F default. The WU path is **removed**, not
+  kept as a fallback (Challenger C-2026-11-29b): its "actual" was a regex on a
+  scraped page, keyed on the UTC date, of unknown sign against METAR (§4 conflict
+  3), and for a station that just changed it measured the old station.
+- **Also fixed:** `float(bias_f or 1.5)` in five places turned a measured bias of
+  exactly 0.0 into +1.5°F; one helper (`overall_bias_f`) now treats only a missing
+  value as the prior.
 - **Reach:** per-source biases were already METAR-based and the estimator prefers
   them, so the overall bias mattered for sources without their own value, the base
-  of the intraday cluster boost, and the alert text.
-- **Test:** METAR +2°F vs WU +6°F → 2.0 (the old code returned 6.0).
+  of the intraday cluster boost and the alert text. Expect no better results from
+  this alone (§1 item 3) — it is consistency, not an edge.
+- **London:** until EGLC has 5 days of history (≈ 4.12) London's bias is the +1.5°F
+  default and it has no per-source biases. (Before this change it was most likely
+  on the WU path, i.e. mostly EGLL data.)
+- **Tests:** METAR +2°F vs WU +6°F → 2.0 (old code 6.0); London's shape → default
+  (old code: the WU value); a zero bias stays 0.0 (old code 1.5). These failed on
+  the pre-fix code; 1120 passed.
 - **With this, nothing in the decision path assumes Wunderground settles any more**
-  (§1 item 12): the running max, the locks and the bias follow the routine METAR.
-  Wunderground stays as a forecast source and as reference text.
+  (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
 ### R-2026-11-28c · The team

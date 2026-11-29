@@ -45,6 +45,8 @@ import logging
 import math
 from typing import Optional, Tuple
 
+from app.analyzers.bias_estimator import overall_bias_f
+
 logger = logging.getLogger(__name__)
 
 _PROB_CLIP_LO = 0.03
@@ -127,7 +129,7 @@ def _source_bias(station_bias: dict, signals_key: str) -> float:
     Prefers the per-source bias learned by bias_estimator; falls back to the
     overall station bias, then to the +1.5°F prior.
     """
-    overall = float((station_bias or {}).get("bias_f") or 1.5)
+    overall = overall_bias_f(station_bias)
     per_source = (station_bias or {}).get("per_source") or {}
     src = _KEY_TO_BIAS_SOURCE.get(signals_key)
     if src and src in per_source:
@@ -437,7 +439,7 @@ def estimate_with_breakdown(
     # system doesn't overestimate the probability that the temperature stays
     # below an upper bucket bound.
     station_bias = signals.get("station_bias") or {}
-    bias_f = float(station_bias.get("bias_f") or 1.5)
+    bias_f = overall_bias_f(station_bias)
 
     # Pool ensemble members from every available ensemble (GFS + ECMWF), each
     # member shifted by its parent model's learned bias. Pooling reduces
