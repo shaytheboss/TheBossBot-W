@@ -34,6 +34,11 @@ Most scripts take one argument, a working folder laid out like this:
   error. Trades carry no maker/taker flag: compare the price with the minute mid.
 - **aviationweather.gov** METAR — a request for many stations and many hours is
   silently capped (~800 records); ask for ~8 stations per request.
+- **IEM** `mesonet.agron.iastate.edu` — `api/1/currents.json?station=&network=`
+  (latest METAR; never ahead of aviationweather), `cgi-bin/request/asos1min.py`
+  (archived one-minute ASOS readings, whole °F, UTC; a month in one request is
+  dropped by the server — ask for ~3 days), `cgi-bin/request/asos.py` with
+  `report_type=1` (MADIS 5-minute readings, whole °C, ~40 min late on 29.11).
 - Not reachable from the cloud sessions: Open-Meteo's historical-forecast and
   previous-runs APIs, `docs.polymarket.com`, `deepmind.google`.
 
@@ -49,6 +54,17 @@ Most scripts take one argument, a working folder laid out like this:
 | `13`, `14` | Replay the nearby-station signal on today's METARs and prices | R-2026-11-26a |
 | `15_speci_vs_routine_max.py` | Does counting SPECI change the settled daily high? (Rules count routine METARs only.) No data folder; `[hours]` argument | R-2026-11-28b |
 | `16_speci_settlement_check.py` | All of November: routine-only vs all reports against every settled bucket, and prices after real-time SPECI crossings. Fetches `<DATA>/metar_nov/` once | R-2026-11-28d |
+| `32_receipt_trades_by_city.py` | Idea E's kill-test in all 48 cities: stale trades after aviationweather's receipt, by city and receipt delay | R-2026-11-29i |
+| `33_feed_latency_log.py` | Live log: does IEM show a new METAR before aviationweather? (`log` / `analyse`) | R-2026-11-29i |
+| `34_one_minute_sensor_vs_market.py` | The airport sensor's archived one-minute readings vs the market: does the price move when the sensor crosses a bucket's top, or only at the hourly report? Writes `<DATA>/sensor_crossings.json` | R-2026-11-29i |
+| `34_review/` | Mr. Mispar's, the Challenger's and the manager's checks of `34_` (clustering, settlement scoring, delay curve, execution, clock shift) | R-2026-11-29i |
+| `35_pre_report_repricing_by_city.py` | Per city: does a dead bucket's price wait for the report, or fall before it (someone already faster)? | R-2026-11-29i |
+| `36_singapore_changi_sensor.py`, `37_singapore_live_lead.py` | Singapore's live one-minute Changi reading: match with the WSSS METAR, the script-34 test, and its live publication delay | R-2026-11-29j |
+| `31_neighbour_peak_lag.py` | Adama: each neighbour's peak-hour lag vs its settlement station (outcome-free filter) | R-2026-11-29h |
+| `30_receipt_trades_check.py` | Trades at stale prices around each killing METAR's aviationweather receipt (idea E's kill-test) | R-2026-11-29g |
+| `28_nearby_by_city.py`, `29_upwind_fronts.py` | The nearby rule per city on November; upwind cold fronts as an early warning | R-2026-11-29f |
+| `25_five_minute_precall.py`, `26_ecmwf_release_window.py`, `27_maker_peak_no.py` | The team's money ideas C, B, D | R-2026-11-29e |
+| `23_`, `24_` | Real-track confidence vs price, the gap regression (post-mortem 29.11) | R-2026-11-29d |
 | `22_routine_metar_locks.py` | Locks from the routine-METAR settlement reading: do dead buckets ever win, and what are they still priced at when the report is public? Needs `metar_nov/` and `ph/` | R-2026-11-29a |
 | `21_wrong_station_check.py` | How often the seeded (wrong) stations of New York, Houston, Dallas and London miss the settled bucket | R-2026-11-28e |
 | `17_`, `18_`, `19_` | The team's review of `16_`: statistics (Mr. Mispar), SPECI counts and temperature jumps per station (Adama) | R-2026-11-28d |
