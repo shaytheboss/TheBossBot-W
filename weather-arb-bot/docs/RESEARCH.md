@@ -490,6 +490,27 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-11-29h · Filtering the nearby neighbours by physics (peak timing) — no improvement
+- **Question (owner: "not everything fits every city"):** do neighbours that peak at
+  a different time from the settlement station (sea vs land, valley, offshore) spoil
+  the nearby signal, and does dropping them help?
+- **Method (Adama, outcome-free, pre-registered):** from November METARs, each
+  neighbour's daily peak hour vs the settlement station's; keep if the median lag
+  ≤ 1.0 h and ≥ 50% of days within ±1.5 h. Script `31_`; kept list
+  `docs/team/adama/nearby_keep_nov2026.json`. 112 of 124 kept; dropped: the three
+  Dutch offshore helipads (peak hours earlier), KHAF (ocean side of the hills,
+  −3 h), KBUR (+2 h, behind the mountains), KTCM, CXVN, SBST, and three that miss
+  by 2–5 minutes of reporting time (KHST, KJRB, KPWT).
+- **Result (script `28_` with the kept list):** 66 signals, won 76%, **+3.8¢/share**
+  bought 5 min later (unfiltered: 68, 78%, +6.7¢); at the signal minute +10.1¢
+  (unfiltered +12.3¢). The filter removed 6 signals (5 won — three Amsterdam days
+  fired by the helipads) and made 4 fire later at worse prices (Toronto 12:12 →
+  16:00, +67¢ → +42¢). Early-peaking neighbours fire the rule earlier, and early
+  is where the price is still good; the win rate barely changed.
+- **Decision:** keep the original neighbour set. Note for later: the November
+  audit says nothing about the sea-breeze months (re-run on July–September).
+- **Status:** rejected (filter); the nearby signal stays pooled.
+
 ### R-2026-11-29g · Automated execution at METAR receipt (idea E): the aviationweather feed is too slow
 - **Question (owner: test automated execution without money or cost):** could a bot
   that polls aviationweather.gov and buys NO on a bucket the new routine METAR just

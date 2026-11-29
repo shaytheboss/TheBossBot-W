@@ -18,8 +18,10 @@ stations.json): a city's neighbours are REPRESENTATIVE when their median
 |Δelevation| ≤ 60 m and median |Δdistance-to-sea| ≤ 20 km.
 
 Needs <DATA>/metar_nov/, <DATA>/metar_nb/ (neighbour METARs), <DATA>/ph/.
+Optional: a JSON {target ICAO: [neighbours to keep]} — Adama's outcome-free
+peak-timing audit (R-2026-11-29h) — replays the rule with those neighbours only.
 
-    python -I 28_nearby_by_city.py <DATA>
+    python -I 28_nearby_by_city.py <DATA> [keep.json]
 """
 import json
 import math
@@ -49,6 +51,7 @@ s16 = import_module("16_speci_settlement_check")
 CITY, temp_c, whole, parse_bucket = s16.CITY, s16.temp_c, s16.whole, s16.parse_bucket
 HALF = 0.02
 DELAY = 300
+KEEP = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else None
 
 
 def f_of(c):
@@ -121,6 +124,8 @@ def main():
     for (city, day), bk in sorted(markets.items()):
         icao, zone, unit = CITY[city]
         nbs = [n for n, _, _ in NEARBY.get(icao, ())]
+        if KEEP is not None:
+            nbs = [n for n in nbs if n in KEEP.get(icao, [])]
         if not nbs or len([1 for _, _, w in bk.values() if w]) != 1:
             continue
         tz = ZoneInfo(zone)
@@ -209,7 +214,7 @@ def main():
         n = len(da)
         rho = 1 - 6 * sum((x - y) ** 2 for x, y in zip(da, db)) / (n * (n * n - 1))
         print(f"city persistence: rank correlation of half 1 vs half 2 per city = {rho:+.2f} (n {n} cities)")
-    json.dump(trades, open(os.path.join(S, "nearby_by_city.json"), "w"))
+    json.dump(trades, open(os.path.join(S, "nearby_by_city" + ("_keep" if KEEP else "") + ".json"), "w"))
 
 
 if __name__ == "__main__":
