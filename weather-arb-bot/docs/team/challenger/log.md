@@ -49,3 +49,20 @@ Format:
   fixture's stations). Cheapest test run: UUWW SPECI raised the daily max on 0/25
   November days. EGLC backfill not built — the owner is told instead.
 - Outcome (later): —
+
+### C-2026-11-29a · Settlement-true running max (routine METAR, WU reference only)
+- Plan: routine-only filter on every daily-max reader; collector stores every
+  report of the last 2 h; routine METAR is the official running max, WU never
+  raises it; (3b) make locks from it hard.
+- Main objections: a hard lock only clears the buy filters when the market
+  disagrees — i.e. when the bot is likely wrong (correct locks trade at ~0.3¢;
+  upside ~0, downside 70–88¢) (serious); Hong Kong reads VHHH, not HKO (fatal for
+  hard locks there); the `wu_confirmed` field changes meaning in stored data; the
+  collector's extra inserts (~55k conflicting inserts a day, few new rows).
+- Verdict: **survives with conditions** — build 1, 2, 3a; keep locks soft (or hard
+  only per audited city after a replay on the bot's own stored METARs).
+- Manager's actions: built 1, 2, 3a; locks kept soft (`wu_confirmed` always
+  False); one multi-row insert per poll, newest report chosen by time; tests on
+  the real detector. Not done: check B (replay on the bot's stored METARs) — needs
+  the production database.
+- Outcome (later): —

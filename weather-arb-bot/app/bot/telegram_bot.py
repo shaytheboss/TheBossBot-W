@@ -455,11 +455,12 @@ def _fmt_intraday_alert(
     elif wu_high is not None and metar_max is not None and bd.get("wu_suspect"):
         cond_lines.append(
             f"  ⚠️ WU reads {_temp_str(wu_high, is_c)} vs METAR {_temp_str(metar_max, is_c)} "
-            f"— gap too large, treated as suspect scrape and NOT used. Verify manually."
+            f"— a large gap; not used (the market settles on routine METARs). Verify manually."
         )
     elif wu_high is not None:
         cond_lines.append(
-            f"  WU (resolution station) observed high: {_temp_str(wu_high, is_c)} ✓ consistent"
+            f"  Wunderground high: {_temp_str(wu_high, is_c)} (reference only — the market "
+            f"settles on routine METARs)"
         )
     conditions_block = "\n".join(cond_lines)
 

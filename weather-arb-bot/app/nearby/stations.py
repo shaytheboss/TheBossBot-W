@@ -61,12 +61,12 @@ NEARBY: dict[str, tuple[tuple[str, float, int], ...]] = {
         ("KGPM", 24.6, 228),
         ("KGKY", 30.5, 228),
     ),
-    "KBKF": (  # Denver
-        ("KDEN", 16.7, 29),
-        ("KAPA", 16.9, 210),
-        ("KCFO", 20.5, 63),
-        ("KBJC", 38.8, 306),
-        ("KEIK", 42.6, 324),
+    "KDEN": (  # Denver — re-keyed 28.11.2026 (the rules settle on KDEN, not KBKF)
+        ("KCFO", 11.4, 120),
+        ("KBKF", 17.2, 210),
+        ("KAPA", 35.9, 207),
+        ("KEIK", 38.3, 299),
+        ("KBJC", 38.7, 279),
     ),
     "KHOU": (  # Houston
         ("KEFD", 12.4, 106),
@@ -84,12 +84,12 @@ NEARBY: dict[str, tuple[tuple[str, float, int], ...]] = {
         ("WMSA", 48.0, 344),
         ("WMKM", 79.3, 129),
     ),
-    "EGLL": (  # London
-        ("EGWU", 8.7, 20),
-        ("EGLF", 30.9, 224),
-        ("EGLC", 35.9, 85),
-        ("EGKB", 38.1, 116),
-        ("EGKK", 41.3, 153),
+    "EGLC": (  # London — re-keyed 28.11.2026 (the rules settle on EGLC, not EGLL)
+        ("EGKB", 19.5, 184),
+        ("EGWU", 33.0, 279),
+        ("EGLL", 35.9, 265),
+        ("EGKK", 43.2, 203),
+        ("EGSS", 43.4, 15),
     ),
     "KLAX": (  # Los Angeles
         ("KHHR", 5.0, 110),
@@ -120,6 +120,11 @@ NEARBY: dict[str, tuple[tuple[str, float, int], ...]] = {
         ("LIMN", 11.9, 201),
         ("LIML", 46.0, 114),
         ("LIME", 76.1, 87),
+    ),
+    "UUWW": (  # Moscow — added 28.11.2026
+        ("UUEE", 43.4, 13),
+        ("UUDD", 45.4, 116),
+        ("UUBW", 56.1, 94),
     ),
     "EDDM": (  # Munich
         ("ETSI", 44.6, 333),
@@ -209,6 +214,9 @@ def neighbours(icao: str | None) -> tuple[str, ...]:
 # percentage points more often the settlement station was already at the
 # day's high than at other times. (Jul-Sep, Oct-Nov); None = too few cases.
 # Research context for the admin screen only — nothing reads it to trade.
+# London (EGLC), Denver (KDEN) and Moscow (UUWW) were (re-)keyed on 28.11.2026
+# and have no history here yet; their old EGLL / KBKF rows were dropped
+# because they measured a different target station.
 NEARBY_HISTORY: dict[tuple[str, str], tuple] = {
     ("CYYZ", "CWWB"): (4.0, 4.7),
     ("CYYZ", "CXHM"): (3.0, 4.3),
@@ -220,11 +228,6 @@ NEARBY_HISTORY: dict[tuple[str, str], tuple] = {
     ("EDDM", "ETSI"): (7.3, -3.5),
     ("EDDM", "ETSL"): (9.2, 1.3),
     ("EDDM", "ETSN"): (6.0, 3.3),
-    ("EGLL", "EGKB"): (9.0, 6.8),
-    ("EGLL", "EGKK"): (8.7, 6.8),
-    ("EGLL", "EGLC"): (5.1, 6.8),
-    ("EGLL", "EGLF"): (8.9, 6.8),
-    ("EGLL", "EGWU"): (6.6, 6.8),
     ("EHAM", "EHLE"): (7.4, -1.5),
     ("EHAM", "EHQN"): (7.6, -1.1),
     ("EHAM", "EHQS"): (7.8, 4.9),
@@ -241,11 +244,6 @@ NEARBY_HISTORY: dict[tuple[str, str], tuple] = {
     ("KAUS", "KGTU"): (12.9, 4.9),
     ("KAUS", "KHYI"): (13.9, 4.3),
     ("KAUS", "KRYW"): (9.7, 9.0),
-    ("KBKF", "KAPA"): (16.3, 10.7),
-    ("KBKF", "KBJC"): (15.2, 9.8),
-    ("KBKF", "KCFO"): (28.6, 16.2),
-    ("KBKF", "KDEN"): (19.2, 10.0),
-    ("KBKF", "KEIK"): (14.9, 12.4),
     ("KDAL", "KADS"): (4.3, 3.9),
     ("KDAL", "KDFW"): (1.6, 3.9),
     ("KDAL", "KGKY"): (8.8, 3.9),

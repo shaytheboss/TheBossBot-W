@@ -13,6 +13,11 @@ Both guards come from 5,418 settled intraday bets:
                    split (-6.35pp, t=-3.48; then -5.27pp, t=-2.77)
 
 The world: Austin, market resolving TODAY, bucket 91-92°F (top edge 92.5°F).
+
+Since 29.11.2026 the running max is the routine METAR max (the rules'
+settlement reading) and locks are statistical: a soft "impossible" lock reaches
+the 94% buy threshold at 96.0°F here (3.5°F past the edge), so the buy
+scenarios use 96°F (R-2026-11-29a).
 """
 from __future__ import annotations
 
@@ -67,15 +72,28 @@ async def _evaluate(pipeline, bucket_label="91-92°F"):
 class TestLockMargin:
     @pytest.mark.asyncio
     async def test_a_max_clearly_past_the_edge_is_a_lock_and_is_bought(self, pipeline):
-        """94.0°F is 1.5°F past 92.5 — beyond METAR's resolution. The control
-        for the next test: it proves the setup CAN produce a lock and a buy."""
-        await _world(pipeline, metar_f=93.9, wu_f=94.0)
+        """96.0°F is 3.5°F past 92.5. The control for the next tests: it proves
+        the setup CAN produce a lock and a buy."""
+        await _world(pipeline, metar_f=96.0, wu_f=96.0)
         pipeline.http.prepend(pm.CLOB_BOOK, pm.book(0.20, 0.22))   # NO costs 80c
         opp, _ = await _evaluate(pipeline)
 
         assert opp is not None
-        assert opp.lock_state == "yes_impossible"
+        assert opp.lock_state == "yes_impossible_unconfirmed", "statistical, never a hard lock"
         assert opp.side == "NO" and opp.virtual_shares == 5
+
+    @pytest.mark.asyncio
+    async def test_a_wunderground_high_past_the_edge_no_longer_buys(self, pipeline):
+        """The decision this change is for. METAR 92.0°F sits inside 91-92;
+        Wunderground reads 96.0°F. It used to become the running max, count as
+        confirmed and buy NO at 80c as a hard lock. The market settles on the
+        routine METAR, so nothing is bought now."""
+        await _world(pipeline, metar_f=92.0, wu_f=96.0)
+        pipeline.http.prepend(pm.CLOB_BOOK, pm.book(0.20, 0.22))
+        opp, _ = await _evaluate(pipeline)
+
+        assert opp is None or opp.virtual_shares is None
+        assert pipeline.http.calls_to(pm.CLOB_BOOK), "the book must have been read"
 
     @pytest.mark.asyncio
     async def test_a_max_that_only_touches_the_edge_is_not_bought(self, pipeline):
@@ -94,7 +112,7 @@ class TestLockMargin:
 class TestEntryFloor:
     @pytest.mark.asyncio
     async def test_a_cheap_ask_alerts_but_does_not_buy(self, pipeline):
-        await _world(pipeline, metar_f=93.9, wu_f=94.0)
+        await _world(pipeline, metar_f=96.0, wu_f=96.0)
         pipeline.http.prepend(pm.CLOB_BOOK, pm.book(0.35, 0.37))   # NO costs 65c
         opp, _ = await _evaluate(pipeline)
 
@@ -106,7 +124,7 @@ class TestEntryFloor:
     @pytest.mark.asyncio
     async def test_the_same_bet_at_a_normal_ask_is_bought(self, pipeline):
         """The control: identical except the price, so only the floor differs."""
-        await _world(pipeline, metar_f=93.9, wu_f=94.0)
+        await _world(pipeline, metar_f=96.0, wu_f=96.0)
         pipeline.http.prepend(pm.CLOB_BOOK, pm.book(0.20, 0.22))   # NO costs 80c
         opp, _ = await _evaluate(pipeline)
         assert opp.virtual_shares == 5
@@ -115,7 +133,7 @@ class TestEntryFloor:
     @pytest.mark.asyncio
     async def test_zero_switches_the_floor_off(self, pipeline, monkeypatch):
         monkeypatch.setattr("app.config.settings.intraday_min_entry_cost", 0.0)
-        await _world(pipeline, metar_f=93.9, wu_f=94.0)
+        await _world(pipeline, metar_f=96.0, wu_f=96.0)
         pipeline.http.prepend(pm.CLOB_BOOK, pm.book(0.35, 0.37))
         opp, _ = await _evaluate(pipeline)
         assert opp.virtual_shares == 5

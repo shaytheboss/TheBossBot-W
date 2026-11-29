@@ -172,6 +172,7 @@ async def get_station_bias(
                     WHERE icao = :icao
                       AND observed_at >= :start
                       AND observed_at <  :end_excl
+                      AND (raw_metar IS NULL OR raw_metar NOT LIKE 'SPECI%')
                     GROUP BY DATE(observed_at AT TIME ZONE :tz)
                     HAVING COUNT(*) >= 8
                 ) metar

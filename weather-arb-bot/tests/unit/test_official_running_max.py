@@ -1,10 +1,11 @@
-"""Tests for the resolution-source-aware running max (Wunderground override)
-and the probability-first alert prefix.
+"""Tests for the official running max and the probability-first alert prefix.
 
-Background (real incident): Polymarket resolves on the Wunderground station.
-WU's history page showed 74°F while the METAR-derived running max said 73.0°F
-— the model confidently treated 73.0 as the day's ceiling. The official max
-must be the higher of the two readings (with staleness + sanity guards).
+History: until October 2026 Polymarket resolved on the Wunderground station,
+and WU's high was used as a floor under METAR (Denver: WU 74°F vs METAR
+73.0°F). The November 2026 rules settle on routine METARs, so the routine
+METAR max is the official running max and WU is reference only
+(R-2026-11-29a). The alert-text tests below still format stored breakdowns
+from before that change ("max_source": "wunderground").
 """
 from types import SimpleNamespace
 
@@ -20,70 +21,36 @@ from app.intraday.estimator import estimate_intraday
 
 
 # ── official_running_max ─────────────────────────────────────────────────────
+# Since 29.11.2026: the routine METAR max is the official running max (the
+# rules settle on it, 1142/1142 November buckets); Wunderground never raises
+# it and is only flagged when it is far off (R-2026-11-29a).
 
-def test_wu_higher_than_metar_wins():
-    # The exact Denver incident: METAR 73.0, WU official 74.
-    mx, src, suspect = official_running_max(73.0, 74.0, 30.0)
-    assert mx == 74.0
-    assert src == "wunderground"
-    assert suspect is False
-
-
-def test_metar_higher_than_wu_wins():
-    mx, src, suspect = official_running_max(75.0, 74.0, 30.0)
-    assert mx == 75.0
-    assert src == "metar"
-    assert suspect is False
+def test_wu_higher_than_metar_no_longer_wins():
+    # The old Denver case (METAR 73.0, WU 74): the max stays on METAR now.
+    mx, src, differs = official_running_max(73.0, 74.0, 30.0)
+    assert (mx, src, differs) == (73.0, "metar", False)
 
 
-def test_stale_wu_reading_ignored():
-    mx, src, _ = official_running_max(73.0, 74.0, 240.0)  # 4h old
-    assert mx == 73.0
-    assert src == "metar"
+def test_metar_higher_than_wu_is_the_max():
+    assert official_running_max(75.0, 74.0, 30.0) == (75.0, "metar", False)
 
 
-def test_wu_far_above_metar_is_suspect_not_used():
-    # +6°F gap — almost certainly a scraped forecast row, not an observation.
-    mx, src, suspect = official_running_max(70.0, 76.0, 30.0)
-    assert mx == 70.0
-    assert src == "metar"
-    assert suspect is True
+def test_no_wu_data_uses_metar():
+    assert official_running_max(73.0, None, None) == (73.0, "metar", False)
 
 
-def test_no_wu_data_falls_back_to_metar():
-    mx, src, suspect = official_running_max(73.0, None, None)
-    assert mx == 73.0
-    assert src == "metar"
-    assert suspect is False
+def test_a_far_off_fresh_wu_reading_is_flagged_not_used():
+    assert official_running_max(70.0, 76.0, 30.0) == (70.0, "metar", True)
+    assert official_running_max(89.6, 84.7, 30.0) == (89.6, "metar", True)
 
 
-def test_metar_spike_above_wu_uses_wu():
-    """HK incident: METAR spiked to 89.6°F while WU showed 84.7°F (4.9°F gap > 4°F threshold)."""
-    mx, src, suspect = official_running_max(89.6, 84.7, 30.0)
-    assert mx == 84.7
-    assert src == "wunderground_spike_guard"
-    assert suspect is True
+def test_a_stale_far_off_wu_reading_is_not_flagged():
+    assert official_running_max(70.0, 76.0, 240.0) == (70.0, "metar", False)
 
 
-def test_metar_just_above_wu_within_threshold_uses_metar():
-    """1°F gap (< 4°F threshold) — normal, METAR wins."""
-    mx, src, suspect = official_running_max(75.0, 74.0, 30.0)
-    assert mx == 75.0
-    assert src == "metar"
-    assert suspect is False
-
-
-def test_no_metar_returns_none():
+def test_no_metar_returns_none_even_with_wu():
     mx, src, _ = official_running_max(None, 74.0, 10.0)
-    assert mx is None
-    assert src == "none"
-
-
-def test_wu_unknown_age_is_trusted_within_band():
-    # No retrieved_at — still accept a plausible (+1°F) reading.
-    mx, src, _ = official_running_max(73.0, 74.0, None)
-    assert mx == 74.0
-    assert src == "wunderground"
+    assert mx is None and src == "none"
 
 
 # ── WU max changes the lock verdict ──────────────────────────────────────────
