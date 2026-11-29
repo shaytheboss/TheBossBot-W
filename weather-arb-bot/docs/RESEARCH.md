@@ -490,6 +490,39 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-11-29d · Post-mortem: two lost manual trades from Real-track alerts
+- **Trades:** Mexico City 27.11 NO 13°C, paid 87¢ (the alert, 08:08 local, was 78¢;
+  the fill was most likely before it — YES 13 was ≤0.15 only until 07:30 local);
+  Wuhan 29.11 NO 22°C, paid 79¢ (the alert, 00:02 local, was 67¢ with a 9¢
+  spread; the fill fits only a 9-minute dip at 13:15–13:23 local). Both lost
+  (settled 13°C; 22°C reached at 15:00 local). Tool: `docs/team/postmortem/asof_timeline.py`.
+- **Weather (Forecaster):** Mexico City — overcast cold change after warm days;
+  9–11°C overnight under BKN015/OVC080, peak 13°C at 10:45–12:47 before rain. 13°C
+  was a central bucket (≈25–30% at the alert, market 23%), not a tail. Wuhan — a
+  clear-sky warming curve (+2°C/h, then +1°C/h); at 13:18 local (20°C, 1–2 h to
+  the peak) 22°C was ≈35–45% likely, the market said ~27%, the bot 4%.
+- **Numbers (Mr. Mispar):** at the prices paid the bets won ~86% and ~74.5%;
+  losing both ≈2.7%. The Real track's "95–96%" won 23/30 = 76.7% [59, 88] at a
+  70.9¢ ask; Brier — mid 0.206, the bot's confidence 0.292 (worse than the price);
+  the bot-minus-market gap predicts nothing beyond the price (slope t −0.75).
+  Knowing whether Real-track ≥70¢ makes money needs ~3,300 bets (11–14 months);
+  the shadow test (R-2026-11-27b, −1.7¢) already answered it. Scripts `23_`, `24_`.
+- **Execution (Trader):** Mexico paid 0–2¢ over the mid (if before the alert);
+  Wuhan 4.5–7.5¢ over the mid, into a short spike across a 9¢ book. The Real track
+  also bought NO 13, 14 and 15°C in Mexico City the same day — one bet on "outside
+  13–15" costing 35¢ to win 65¢, priced at 31% by the market; it lost 35¢ a set.
+  Fee per the published formula would be ~0.1¢/share (not verified).
+- **Verdicts:** Mexico City — *bad luck on a bet with no edge* (trusting the 95%
+  was the process error). Wuhan — *bad execution* (−4.5 to −7.5¢ a share paid over
+  the mid; the loss itself was ordinary). Both: the bot's 4–5% for the losing
+  bucket was its inflated floor (§1 item 4), not a forecast.
+- **Proposed owner rules (not adopted; each with its check):** limit ≤ mid + 2¢ and
+  never cross a spread > 4¢; wait 10 min after a 10pp move (extrapolated from
+  §1 item 7 — to test); size a city-day by its worst case (a ladder of k NO bets
+  is one bet), ≤1% of bankroll; no same-day NO before the city's usual peak (#127,
+  guard recorded but off — re-test on November).
+- **Status:** closed (post-mortem); rules open for the owner.
+
 ### R-2026-11-29c · Three more members; fees on every temperature market; two new cities
 - **Team:** the Forecaster (models, timing — Adama keeps *where*), the Trader
   (execution and risk) and the Referee (rules and settlement, with a rules check)
