@@ -495,6 +495,22 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-11-29k · Live check: nearby paper test and the Real track (owner's CSVs, 29.11)
+- **Nearby paper test** (17–29 Nov, 53 signals): 19 buyable, 18 settled, **won 13
+  (72%) at a mean ask of 69.9¢ → +2.3¢/share (t 0.34 by date)**. Not buyable: 33
+  settled, 91% won at 92.2¢ → −1.3¢ (the market already had them). Consistent in
+  sign with November's replay (+6.7¢, R-2026-11-29f) but noise at this size; per
+  city 1–2 buyable signals (Tokyo 0/2, Seoul 1/2, Istanbul, São Paulo, Miami 2/2) —
+  nothing can be read per city. ~230 signals are needed to show +7¢.
+- **Real track** (22–29 Nov, 184 buys, 173 settled; overlaps R-2026-11-27a's
+  21–27.11): won **66.5% at 68.4¢ → −1.9¢/share** (t −0.58), −$16.23 at 5 shares.
+  The stated confidence is inflated as before: "91–93%" won 59.6%, "94–95%" 72.3%,
+  "96–97%" 78.1% — the price was the better estimate. Below 70¢: 78 buys, 52.6% won,
+  −6.8¢ (−$26.65); 70¢ and up: 95 buys, 77.9%, +2.2¢ (+$10.42); same sign in both
+  halves, not significant — the ≥70¢ question stays as R-2026-11-27b left it.
+- **Decision:** no change. The nearby paper test keeps running; judge it pooled.
+- **Status:** open (nearby, live); Real track — no edge, as before.
+
 ### R-2026-11-29j · Live sensor feeds abroad: Munich, Singapore and Tel Aviv fail
 - **Question:** R-2026-11-29i's two keyless candidates for a free live feed of the
   settlement airport's sensor, in cities where the price waits for the report.
