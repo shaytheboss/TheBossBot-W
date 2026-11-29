@@ -490,6 +490,23 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-11-29c · Three more members; fees on every temperature market; two new cities
+- **Team:** the Forecaster (models, timing — Adama keeps *where*), the Trader
+  (execution and risk) and the Referee (rules and settlement, with a rules check)
+  added; trade post-mortems became a procedure with an as-of timeline tool
+  (`docs/team/postmortem/`), not a member (Challenger C-2026-11-29b).
+- **Fees (Gamma, 29.11):** all 1,540 open temperature markets — and the closed
+  6.11 ones — have `feesEnabled: true`, `feeType: weather_fees`,
+  `feeSchedule {rate: 0.01, exponent: 1, takerOnly: true, rebateRate: 0.25}`. The
+  formula in cents per share is **not verified**; no research so far subtracted
+  fees and the bot has no notion of them, so every "after the half-spread" number
+  here is slightly optimistic. Open — the Trader's first question.
+- **Rules check baseline (29.11):** 51 cities with open markets, 5 wordings: 37 °C and
+  11 °F routine-METAR cities (as R-2026-11-28b), Hong Kong (HKO), and two new
+  cities **Jinan (ZSJN) and Zhengzhou (ZHCC), settled on Wunderground** — the bot
+  has neither. (`docs/team/referee/check_rules.py`.)
+- **Status:** adopted (team); fees and the new cities open.
+
 ### R-2026-11-28c · The team
 - **What:** specialist subagents with the main session as manager
   (`docs/team/README.md`): **Adama** (geography; measured station table for all 49

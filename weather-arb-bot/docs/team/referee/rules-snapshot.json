@@ -1,0 +1,461 @@
+{
+ "amsterdam": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "EHAM",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "ankara": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "LTAC",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "atlanta": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KATL",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "austin": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KAUS",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "beijing": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "ZBAA",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "buenos-aires": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "SAEZ",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "busan": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "RKPK",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "cape-town": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "FACT",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "chengdu": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "ZUUU",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "chicago": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KORD",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "chongqing": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "ZUCK",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "dallas": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KDAL",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "denver": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KDEN",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "guangzhou": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "ZGGG",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "helsinki": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "EFHK",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "hong-kong": {
+  "half_up": false,
+  "source": "HKO",
+  "speci_excluded": false,
+  "station": "HKO",
+  "template": "113f9b0bb3b0",
+  "tenths_t_group": false,
+  "unit": "?"
+ },
+ "houston": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KHOU",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "istanbul": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "LTFM",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "jeddah": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "OEJN",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "jinan": {
+  "half_up": false,
+  "source": "Wunderground",
+  "speci_excluded": false,
+  "station": "ZSJN",
+  "template": "aeab49d58b92",
+  "tenths_t_group": false,
+  "unit": "C"
+ },
+ "karachi": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "OPKC",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "kuala-lumpur": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "WMKK",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "london": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "EGLC",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "los-angeles": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KLAX",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "lucknow": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "VILK",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "madrid": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "LEMD",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "manila": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "RPLL",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "mexico-city": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "MMMX",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "miami": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KMIA",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "milan": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "LIMC",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "moscow": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "UUWW",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "munich": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "EDDM",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "nyc": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KLGA",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "panama-city": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "MPMG",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "paris": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "LFPB",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "qingdao": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "ZSQD",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "san-francisco": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KSFO",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "sao-paulo": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "SBGR",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "seattle": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "KSEA",
+  "template": "1323afb689f7",
+  "tenths_t_group": true,
+  "unit": "F"
+ },
+ "seoul": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "RKSI",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "shanghai": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "ZSPD",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "shenzhen": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "ZGSZ",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "singapore": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "WSSS",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "taipei": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "RCSS",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "tel-aviv": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "LLBG",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "tokyo": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "RJTT",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "toronto": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "CYYZ",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "warsaw": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "EPWA",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "wellington": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "NZWN",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "wuhan": {
+  "half_up": true,
+  "source": "aviationweather METAR",
+  "speci_excluded": true,
+  "station": "ZHHH",
+  "template": "2cf374aa5016",
+  "tenths_t_group": true,
+  "unit": "C"
+ },
+ "zhengzhou": {
+  "half_up": false,
+  "source": "Wunderground",
+  "speci_excluded": false,
+  "station": "ZHCC",
+  "template": "7c2f56607d3d",
+  "tenths_t_group": false,
+  "unit": "C"
+ }
+}
