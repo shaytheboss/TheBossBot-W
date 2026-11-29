@@ -490,6 +490,50 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-11-29e · The team's money ideas, ranked and first tests
+- **Why:** the owner asked for ways to make money, not reasons the bot can't. Each
+  member proposed two ideas from their field; the Challenger ranked them.
+- **Ideas and status:**
+  - **A. Upwind cold fronts** (Adama) — stations 60–200 km upwind see a front
+    1.5–4 h before the settlement station; after it the day's high is the pre-front
+    value. Hours of warning = tradable by hand. *Not tested yet*; 3–8 fronts per
+    city in November. Adama measured that the market already prices sea-breeze
+    caps, night highs and morning wind regimes at hourly resolution.
+  - **B. ECMWF release window** (Forecaster, Trader) — script `26_`: on the day
+    before the event, buying in the direction of a ≥3¢ move around each release
+    (07:20/13:30/19:40/01:20 UTC) and holding: +0.1 to +1.1¢ after a 2¢ half-spread
+    at +1…+60 min (t ≤ 0.62; 642 moves, 378 markets); **the halves flip sign**
+    (−3 to −4¢ on 2–13 Nov, +3.6 to +4.4¢ on 14–26 Nov); placebo (+3 h) ≈ 0.
+    **Noise** as a price-following rule. Untested: following the new run's
+    *forecast* (needs model data the cloud sessions cannot reach).
+  - **C. The station's 5-minute readings before the METAR** (Forecaster, Mr. Mispar)
+    — script `25_`, 11 US cities 22–28 Nov: with a 1°F margin 123 calls, 0 buckets
+    won, median 33 min before the METAR, but the market had mostly priced them
+    already (YES mid 1.23¢ at +2 min; 7 calls ≥5¢, ~+13¢ each). Without the margin
+    216 calls, 6 won. **Whether api.weather.gov publishes those readings in time is
+    being measured** (the Referee saw the newest reading an hour old).
+  - **D. Limit orders instead of crossing** (Trader) — taking costs ~3¢ a share on
+    the event day; a bid at the best price filled ~37% within 60 min and lost only
+    0.4–0.9¢. Combined with Mr. Mispar's "NO above the routine max at the peak
+    hour" (+1.80¢ at the mid, t 2.56, picked from ~60 cells), script `27_`: at the
+    pre-registered 60 min +1.94¢ per fill (t 1.63), second half +0.90¢ — **fails the
+    bar**; at 30 min +3.47¢ (t 2.42), second half t 1.18. **Not proven**; a forward
+    paper test would decide in 3–5 weeks.
+  - **E. Speed at METAR receipt** (Referee) — US reports reach aviationweather
+    3–4.5 min after observation; the market reprices at receipt (dead buckets 2.21¢
+    a minute before receipt, 0.10¢ two minutes after; 104 of 1,431 still ~25.6¢ a
+    minute before). The largest measured mispricing, but **only an automated bot**
+    can take it — an owner decision.
+  - **F. Hong Kong rounding** (Referee) — HKO's one-decimal max on whole-degree
+    buckets, rounding unstated; the 23:00 favourite lost 1/23 HK days vs 3/1,142
+    elsewhere. Needs HKO's Daily Extract (blocked from these sessions).
+- **Also measured (nulls):** no arbitrage across all buckets (YES asks sum to a
+  median 1.147; bids > 1.02 in 0.07% of snapshots); resting orders 5–20¢ away lose
+  (fills are news); regime persistence, low-volume cities, the running-max bucket
+  before the peak, and the end of day are all priced.
+- **Status:** open — A and C next; D and the nearby signal as forward paper tests
+  with limit orders need the owner's approval (bot code).
+
 ### R-2026-11-29d · Post-mortem: two lost manual trades from Real-track alerts
 - **Trades:** Mexico City 27.11 NO 13°C, paid 87¢ (the alert, 08:08 local, was 78¢;
   the fill was most likely before it — YES 13 was ≤0.15 only until 07:30 local);
