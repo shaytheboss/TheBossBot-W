@@ -68,6 +68,11 @@ The short version. Each line points to the entries behind it.
 10. **Information the market does not have yet is the only edge with evidence:**
     nearby stations lead the market by ~10–30 minutes (paper test live since
     #135). On 26.11 the market was faster than the neighbours in Asia. (R-2026-11-26a)
+    **The market reprices at the report, not when the station's sensor crosses:**
+    in the US the archived one-minute sensor reading showed the killing
+    temperature ~40 min before the report, worth +13¢/share at the mid on
+    November (t 7.9) — but no free live source of it exists. Nothing is left
+    after aviationweather publishes, in any of the 48 cities. (R-2026-11-29g, i)
 11. **Intraday loses money:** 5,418 settled bets, −1.88pp, t = −3.35 (#113). The one
     rule that survived an out-of-sample test there is **don't buy below a 70¢ ask**
     (−6.35pp and −5.27pp in the two halves); it avoids losses, it creates no edge.
@@ -489,6 +494,75 @@ reverted, and 23 places where sources conflict — is in
 - **With this, nothing in the decision path assumes Wunderground settles any more**
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
+
+### R-2026-11-29i · Faster free feeds: none for the report; the airport sensor leads the market by ~40 min
+- **Question (owner: "keep looking for free faster sources — I believe there are"):**
+  is any free feed faster than aviationweather, and is there a gap between what
+  the station measures and what the market prices?
+- **1. IEM vs aviationweather, live (script `33_`, 29.11 13:06–15:06 UTC, 12
+  stations):** IEM was never ahead (0–3 min behind); aviationweather shows a report
+  within ~30 s of its `receiptTime`. The delay is upstream: receipt 2.5–3.8 min
+  after the observation in the US, ~5 London/Ankara, 5–9 Tokyo, ~7 Toronto, ~8
+  Kuala Lumpur, 13–15 Mexico City. IEM's MADIS 5-minute readings (`asos.py`
+  `report_type=1`) were ~40 min late and whole °C. Everything else tried (national
+  services, D-ATIS, VATSIM, Synoptic, CWA, JMA, Environment Canada, MGM, SMN,
+  MetMalaysia, data.gov.sg) is refused by these sessions' proxy.
+- **2. Idea E in all 48 cities (script `32_`, 2–26 Nov):** 6,820 buckets killed by
+  a routine report (0 won). Trades at an implied YES ≥ 5¢ in the 15 min before the
+  observation 12,526 ($64.6k), between observation and receipt 1,775 ($17.8k),
+  **after receipt: one trade of $0.12 in 0–15 min, in every city** — Mexico City
+  included, where receipt takes 16 min. No market hit the 5,000-trade cap. Idea E
+  is dead everywhere, not only in the US.
+- **3. The airport sensor vs the market (script `34_`, 11 US cities, 2–26 Nov):**
+  IEM's archived one-minute ASOS readings (whole °F; the reading 2 min before each
+  METAR matches it to 0.1–0.2°F, so the clock is right). On buckets that died, the
+  sensor crossed the top a median **41 min before the killing report**; the price
+  fell a median 2.2 min after the observation. Unconditional rule (pre-stated
+  margins 0 and 1°F): the first minute the reading exceeds a bucket's top by more
+  than the margin while the reports still allow it and YES ≥ 2¢ → buy NO at the
+  mid 1 min later.
+  - **Margin 1°F:** 291 crossings, 166 city-days, 89.3% died, NO priced 0.764 →
+    **+13.0¢/share** (t 7.9 by city-day; 8.5 / 10.0 / 9.1 clustered by city-day /
+    date / city); scored on settlement +13.7¢ [+10.5, +16.7]. Halves +13.0 / +13.0;
+    four ~6-day blocks 11.7 / 15.8 / 11.7 / 16.2; all 11 cities positive. By entry
+    delay: +5 min +11.4¢, +10 min +7.4, +15 min +5.3, +20 min +4.1, +30 min +2.0 (t 1.5).
+    Crossings ≥ 10 min before the next report +11.4¢ (t 6.4) — not the report race.
+  - **Margin 0°F:** 473 crossings, 75.9% died, +7.9¢ (t 5.2); halves +8.2 / +7.6.
+  - The YES mid does not move across the crossing (−0.5¢ from t−1 to t+1): nobody
+    trades on the sensor. Losing cases: 31 of 299 not killed, 29 of those won.
+  - **Execution:** NO buyers in the first 2 min paid a median +3.0¢ over the NO
+    mid (n 68); with 5 min latency and 3¢ cost **+8.8¢/share (t 5.7)**, about +20%
+    per $ staked [+10%, +32%]. Thin: a median $27 of NO taken in those 2 min
+    (quartiles $10–64). ~349 crossings a month in the 11 cities.
+  - **Consistent with idea C (`25_`):** the whole-°C 5-minute readings only show a
+    crossing when it is 2–3°F past the top, by when the market knows; of the 36
+    crossings only this rule caught on 22–26 Nov, the 5-min feed never showed 33.
+    The edge depends on the feed's resolution.
+  - Mr. Mispar and the Challenger both tried to break it and could not (artefacts,
+    look-ahead, clustering, stale mids, fat tails, multiple testing). Mid-price,
+    archive-only, one month and one season; the archive may be cleaner than a live
+    feed. **There is no known free live source of these readings in the US.**
+- **4. Where does the price wait for the report? (script `35_`)** Buckets killed by a
+  report, YES ≥ 5¢ 15 min before: share of that price left 1 min before the
+  observation. Waits (≥ 85%): Munich 91%, London 85%, Milan 88%, Madrid 97%,
+  Tel Aviv 97%, Istanbul 97%, Ankara 95%, Moscow 94%, Singapore 86%, Kuala Lumpur
+  92%, Mexico City 90%, Manila, Karachi, Lucknow; US pooled 78%. Falls before the
+  report: Panama 17%, São Paulo 26%, Amsterdam 29%, Taipei 33%, Jeddah 33%, Tokyo
+  40% — someone there trades on something faster than the report. Conditioned on
+  the bucket dying (read across cities); n 11–40 per city.
+- **Decision:** nothing built. Open: a free live feed of the settlement airport's
+  own sensor in a city where the price waits. Candidates, keyless: Munich (DWD
+  10-minute data, airport station), Singapore (NEA one-minute readings — not the
+  airport sensor); with a free key: Tel Aviv (IMS), Madrid (AEMET). Reports there
+  come every 30 min, so the window is at most ~25 min minus the feed's delay.
+  Conditions (Challenger, C-2026-11-29d): the feed's value at the METAR minutes
+  must match the METAR's whole °C ≥ 95% of the time; the script-34 test on its
+  archive (~100–150 crossings); a live log with a median lead ≥ 10 min; then a
+  paper alert. Free out-of-sample check with no feed: re-run `34_` unchanged on
+  27 Nov–31 Dec when the archive is out. Hong Kong (HKO publishes its own max
+  live) and the "falls before" cities are out.
+- **Status:** E rejected in all cities; faster METAR feed — none found; sensor gap
+  **open** (real on the archive, no live feed yet).
 
 ### R-2026-11-29h · Filtering the nearby neighbours by physics (peak timing) — no improvement
 - **Question (owner: "not everything fits every city"):** do neighbours that peak at

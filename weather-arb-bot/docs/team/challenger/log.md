@@ -93,3 +93,25 @@ Format:
 - Outcome: the kill-test killed it — 0 stale trades after receipt in 1,481 events;
   all were taken before aviationweather had the report (R-2026-11-29g). Not built.
   **Challenger right** — the cheapest test saved a build.
+
+### C-2026-11-29d · The one-minute sensor gap (+13¢) and looking for live feeds abroad
+- Plan: record the US archive result (sensor crosses ~40 min before the report,
+  +13¢/share at the mid); look for free official sub-hourly airport feeds abroad
+  (needs new hosts for the cloud sessions), test each one's archive, then a live
+  latency log, then a paper alert.
+- Main objections: the +13¢ survived all six attacks (clock shift, report race,
+  hindsight, stale mids, fat tails, script 25) — mid-price, archive-only, untradeable
+  in the US (no live feed). The plan: half-hourly reports abroad halve the window
+  (serious); Amsterdam, Tokyo, Taipei already reprice before the report (serious);
+  a national mast is not the METAR sensor and resolution decides everything
+  (serious, testable); Hong Kong has no report gap (fatal there); thin books and
+  manual speed (serious).
+- Verdict: **survives with conditions** — record now; before asking for hosts,
+  run the free "does the price wait for the report" check on all killed buckets;
+  drop Hong Kong; Munich first, Tokyo and Amsterdam last; a city needs a ≥ 95%
+  match with the METAR, the archive test and a ≥ 10 min live lead before any alert.
+- Manager's actions: check run (script `35_`) — waits in Munich, London, Madrid,
+  Tel Aviv, Istanbul, Ankara, Moscow, Singapore, Kuala Lumpur, Mexico City …;
+  falls before the report in Amsterdam, Tokyo, Taipei, São Paulo, Panama, Jeddah.
+  Candidates kept: Munich (DWD), Singapore (NEA), then Tel Aviv, Madrid (free keys).
+- Outcome (later): —

@@ -57,6 +57,8 @@ Most scripts take one argument, a working folder laid out like this:
 | `32_receipt_trades_by_city.py` | Idea E's kill-test in all 48 cities: stale trades after aviationweather's receipt, by city and receipt delay | R-2026-11-29i |
 | `33_feed_latency_log.py` | Live log: does IEM show a new METAR before aviationweather? (`log` / `analyse`) | R-2026-11-29i |
 | `34_one_minute_sensor_vs_market.py` | The airport sensor's archived one-minute readings vs the market: does the price move when the sensor crosses a bucket's top, or only at the hourly report? Writes `<DATA>/sensor_crossings.json` | R-2026-11-29i |
+| `34_review/` | Mr. Mispar's, the Challenger's and the manager's checks of `34_` (clustering, settlement scoring, delay curve, execution, clock shift) | R-2026-11-29i |
+| `35_pre_report_repricing_by_city.py` | Per city: does a dead bucket's price wait for the report, or fall before it (someone already faster)? | R-2026-11-29i |
 | `31_neighbour_peak_lag.py` | Adama: each neighbour's peak-hour lag vs its settlement station (outcome-free filter) | R-2026-11-29h |
 | `30_receipt_trades_check.py` | Trades at stale prices around each killing METAR's aviationweather receipt (idea E's kill-test) | R-2026-11-29g |
 | `28_nearby_by_city.py`, `29_upwind_fronts.py` | The nearby rule per city on November; upwind cold fronts as an early warning | R-2026-11-29f |
