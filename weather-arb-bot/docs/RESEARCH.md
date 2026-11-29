@@ -490,6 +490,32 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-11-29f · Which cities does the nearby signal help? Upwind fronts. The 5-minute feed's latency
+- **Nearby signal by city** (script `28_`): the bot's rule replayed on November with
+  the rules' reading (routine METAR), first firing per city-day, bought 5 min later
+  at the mid − 2¢: **68 signals on 24 cities, won 78% at a 0.69 mid, +6.7¢/share
+  (t 0.98)**; at the signal minute +12.3¢ (t 1.88) — speed matters even here.
+  Halves: 2–13 Nov +17.2¢ (n 24), 14–26 Nov +1.0¢ (n 44). A pre-registered
+  physical split (neighbours within 60 m elevation and 20 km sea distance) did not
+  separate (+7.6 vs +7.2¢). Per city 1–5 signals; half-1 vs half-2 rank
+  correlation +0.21 (13 cities; §4 found 0.0 on Jul–Nov). **Proving one city on its
+  own needs ~230 signals at +7¢ (~7 years at November's rate)** — cities must be
+  chosen by physics or pooled, not picked by their own results. Descriptively
+  (not evidence): Amsterdam 5/5, Istanbul 5/5, Mexico City 4/4, Buenos Aires 3/3
+  won; New York 0/2, Seattle 2/4, Madrid 3/5.
+- **Upwind cold fronts (idea A, script `29_`):** stations 60–200 km W–N picked
+  systematically; 15 front passages before the settlement station in November.
+  The market already had them: the bucket holding the max won 7/15 at a mean mid
+  of 0.49 (−4.7¢, t −0.89); in 13 of 15 cases it was already priced ≤0.03 or
+  ≥0.83. **Rejected** — fronts are forecast days ahead.
+- **5-minute readings (idea C):** a 75-minute latency log (29.11, 6 US stations):
+  api.weather.gov publishes the 5-minute readings **13–30 minutes after** their
+  time, in batches — after the routine METAR is already on aviationweather
+  (2.7–3.3 min after observation). **Rejected** for real time; aviationweather is
+  the fastest public feed found.
+- **Status:** nearby — keep the live paper test running and judge pooled; A and C
+  rejected.
+
 ### R-2026-11-29e · The team's money ideas, ranked and first tests
 - **Why:** the owner asked for ways to make money, not reasons the bot can't. Each
   member proposed two ideas from their field; the Challenger ranked them.
