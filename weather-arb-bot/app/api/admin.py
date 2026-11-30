@@ -2291,8 +2291,14 @@ async def admin_nearby_report(
             "ask": s.ask, "bid": s.bid, "ask_size": s.ask_size, "tradable": bool(s.tradable),
             "waited_min": None if s.first_seen_at is None or not s.tradable
             else round((s.signaled_at - s.first_seen_at).total_seconds() / 60),
-            "move_10": None if s.mid_10 is None or mid is None else round(s.mid_10 - mid, 4),
-            "move_30": None if s.mid_30 is None or mid is None else round(s.mid_30 - mid, 4),
+            # What buying 10 / 30 minutes later would have cost vs the signal's
+            # ask (the paper buy holds to settlement, so only the ask matters).
+            # The mid's move is kept for research only: on a wide book it is the
+            # bid catching up, not money (R-2026-11-30b).
+            "ask_move_10": None if s.ask_10 is None or s.ask is None else round(s.ask_10 - s.ask, 4),
+            "ask_move_30": None if s.ask_30 is None or s.ask is None else round(s.ask_30 - s.ask, 4),
+            "mid_move_10": None if s.mid_10 is None or mid is None else round(s.mid_10 - mid, 4),
+            "mid_move_30": None if s.mid_30 is None or mid is None else round(s.mid_30 - mid, 4),
             "won": None if won is None else bool(won),
             "pnl_per_share": None if won is None or s.ask is None else round(int(won) - s.ask, 4),
         })
@@ -2314,8 +2320,8 @@ async def admin_nearby_report(
         "avg_spread": mean([None if r["ask"] is None or r["bid"] is None else r["ask"] - r["bid"] for r in out]),
         "pnl_per_share_at_ask": mean([r["pnl_per_share"] for r in settled]),
         "total_pnl_one_share_each": round(sum(r["pnl_per_share"] for r in settled if r["pnl_per_share"] is not None), 2),
-        "avg_move_10": mean([r["move_10"] for r in buyable]),
-        "avg_move_30": mean([r["move_30"] for r in buyable]),
+        "avg_ask_move_10": mean([r["ask_move_10"] for r in buyable]),
+        "avg_ask_move_30": mean([r["ask_move_30"] for r in buyable]),
         "last_run": dict(nearby_job.LAST_RUN),
         "today": nearby_paper.today_summary(),
         "by_city": _nearby_by_city(out),

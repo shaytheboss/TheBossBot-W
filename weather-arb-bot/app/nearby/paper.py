@@ -33,7 +33,7 @@ from app.utils.units import resolve_bucket_unit
 
 logger = logging.getLogger(__name__)
 
-FOLLOW_UPS = (("mid_10", 10), ("mid_30", 30))
+FOLLOW_UPS = (("mid_10", "ask_10", 10), ("mid_30", "ask_30", 30))
 FOLLOW_UP_WINDOW = timedelta(hours=3)
 
 #: What the paper test saw for each city, for the Nearby tab's status line — so
@@ -192,11 +192,12 @@ async def _follow_ups(db, now: datetime, collector: PolymarketCollector) -> int:
     )).all()
     for row, token in open_rows:
         at = row.signaled_at if row.signaled_at.tzinfo else row.signaled_at.replace(tzinfo=timezone.utc)
-        for field, minutes in FOLLOW_UPS:
-            if getattr(row, field) is None and now - at >= timedelta(minutes=minutes):
+        for mid_field, ask_field, minutes in FOLLOW_UPS:
+            if getattr(row, mid_field) is None and now - at >= timedelta(minutes=minutes):
                 b = book_summary(await collector.get_orderbook(token)) if token else None
                 if b:
-                    setattr(row, field, b["mid"])
+                    setattr(row, mid_field, b["mid"])
+                    setattr(row, ask_field, b["ask"])
                     done += 1
                 break          # one book read per row per run
     if done:

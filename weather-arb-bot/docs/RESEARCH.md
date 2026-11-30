@@ -498,6 +498,34 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-11-30b · Nearby paper test: the +30 min column flatters wide books; Istanbul is not evidence yet
+- **Question (owner, 30.11, screenshot of Istanbul's rows: 5 settled, all won, two
+  buyable at 88–89¢ → +11 / +12¢):** is there already something, and how do we
+  learn from it?
+- **Data:** the Nearby tab's CSV of 29.11 (53 live signals, 17–29 Nov, 51
+  settled); script `28_`'s November replay (68 signals). Script `40_`.
+- **Numbers:**
+  - At the mid everything looks strong: won − mid **+16.7¢ (t 3.4)**, +30 min move
+    of the mid **+14.6¢ (t 6.2)**. That is the wide books: with spread > 15¢ (37
+    signals, mean ask 88¢) won − mid +25.0¢ but **won − ask +3.6¢ (t 0.6)** — the
+    "+30 min" there is mostly the bid catching up to the ask (Istanbul 25.11: ask
+    99¢, bid 53.6¢, "+23¢"). Spread ≤ 15¢ (14): won − ask −9.5¢ (t −1.0).
+  - At the price one could pay: buyable +2.3¢ (n 18, t 0.3); any ask ≤ 92¢ +2.2¢
+    (n 27, t 0.3).
+  - Pre-registered split (R-2026-11-29i: does the price wait for the report?):
+    live, ask ≤ 92¢ — "waits" +12.4¢ (n 9, t 0.9), "falls" −7.1¢ (n 6), others
+    −0.9¢ (n 12) — the expected direction; but the November replay says the
+    opposite — "waits" +6.9¢ (n 26), "falls" +13.7¢ (n 11). **The split does not
+    hold.** Istanbul's 5/5 is the same story as R-2026-11-29f's (overlapping days).
+- **Decision:** nothing changes; judge the nearby test pooled and **at the ask,
+  never by the mid or the +10m / +30m columns** on a book wider than ~15¢. The
+  owner: "only the ask matters — we hold to the end". **Built (30.11, approved,
+  C-2026-11-30b):** the tab's columns and card now show the ask's move 10 / 30
+  min after the signal (what buying later would have cost; migration 037,
+  `ask_10` / `ask_30`); rows before 30.11 show "—"; the mid's move stays in the
+  JSON for research only.
+- **Status:** open (nearby test running; ~230 signals needed to show +7¢).
+
 ### R-2026-11-30a · The owner's intraday idea: the model that tracks this morning best → today's max
 - **Question (owner):** on the event day, compare each model's hourly forecast
   with the METARs observed so far; does the model that tracks the morning best —

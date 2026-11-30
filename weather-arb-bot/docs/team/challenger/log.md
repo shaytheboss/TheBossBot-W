@@ -135,3 +135,22 @@ Format:
   write-up fixes applied; its "+1.9¢ upper bound" is C2's on high-spread days at
   11:00, not the trades' (those have a ~2¢ standard error) — recorded as such.
 - Outcome (later): —
+
+### C-2026-11-30b · Nearby tab: show the ask's move after a signal, not the mid's
+- Plan (owner approved): store the best ask 10 / 30 min after the signal from the
+  same book read as the mid (migration 037), show "Ask +10m / +30m" and the card
+  from it; old rows "—".
+- Main objections: the card is rebuilt in the browser from row keys — renaming
+  only the API would show "—" silently (serious); the new card starts from zero
+  — show n and "too early to judge" (serious); "the signal was ahead" claims too
+  much — a favourite's ask drifts up anyway (minor); script `40_` reads the old
+  CSV header, and keep the mid's move for research (minor); follow-ups need a
+  two-sided book, so a bucket whose asks were all taken stays NULL (minor,
+  speculative — needs the production database to count).
+- Verdict: **survives with conditions.**
+- Manager's actions: all applied — card from `ask_move_*` in the browser with n,
+  tooltip "+ = buying later would have cost more", `40_` reads both headers,
+  `mid_move_*` kept in the JSON; a static test that the screen never reads the
+  mid. Not done: the NULL-follow-up count (production only); "won − ask_10"
+  (result if bought 10 min late) left as an option.
+- Outcome (later): —
