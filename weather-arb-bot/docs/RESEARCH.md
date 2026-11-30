@@ -41,7 +41,9 @@ The short version. Each line points to the entries behind it.
    (−13.4% ROI vs −5.0%, #80). **Correcting the models by this morning's errors
    does not change that:** it sharpens the forecast by ~0.05 °C, picking the
    model that tracked the morning best is worse than the 7-model mean, and at
-   10–11:00 the market already prices both. (R-2026-11-30a)
+   10–13:00 the market already prices both; the models that are right do track
+   the day better, but clearly only from ~11:00, when the market's favourite is
+   right far more often. (R-2026-11-30a, c)
 4. **The bot's stated confidence is inflated:** "91–92%" won 74%, "95–96%" 78%,
    "97%" 83% (same day); live Real track "~93%" won 66%. A NO at "97%" is just
    the 3% probability floor. (R-2026-11-21a, R-2026-11-27a, R-2026-11-27h)
@@ -497,6 +499,48 @@ reverted, and 23 places where sources conflict — is in
 - **With this, nothing in the decision path assumes Wunderground settles any more**
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
+
+### R-2026-11-30c · "Models that are right are right all day" — hour by hour, and the money test at 12:00–13:00
+- **Question (owner, on R-2026-11-30a):** "every day X models are right and Y
+  wrong — it makes sense that they are right or wrong through most of the day."
+  Is that so, from which hour, and does it beat the market later in the day?
+- **Data:** as R-2026-11-30a — the run each model had at 10:00 (`38_`), routine
+  METARs, minute mids; 960 city-days with a market (6–26 Nov).
+- **1. Hour by hour (script `41_`):** a model is RIGHT when its max + its usual
+  bias falls in the winning bucket (1 °C; 2 °F in the US). On average **2.3 of 7
+  models are right**; on 17% of days none is; the 7-model mean is right on 44%.
+  At each hour, the model whose error at that hour (vs its usual error then) was
+  smallest / largest, and the market's favourite at that hour:
+
+  | hour | rank corr (t) | closest right | furthest right | random model | market favourite wins |
+  |---|---|---|---|---|---|
+  | 07 | +0.04 (3.1) | 35% | 32% | 33% | 54% |
+  | 09 | +0.10 (6.3) | 34% | 28% | 33% | 55% |
+  | 10 | +0.18 (9.4) | 36% | 24% | 33% | 56% |
+  | 11 | +0.30 (15.5) | 40% | 18% | 33% | 58% |
+  | 12 | +0.43 (28.8) | 45% | 14% | 33% | 63% |
+  | 13 | +0.49 (28.6) | 47% | 13% | 33% | 71% |
+  | 14 | +0.54 (35.3) | 52% | 12% | 33% | 81% |
+  | 16 | +0.35 (24.6) | 44% | 18% | 33% | 97% |
+
+  **The owner is right that it persists — but it builds up only towards the
+  peak:** in the early morning the closest model is as good as a random one;
+  from ~11:00 the error at that hour separates right from wrong models; by then
+  the market's favourite is right far more often, at every hour.
+- **2. The money test at 12:00 and 13:00 (script `39_ … 12,13`, the 11:00 runs —
+  older than necessary, no look-ahead):** the shrunk correction now clearly
+  helps — P3 − P0 = −0.09 / −0.16 °C (t −5.9 / −9.1); the owner's literal version
+  is still worse at 12:00 (+0.18 °C) and about even at 13:00 (+0.05). Against the
+  market: Brier 0.141 (market) vs 0.181 (P3) at 12:00; the favourite wins 64% /
+  70% vs P3's top bucket 50% / 56%; every trade rule loses 1.9–4.3¢/share (t −1.9
+  to −3.4); when the correction moves a bucket, the price already has it (C2
+  −0.3¢ / +0.1¢, t < 1). Pre-registered stable group: P3 −0.13 / −0.22 °C, trades
+  −1.7 / −3.6¢.
+- **Decision:** the idea is right about the weather and wrong about the money: the
+  information becomes strong only when the day's max is largely observed, and
+  the market prices it before and better. **Rejected as a trading rule at every
+  hour tested (10–13).**
+- **Status:** rejected.
 
 ### R-2026-11-30b · Nearby paper test: the +30 min column flatters wide books; Istanbul is not evidence yet
 - **Question (owner, 30.11, screenshot of Istanbul's rows: 5 settled, all won, two

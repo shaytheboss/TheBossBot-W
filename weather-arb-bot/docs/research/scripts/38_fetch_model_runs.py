@@ -30,9 +30,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-S = sys.argv[1]
-D0 = date.fromisoformat(sys.argv[2] if len(sys.argv) > 2 else "2026-11-01")
-D1 = date.fromisoformat(sys.argv[3] if len(sys.argv) > 3 else "2026-11-27")
+S = D0 = D1 = None                        # set from the command line in main(); importable by 39_
 MODELS = ["ecmwf_ifs025", "gfs_seamless", "icon_seamless", "jma_gsm", "gem_global",
           "meteofrance_arpege_world", "ukmo_global_deterministic_10km"]
 ALIAS = {"ecmwf_ifs025": "ecmwf_ifs", "gfs_seamless": "gfs", "icon_seamless": "icon", "jma_gsm": "jma_gsm",
@@ -110,6 +108,10 @@ def task(args):
 
 
 def main():
+    global S, D0, D1
+    S = sys.argv[1]
+    D0 = date.fromisoformat(sys.argv[2] if len(sys.argv) > 2 else "2026-11-01")
+    D1 = date.fromisoformat(sys.argv[3] if len(sys.argv) > 3 else "2026-11-27")
     st = {v["icao"]: (v["lat"], v["lon"]) for v in json.load(open(STATIONS)).values()}
     jobs = set()
     for city, (icao, zone, _unit) in CITY.items():
