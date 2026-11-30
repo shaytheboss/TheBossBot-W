@@ -70,6 +70,7 @@ Most scripts take one argument, a working folder laid out like this:
 | `36_singapore_changi_sensor.py`, `37_singapore_live_lead.py` | Singapore's live one-minute Changi reading: match with the WSSS METAR, the script-34 test, and its live publication delay | R-2026-11-29j |
 | `38_fetch_model_runs.py` | For every station and day, the freshest model run (7 global models) available at 10:00 and 11:00 local, exactly as issued (Open-Meteo single-runs API — no look-ahead). Writes `<DATA>/om_asof/` | R-2026-11-30a |
 | `39_morning_model_error.py` | The owner's intraday idea: does each model's error against this morning's METARs tell today's max? Predictors P0–P3, error vs the settled max, calibration and trades against the minute mids, subgroups | R-2026-11-30a |
+| `39_review/` | The Challenger's checks of `39_` (pre-check significance, fair single-model baseline, model-spread terciles) | R-2026-11-30a |
 | `31_neighbour_peak_lag.py` | Adama: each neighbour's peak-hour lag vs its settlement station (outcome-free filter) | R-2026-11-29h |
 | `30_receipt_trades_check.py` | Trades at stale prices around each killing METAR's aviationweather receipt (idea E's kill-test) | R-2026-11-29g |
 | `28_nearby_by_city.py`, `29_upwind_fronts.py` | The nearby rule per city on November; upwind cold fronts as an early warning | R-2026-11-29f |
