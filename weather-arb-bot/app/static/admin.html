@@ -385,8 +385,8 @@
           <th data-sort-key="spread" data-sort-type="num">Spread</th>
           <th data-sort-key="ask_size" data-sort-type="num">Size</th>
           <th data-sort-key="waited_min" data-sort-type="num">Waited</th>
-          <th data-sort-key="move_10" data-sort-type="num">+10m</th>
-          <th data-sort-key="move_30" data-sort-type="num">+30m</th>
+          <th data-sort-key="ask_move_10" data-sort-type="num" title="How much the ask changed 10 minutes after the signal. + = buying 10 min later would have cost more. Recorded from 30.11; earlier rows show —.">Ask +10m</th>
+          <th data-sort-key="ask_move_30" data-sort-type="num" title="How much the ask changed 30 minutes after the signal. + = buying 30 min later would have cost more. Recorded from 30.11; earlier rows show —.">Ask +30m</th>
           <th data-sort-key="_buyable" data-sort-type="str">Buyable</th>
           <th data-sort-key="result" data-sort-type="str">Result</th>
           <th data-sort-key="pnl_per_share" data-sort-type="num">P&amp;L / share</th>
@@ -2655,7 +2655,17 @@ function _renderNbCards(rows, total) {
     card('Avg spread (all)', cent(_mean(rows.map(r => r.spread)))) +
     `<div class="card"><div class="label">Result / share at ask</div><div class="value" style="color:${res == null ? 'inherit' : (res >= 0 ? 'var(--win)' : 'var(--loss)')}">${sc(res)}</div>`
       + `<div class="small">${settled.length < 30 ? 'too early to judge (needs ~30+)' : (res > 0 ? 'positive so far' : 'negative so far')}</div></div>` +
-    card('Market after 10 / 30 min', `${sc(_mean(buy.map(r => r.move_10)))} / ${sc(_mean(buy.map(r => r.move_30)))}`);
+    _nbAskMoveCard(buy, sc);
+}
+
+// What buying 10 / 30 min after a buyable signal would have cost, vs its ask.
+// Only rows from 30.11 on have the ask stored, so the card shows its own count.
+function _nbAskMoveCard(buy, sc) {
+  const n = buy.filter(r => r.ask_move_30 != null).length;
+  return `<div class="card" title="+ = buying later would have cost more. The paper buy holds to settlement, so only the ask counts.">`
+    + `<div class="label">Ask after 10 / 30 min (buyable)</div>`
+    + `<div class="value">${sc(_mean(buy.map(r => r.ask_move_10)))} / ${sc(_mean(buy.map(r => r.ask_move_30)))}</div>`
+    + `<div class="small">n = ${n}${n < 30 ? ' · too early to judge' : ''}</div></div>`;
 }
 
 function _nbByCity(rows) {
@@ -2695,8 +2705,8 @@ function _renderNearby(rows) {
       <td>${cent(x.spread)}</td>
       <td>${x.ask_size == null ? '—' : Math.round(x.ask_size)}</td>
       <td>${x.waited_min == null ? '—' : x.waited_min + ' min'}</td>
-      <td>${sc(x.move_10)}</td>
-      <td>${sc(x.move_30)}</td>
+      <td>${sc(x.ask_move_10)}</td>
+      <td>${sc(x.ask_move_30)}</td>
       <td>${x.tradable ? '✅' : '—'}</td>
       <td>${result}</td>
       <td>${pnl}</td>

@@ -231,6 +231,7 @@ class TestFollowUpsAndReport:
         await _run(world, http, T + timedelta(minutes=30))
         (s,) = await _signals(world)
         assert s.mid_10 == pytest.approx(0.67) and s.mid_30 == pytest.approx(0.74)   # entry mid was 0.72
+        assert s.ask_10 == pytest.approx(0.68) and s.ask_30 == pytest.approx(0.76)   # entry ask was 0.74
         async with world() as db:
             (await db.get(MarketOutcome, 11)).won = True
             await db.commit()
@@ -238,9 +239,29 @@ class TestFollowUpsAndReport:
         assert rep["signals"] == rep["settled"] == rep["wins"] == 1
         (r,) = rep["rows"]
         assert r["pnl_per_share"] == pytest.approx(0.26) and r["nearby"] == "4/5"
-        assert r["move_10"] == pytest.approx(-0.05) and r["move_30"] == pytest.approx(0.02)
+        # The tab shows what buying later would have cost: the ask, not the mid (R-2026-11-30b).
+        assert r["ask_move_10"] == pytest.approx(-0.06) and r["ask_move_30"] == pytest.approx(0.02)
+        assert rep["avg_ask_move_10"] == pytest.approx(-0.06) and rep["avg_ask_move_30"] == pytest.approx(0.02)
+        assert r["mid_move_10"] == pytest.approx(-0.05) and r["mid_move_30"] == pytest.approx(0.02)  # kept for research
+        assert "move_10" not in r and "avg_move_10" not in rep
         assert rep["pnl_per_share_at_ask"] == pytest.approx(0.26)
         assert r["link"] == "https://polymarket.com/event/m"
+
+    @pytest.mark.asyncio
+    async def test_a_row_from_before_the_ask_was_stored_shows_no_ask_move(self, http, world, fake_telegram):
+        """Rows recorded before 30.11 have only the mid; the ask move is unknown, never the mid's."""
+        from app.api.admin import admin_nearby_report
+        http.add(pm.CLOB_BOOK, json=pm.book(bid=0.70, ask=0.74))
+        await _run(world, http)
+        async with world() as db:
+            (s,) = (await db.execute(select(NearbySignal))).scalars().all()
+            s.mid_10, s.mid_30 = 0.95, 0.97                                 # a wide book's bid catching up
+            await db.commit()
+            rep = await admin_nearby_report("t", db, days=30, from_date=None, to_date=None, city_id=None)
+        (r,) = rep["rows"]
+        assert r["ask_move_10"] is None and r["ask_move_30"] is None
+        assert rep["avg_ask_move_10"] is None and rep["avg_ask_move_30"] is None
+        assert r["mid_move_10"] == pytest.approx(0.23)
 
 
 class TestReportFilters:
@@ -420,6 +441,16 @@ class TestTodayStatus:
         html = (Path(__file__).resolve().parents[2] / "app" / "static" / "admin.html").read_text(encoding="utf-8")
         assert 'id="nearbyStatus"' in html and "_renderNearbyStatus(j.last_run || {}, j.today)" in html
         assert "price above 85¢ — the market already knew" in html
+
+    def test_the_tab_shows_the_ask_move_never_the_mid(self):
+        """The cards are rebuilt in the browser from the rows, so the screen must
+        read the row's ask fields itself (R-2026-11-30b, C-2026-11-30b)."""
+        from pathlib import Path
+        html = (Path(__file__).resolve().parents[2] / "app" / "static" / "admin.html").read_text(encoding="utf-8")
+        for k in ("ask_move_10", "ask_move_30"):
+            assert f'data-sort-key="{k}"' in html and f"x.{k}" in html and f"r.{k}" in html, k
+        assert ".move_10" not in html and ".move_30" not in html and "mid_move" not in html
+        assert "_nbAskMoveCard(buy, sc)" in html and "too early to judge" in html
 
 
 class TestBoundary:

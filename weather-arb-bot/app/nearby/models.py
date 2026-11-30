@@ -34,6 +34,10 @@ class NearbySignal(Base):
     # The mid 10 and 30 minutes later: how fast the market caught up.
     mid_10 = Column(REAL)
     mid_30 = Column(REAL)
+    # The best ask at the same moments — what buying 10 / 30 minutes late would
+    # have cost (the tab shows this, not the mid; R-2026-11-30b). NULL before 30.11.
+    ask_10 = Column(REAL)
+    ask_30 = Column(REAL)
     alerted = Column(Boolean, nullable=False, default=False)
 
     __table_args__ = (

@@ -46,12 +46,16 @@ def live(path):
         won = 1 if "Won" in r["Result"] else 0 if "Lost" in r["Result"] else None
         rows.append(dict(city=r["City"], day=r["Event date"], ask=ask, bid=bid, won=won, g=group(r["City"]),
                          mid=(ask + bid) / 2 if ask is not None and bid is not None else None,
-                         buyable="✅" in r["Buyable"], m30=cents(r["+30m"])))
+                         buyable="✅" in r["Buyable"],
+                         m30=cents(r.get("+30m")),            # exports before 30.11: the mid's move
+                         a30=cents(r.get("Ask +30m"))))       # from 30.11: the ask's move
     st = [r for r in rows if r["won"] is not None and r["mid"] is not None]
     print(f"{len(rows)} signals, {len(st)} settled, won {sum(r['won'] for r in st)}")
     print("  " + line("all settled, won − mid", st, lambda r: r["won"] - r["mid"]))
-    m = [r for r in rows if r["m30"] is not None]
-    print("  " + line("all, +30 min move of the mid", m, lambda r: r["m30"]))
+    for k, lab in (("m30", "+30 min move of the mid (old exports)"), ("a30", "+30 min move of the ask")):
+        m = [r for r in rows if r[k] is not None]
+        if len(m) >= 3:
+            print("  " + line(f"all, {lab}", m, lambda r, k=k: r[k]))
     for lab, f in (("spread ≤ 15¢", lambda r: r["ask"] - r["bid"] <= 0.15),
                    ("spread > 15¢", lambda r: r["ask"] - r["bid"] > 0.15)):
         s = [r for r in st if f(r)]

@@ -518,9 +518,12 @@ reverted, and 23 places where sources conflict — is in
     opposite — "waits" +6.9¢ (n 26), "falls" +13.7¢ (n 11). **The split does not
     hold.** Istanbul's 5/5 is the same story as R-2026-11-29f's (overlapping days).
 - **Decision:** nothing changes; judge the nearby test pooled and **at the ask,
-  never by the mid or the +10m / +30m columns** on a book wider than ~15¢. A
-  dashboard change (move of the bid, or hide the move on wide books) is an
-  option for the owner, not built.
+  never by the mid or the +10m / +30m columns** on a book wider than ~15¢. The
+  owner: "only the ask matters — we hold to the end". **Built (30.11, approved,
+  C-2026-11-30b):** the tab's columns and card now show the ask's move 10 / 30
+  min after the signal (what buying later would have cost; migration 037,
+  `ask_10` / `ask_30`); rows before 30.11 show "—"; the mid's move stays in the
+  JSON for research only.
 - **Status:** open (nearby test running; ~230 signals needed to show +7¢).
 
 ### R-2026-11-30a · The owner's intraday idea: the model that tracks this morning best → today's max
