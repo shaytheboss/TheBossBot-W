@@ -38,7 +38,10 @@ The short version. Each line points to the entries behind it.
    than the price" loses at every lead time and threshold, for the current model
    and for model v2 (t −2 to −9). (R-2026-11-27c) Very large disagreements are
    the worst: edge ≥ 28pp won 48% (#75); beta, which disagreed more, lost more
-   (−13.4% ROI vs −5.0%, #80).
+   (−13.4% ROI vs −5.0%, #80). **Correcting the models by this morning's errors
+   does not change that:** it sharpens the forecast by ~0.05 °C, picking the
+   model that tracked the morning best is worse than the 7-model mean, and at
+   10–11:00 the market already prices both. (R-2026-11-30a)
 4. **The bot's stated confidence is inflated:** "91–92%" won 74%, "95–96%" 78%,
    "97%" 83% (same day); live Real track "~93%" won 66%. A NO at "97%" is just
    the 3% probability floor. (R-2026-11-21a, R-2026-11-27a, R-2026-11-27h)
@@ -494,6 +497,78 @@ reverted, and 23 places where sources conflict — is in
 - **With this, nothing in the decision path assumes Wunderground settles any more**
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
+
+### R-2026-11-30a · The owner's intraday idea: the model that tracks this morning best → today's max
+- **Question (owner):** on the event day, compare each model's hourly forecast
+  with the METARs observed so far; does the model that tracks the morning best —
+  or every model corrected by its morning error — tell which bucket wins (e.g.
+  Panama 33 vs 34 °C) before ~11:00 local, earlier than the market?
+- **Data:** 47 cities (not Hong Kong), 1–27 Nov. Forecasts: the freshest run
+  with init ≤ T − 8 h of 7 global models (ECMWF IFS, GFS, ICON, JMA, GEM, ARPEGE,
+  UKMO), exactly as issued (Open-Meteo single-runs API, script `38_` — no
+  look-ahead). Routine METARs received by T; minute YES mids 2–26 Nov. With ≥ 5
+  previous days per model: 686 city-days at 10:00, 1,053 at 11:00 (in late
+  November the 10:00 window is empty in Helsinki and Moscow).
+- **Method (script `39_`, design fixed beforehand with the Forecaster):** morning
+  error per model = mean(observed − forecast) over reports in
+  [max(sunrise + 1.5 h, T − 3 h), T); its anomaly = minus the same model's usual
+  morning error on the previous ≤ 14 days. Predictors of the max: **P0** the
+  bias-corrected mean of the 7 models (no morning information); **P1raw** the
+  owner's version literally (the model with the smallest raw morning error);
+  **P1** the same on the anomaly, bias-corrected; **P2** every model shifted by its
+  full anomaly; **P3** shifted by k·anomaly, k fitted on previous days. Scored by
+  error vs the settled max, then against the mid at T + 1 min (pay mid + 2¢).
+- **Numbers (10:00 / 11:00):**
+  - **The morning does point to the closer model:** across models, rank
+    correlation of |morning anomaly| with |max error| +0.07 (t 4.4 by date) /
+    +0.135 (t 10.4). The morning-best model beats a randomly chosen single model
+    by 0.09 °C (t −4.0) / 0.12 °C (t −6.9).
+  - **But one model, even the right-looking one, is worse than the mean of 7:**
+    P1 − P0 = +0.14 / +0.10 °C (t +5.4 / +4.8). The literal version, which keeps
+    each grid point's fixed bias, +0.39 / +0.26 °C (t +9.6 / +9.3); Panama +0.38 at
+    11:00 (t 3.4) — its top bucket won 12–18% vs ~50% for P0 and the market (n 16–17).
+  - **A model's morning miss carries into its max:** k = 0.34 / 0.43. Shifting all
+    models by that (P3) beats P0 by 0.03 / 0.05 °C (t −2.2 / −3.9) — 0.06 / 0.08 °C
+    on the third of days with the largest model spread. The full shift (P2) is
+    worse (+0.16 / +0.08).
+  - **The market is far ahead:** Brier at 10:00 0.138 (market) vs 0.166 (P3), 0.168 (P0);
+    the market's favourite bucket wins 57% / 59%, P3's 44% / 47%. Every trade rule
+    (edge ≥ 5 / 10 / 15¢) loses 1.6–3.9¢/share (t −1.4 to −3.6). When the morning
+    correction moves a bucket's probability by ≥ 3 points, the outcome does not
+    beat the price in that direction: −1.6¢ (t −1.3) / −1.1¢ (t −1.2) — the price
+    already has it.
+  - **Subgroups:** the Forecaster's pre-registered stable inland group (Atlanta,
+    Chicago, Toronto, Moscow, Munich, Milan, Mexico City) — P3 −0.07 to −0.10 °C,
+    trades −3.7 / −2.7¢ (t −1.0). High-spread days (cut chosen on this data): C2
+    −1.6¢ / −1.3¢ (upper 95% bound at 11:00 ≈ +1.9¢, below the half-spread);
+    trades +0.4 to +1.2¢ with a standard error of ~2¢ — noise.
+- **Team:** the Challenger (C-2026-11-30a) re-ran the rows (script
+  `39_review/challenger_c39.py`) and corrected the first write-up — the pre-check
+  is not a coin flip, and "pick one model" must be compared with a single model,
+  not the 7-model mean. It found nothing that turns this into money.
+- **Decision:** no trading rule, nothing built. The owner's intuition is right in
+  direction — the morning does say which model is closer, and about a third to
+  a half of a model's morning miss carries into its max — but the gain is ~0.05 °C,
+  and by 10:00 the market already prices it. **Next (not recommended):** only a
+  forward month with fresher runs (12Z, HRRR) plus AIFS on high-spread days,
+  passing at C2 > +2¢.
+- **Status:** rejected as a trading rule.
+
+### R-2026-11-29k · Live check: nearby paper test and the Real track (owner's CSVs, 29.11)
+- **Nearby paper test** (17–29 Nov, 53 signals): 19 buyable, 18 settled, **won 13
+  (72%) at a mean ask of 69.9¢ → +2.3¢/share (t 0.34 by date)**. Not buyable: 33
+  settled, 91% won at 92.2¢ → −1.3¢ (the market already had them). Consistent in
+  sign with November's replay (+6.7¢, R-2026-11-29f) but noise at this size; per
+  city 1–2 buyable signals (Tokyo 0/2, Seoul 1/2, Istanbul, São Paulo, Miami 2/2) —
+  nothing can be read per city. ~230 signals are needed to show +7¢.
+- **Real track** (22–29 Nov, 184 buys, 173 settled; overlaps R-2026-11-27a's
+  21–27.11): won **66.5% at 68.4¢ → −1.9¢/share** (t −0.58), −$16.23 at 5 shares.
+  The stated confidence is inflated as before: "91–93%" won 59.6%, "94–95%" 72.3%,
+  "96–97%" 78.1% — the price was the better estimate. Below 70¢: 78 buys, 52.6% won,
+  −6.8¢ (−$26.65); 70¢ and up: 95 buys, 77.9%, +2.2¢ (+$10.42); same sign in both
+  halves, not significant — the ≥70¢ question stays as R-2026-11-27b left it.
+- **Decision:** no change. The nearby paper test keeps running; judge it pooled.
+- **Status:** open (nearby, live); Real track — no edge, as before.
 
 ### R-2026-11-29j · Live sensor feeds abroad: Munich, Singapore and Tel Aviv fail
 - **Question:** R-2026-11-29i's two keyless candidates for a free live feed of the

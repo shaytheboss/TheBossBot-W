@@ -118,3 +118,20 @@ Format:
   fast (~3.5 min) but a different instrument (63–65% match) with no edge; Tel Aviv
   has no IMS station at the airport (R-2026-11-29j). **Challenger right** on point 9 (a national mast is not the
   METAR sensor) — the match test was the cheap filter.
+
+### C-2026-11-30a · The null on the owner's morning-model idea — was the test fair to it?
+- Plan: record that "the model that tracks this morning best → today's max" makes
+  no money (R-2026-11-30a) and tell the owner.
+- Main objections: "near coin flip" is wrong — the pre-check is +0.07 (t 4.4) at
+  10:00 and +0.135 (t 10.4) at 11:00 (serious, write-up); the literal version was
+  judged against the 7-model mean, not a single model — against a random single
+  model the morning-best pick is better by 0.09 / 0.12 °C (serious, write-up); the
+  gain is diluted by days when the models agree (minor); a thin morning window at
+  10:00 (minor). Not unfair: stale runs, mid + 2¢, pooled σ.
+- Verdict: **drop it as a trading rule**; fix the two write-up lines. Nothing cheap
+  left; only a forward month with fresher runs on high-spread days (C2 > +2¢),
+  not recommended given §1 item 3.
+- Manager's actions: re-ran the Challenger's script, numbers reproduced; both
+  write-up fixes applied; its "+1.9¢ upper bound" is C2's on high-spread days at
+  11:00, not the trades' (those have a ~2¢ standard error) — recorded as such.
+- Outcome (later): —
