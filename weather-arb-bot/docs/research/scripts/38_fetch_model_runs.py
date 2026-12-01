@@ -14,9 +14,9 @@ BOM is not served). Hourly 2 m temperature, 36 h, at the station's lat/lon from
 `docs/team/adama/stations.json`, cities from `16_`'s table, Hong Kong skipped.
 
 Writes `<DATA>/om_asof/<ICAO>/<YYYYMMDDHH>.json` = {model: {run, time, v}}.
-~1,500 requests a month, 5 at a time; re-running skips what exists, and a
-station-run missing more than one model is not written (a rate limit), so the
-next pass fetches it again.
+Stations sharing a run go in one request (≤ 16 each, 3 at a time); re-running skips
+what exists, and a station-run missing more than one model is not written (a
+rate limit), so the next pass fetches it again.
 
     python -I 38_fetch_model_runs.py <DATA> [first_day=2026-11-01] [last_day=2026-11-27] [hours=10,11]
 """
@@ -65,19 +65,30 @@ def get(cl, params):
     return None
 
 
-def fetch(cl, lat, lon, run, models):
-    base = {"latitude": lat, "longitude": lon, "hourly": "temperature_2m", "forecast_hours": 36, "timezone": "GMT"}
-    out, todo = {}, list(models)
+def fetch(cl, locs, run, models):
+    """One run of `models` at several stations in one request: {icao: {model: {run, time, v}}}.
+
+    Models are read by name only; a model the archive lacks is either refused
+    with a 400 naming it (removed and retried) or silently left out (it simply
+    stays missing and the caller falls back to an older run)."""
+    base = {"latitude": ",".join(str(x[1]) for x in locs), "longitude": ",".join(str(x[2]) for x in locs),
+            "hourly": "temperature_2m", "forecast_hours": 36, "timezone": "GMT"}
+    out, todo = {x[0]: {} for x in locs}, list(models)
     while todo:
         r = get(cl, {**base, "run": run.strftime("%Y-%m-%dT%H:%M"), "models": ",".join(todo)})
         if r is None:
             break
         if r.status_code == 200:
-            h = r.json()["hourly"]
-            for m in todo:
-                v = h.get(f"temperature_2m_{m}") if len(todo) > 1 else h.get("temperature_2m")
-                if v:
-                    out[m] = {"run": run.strftime("%Y%m%d%H"), "time": h["time"], "v": v}
+            js = r.json()
+            js = js if isinstance(js, list) else [js]
+            for (icao, lat, lon), j in zip(locs, js):
+                if abs(j.get("latitude", 999) - lat) > 0.6 or abs(j.get("longitude", 999) - lon) > 0.6:
+                    continue                      # not this station's grid point: never mislabel
+                h = j.get("hourly", {})
+                for m in todo:
+                    v = h.get(f"temperature_2m_{m}") if len(todo) > 1 else h.get("temperature_2m")
+                    if v and any(x is not None for x in v):
+                        out[icao][m] = {"run": run.strftime("%Y%m%d%H"), "time": h["time"], "v": v}
             break
         m = re.search(r"Model: (\w+)", r.text)
         name = m.group(1) if m else ""
@@ -86,30 +97,36 @@ def fetch(cl, lat, lon, run, models):
             if len(todo) == 1:
                 break
             for x in todo:                        # unknown message: one model at a time
-                out.update(fetch(cl, lat, lon, run, [x]))
+                for icao, got in fetch(cl, locs, run, [x]).items():
+                    out[icao].update(got)
             break
         todo.remove(name)                         # that model has no such run: try the rest
     return out
 
 
 def task(args):
-    icao, lat, lon, run = args
-    path = os.path.join(S, "om_asof", icao, run.strftime("%Y%m%d%H") + ".json")
-    if os.path.exists(path):
+    """All stations whose decision falls on the same run, in requests of up to 16 stations."""
+    run, locs = args
+    pending = [x for x in locs if not os.path.exists(os.path.join(S, "om_asof", x[0], run.strftime("%Y%m%d%H") + ".json"))]
+    if not pending:
         return 0
-    with httpx.Client(timeout=90, headers={"User-Agent": "research-script"}) as cl:
+    with httpx.Client(timeout=120, headers={"User-Agent": "research-script"}) as cl:
         first = [m for m in MODELS if not (m == "gem_global" and run.hour % 12)]   # GEM has no 06/18Z run
-        out = fetch(cl, lat, lon, run, first)
-        for m in [m for m in MODELS if m not in out]:
-            for back in (6, 12):                  # e.g. GEM has no 06/18Z run
-                got = fetch(cl, lat, lon, run - timedelta(hours=back), [m])
-                if got:
-                    out.update(got)
+        out = fetch(cl, pending, run, first)
+        for m in MODELS:
+            need = [x for x in pending if m not in out[x[0]]]
+            for back in (6, 12):                  # the model lacks this cycle: its previous one
+                if not need:
                     break
-    if len(out) < len(MODELS) - 1:            # a rate limit or an outage: leave it for the next pass
-        return 0
-    json.dump(out, open(path, "w"))
-    return 1
+                for icao, got in fetch(cl, need, run - timedelta(hours=back), [m]).items():
+                    out[icao].update(got)
+                need = [x for x in need if m not in out[x[0]]]
+    done = 0
+    for icao, _lat, _lon in pending:
+        if len(out[icao]) >= len(MODELS) - 1:     # else a rate limit or an outage: the next pass retries
+            json.dump(out[icao], open(os.path.join(S, "om_asof", icao, run.strftime("%Y%m%d%H") + ".json"), "w"))
+            done += 1
+    return done
 
 
 def main():
@@ -129,15 +146,18 @@ def main():
             for hour in hours:
                 jobs.add((icao, *st[icao], run_for(d, zone, hour)))
             d += timedelta(days=1)
-    jobs = sorted(jobs)
-    print(f"{len(jobs)} (station, run) pairs", flush=True)
+    groups = {}
+    for icao, lat, lon, run in sorted(jobs):
+        groups.setdefault(run, []).append((icao, lat, lon))
+    batches = [(run, locs[i:i + 16]) for run, locs in sorted(groups.items()) for i in range(0, len(locs), 16)]
+    print(f"{len(jobs)} (station, run) pairs in {len(batches)} requests", flush=True)
     done = 0
-    with ThreadPoolExecutor(5) as ex:
-        for i, n in enumerate(ex.map(task, jobs)):
+    with ThreadPoolExecutor(3) as ex:
+        for i, n in enumerate(ex.map(task, batches)):
             done += n
-            if i % 200 == 0:
-                print(f"  {i}/{len(jobs)} ({done} fetched)", flush=True)
-    print("done", flush=True)
+            if i % 50 == 0:
+                print(f"  {i}/{len(batches)} ({done} station-runs fetched)", flush=True)
+    print(f"done ({done} station-runs fetched)", flush=True)
 
 
 if __name__ == "__main__":
