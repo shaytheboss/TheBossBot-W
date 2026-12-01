@@ -18,7 +18,7 @@ Writes `<DATA>/om_asof/<ICAO>/<YYYYMMDDHH>.json` = {model: {run, time, v}}.
 station-run missing more than one model is not written (a rate limit), so the
 next pass fetches it again.
 
-    python -I 38_fetch_model_runs.py <DATA> [first_day=2026-11-01] [last_day=2026-11-27]
+    python -I 38_fetch_model_runs.py <DATA> [first_day=2026-11-01] [last_day=2026-11-27] [hours=10,11]
 """
 import json
 import os
@@ -58,8 +58,8 @@ def get(cl, params):
         except httpx.HTTPError:
             time.sleep(5 + 10 * attempt)
             continue
-        if r.status_code == 429:
-            time.sleep(60)
+        if r.status_code == 429:                 # the free tier's limit (the egress address may be shared)
+            time.sleep(90)
             continue
         return r
     return None
@@ -117,6 +117,7 @@ def main():
     S = sys.argv[1]
     D0 = date.fromisoformat(sys.argv[2] if len(sys.argv) > 2 else "2026-11-01")
     D1 = date.fromisoformat(sys.argv[3] if len(sys.argv) > 3 else "2026-11-27")
+    hours = tuple(int(h) for h in sys.argv[4].split(",")) if len(sys.argv) > 4 else TIMES
     st = {v["icao"]: (v["lat"], v["lon"]) for v in json.load(open(STATIONS)).values()}
     jobs = set()
     for city, (icao, zone, _unit) in CITY.items():
@@ -125,7 +126,7 @@ def main():
         os.makedirs(os.path.join(S, "om_asof", icao), exist_ok=True)
         d = D0
         while d <= D1:
-            for hour in TIMES:
+            for hour in hours:
                 jobs.add((icao, *st[icao], run_for(d, zone, hour)))
             d += timedelta(days=1)
     jobs = sorted(jobs)
