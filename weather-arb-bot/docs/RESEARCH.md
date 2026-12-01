@@ -514,6 +514,32 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-01c · Real track: start the alerts at 06:00 local instead of midnight?
+- **Question (owner, 1.12):** stop the Real track's alerts right after local
+  midnight — start at 06:00 or later?
+- **Data:** the owner's Real track CSV (232 buys, 210 settled, events 22–30 Nov,
+  all NO, all but one α); the shadow study 1–27 Nov for the replay.
+- **Method:** `44_realtrack_start_hour.py`. Live: P&L per share by the local hour
+  of the buy, clustered by event. Replay: the Real track's gates on the hourly
+  shadow snapshots (event day, NO, α ≥ 91%, spread ≤ 10¢, edge 15–45¢), one buy
+  per bucket at the first qualifying hour at or after the start hour — starting
+  later is not deleting the early rows, since a bucket skipped at night can
+  qualify later at a later price.
+- **Live:** before 06:00 154 buys, won 64.3% at 67.6¢, **−3.3¢/share** (t −0.89);
+  06:00 and after 56, won 69.6% at 69.0¢, **+0.7¢** (t +0.11). The difference is
+  noise (t ≈ 0.5). 06–09 +8.3¢ (n 20) but 09–12 −5.5¢ (n 31): no pattern.
+- **Replay (Nov 1–27):** start 00:00 542 buys, −0.8¢/share (t −0.43); start 06:00
+  430, **−0.8¢** (t −0.40); start 09:00 330, −2.2¢. Of the 394 buckets that first
+  qualify before 06:00, 282 (72%) qualify again from 06:00 — same win rate
+  (65.2%), paid 0.7¢ more. So a 06:00 start cuts the alerts by ~20%, not ~73%.
+- **In the owner's frame:** at every hour the alerts say 91–97% and win ~65%, at a
+  price of ~67¢ — the price is right and the stated confidence is not (§1 item 4).
+  The hour changes neither.
+- **Decision:** the hour is not a money question. A 06:00 start is harmless
+  (−0.8¢ either way) and only a convenience — fewer night alerts. Nothing built;
+  if the owner wants it, it is a setting with a test, after the Challenger.
+- **Status:** null result (money); convenience option offered to the owner.
+
 ### R-2026-12-01b · Per-city test of the morning-model idea — PRE-REGISTRATION (written before any June–October result)
 - **Owner's go:** 1.12. Data: June–November 2026, 47 cities (not Hong Kong).
   Models: `38_` (runs available at 10:00/11:00 local). Reports: IEM's archive for
