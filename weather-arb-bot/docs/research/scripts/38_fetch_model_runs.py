@@ -52,14 +52,17 @@ def run_for(day, zone, hour):
 
 
 def get(cl, params):
+    """GET with retries. The free tier (10,000 calls a day, reset 00:00 UTC; a 16-station request
+    costs 16) counts per egress address, and the cloud proxy's addresses are shared with others:
+    a 429 waits a minute; once most addresses are spent, the next pass after midnight UTC finishes."""
     for attempt in range(5):
         try:
             r = cl.get(URL, params=params)
         except httpx.HTTPError:
             time.sleep(5 + 10 * attempt)
             continue
-        if r.status_code == 429:                 # the free tier's limit (the egress address may be shared)
-            time.sleep(90)
+        if r.status_code == 429:
+            time.sleep(61)
             continue
         return r
     return None
