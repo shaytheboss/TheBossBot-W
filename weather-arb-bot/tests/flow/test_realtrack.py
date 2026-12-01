@@ -167,6 +167,94 @@ class TestTheRule:
         assert stats["new"] == 0 and await pipeline.count(RealTrackBuy) == 0
 
 
+# ── The start hour (owner, 1.12: no real-track signal before 08:00 local) ──
+
+SAME_DAY = pytest.mark.parametrize("days_ahead", [0], indirect=True)
+
+
+class TestTheStartHour:
+    def test_the_default_is_eight_in_the_morning(self):
+        from app.config import settings
+        assert settings.realtrack_start_local_hour == 8 and hook.start_hour() == 8
+
+    @SAME_DAY
+    @pytest.mark.asyncio
+    async def test_before_the_start_hour_nothing_is_bought_or_sent(self, pipeline, monkeypatch):
+        monkeypatch.setattr("app.config.settings.realtrack_min_confidence", FLOOR)
+        now = _pin(monkeypatch, pipeline, hour=7)
+        # 07:00 in Austin is 13:00 UTC: it is the city's clock that counts, not the server's.
+        assert now.hour >= 8
+        await _collect(pipeline)
+        result, stats = await _cycle(pipeline, now)
+
+        assert stats == {"noted": 0, "new": 0, "alerted": 0}
+        assert await pipeline.count(RealTrackBuy) == 0 and not _real(pipeline)
+        assert result.opportunities and len(_research(pipeline)) == 1, "the research track is untouched"
+
+    @SAME_DAY
+    @pytest.mark.asyncio
+    async def test_from_the_start_hour_it_is_bought_and_the_message_says_so(self, pipeline, monkeypatch):
+        monkeypatch.setattr("app.config.settings.realtrack_min_confidence", FLOOR)
+        now = _pin(monkeypatch, pipeline, hour=8)
+        await _collect(pipeline)
+        _, stats = await _cycle(pipeline, now)
+
+        assert stats == {"noted": 1, "new": 1, "alerted": 1}
+        (b,) = await pipeline.rows(RealTrackBuy)
+        assert b.local_hour == 8.0
+        (m,) = _real(pipeline)
+        assert "rule: same day, ≥83%, from 08:00 local" in m.text
+
+    @SAME_DAY
+    @pytest.mark.asyncio
+    async def test_a_bucket_skipped_at_night_is_bought_in_the_morning(self, pipeline, monkeypatch):
+        """Not noting it at night (rather than recording it silently) is what
+        leaves the bucket free: the table holds one buy per bucket and side."""
+        monkeypatch.setattr("app.config.settings.realtrack_min_confidence", FLOOR)
+        monkeypatch.setattr("app.config.settings.alert_dedup_minutes", 0)   # re-evaluate every run
+        night = _pin(monkeypatch, pipeline, hour=2)
+        await _collect(pipeline)
+        _, first = await _cycle(pipeline, night)
+        morning = _pin(monkeypatch, pipeline, hour=9)
+        _, second = await _cycle(pipeline, morning)
+
+        assert first["noted"] == 0 and second == {"noted": 1, "new": 1, "alerted": 1}
+        (b,) = await pipeline.rows(RealTrackBuy)
+        assert b.local_hour == 9.0 and len(_real(pipeline)) == 1
+
+    @SAME_DAY
+    @pytest.mark.asyncio
+    async def test_zero_means_from_midnight(self, pipeline, monkeypatch):
+        monkeypatch.setattr("app.config.settings.realtrack_min_confidence", FLOOR)
+        monkeypatch.setattr("app.config.settings.realtrack_start_local_hour", 0)
+        now = _pin(monkeypatch, pipeline, hour=0)
+        await _collect(pipeline)
+        _, stats = await _cycle(pipeline, now)
+
+        assert stats["new"] == 1
+        (m,) = _real(pipeline)
+        (rule,) = [ln for ln in m.text.splitlines() if "rule:" in ln]
+        assert rule.endswith("rule: same day, ≥83%"), rule
+
+    def test_the_hour_is_read_on_the_citys_clock(self, monkeypatch):
+        """06:30 UTC is 08:30 in Helsinki (winter) but 01:30 in New York."""
+        class C:
+            id, name = 7, "x"
+        class M:
+            id, external_id, event_date = 1, "s", date(2026, 12, 2)
+        class O:
+            id, bucket_label = 3, "15°C"
+        monkeypatch.setattr(hook, "_now", lambda: datetime(2026, 12, 2, 6, 30, tzinfo=timezone.utc))
+        kw = dict(estimator="alpha", market=M, outcome=O, side="NO", certainty=0.95,
+                  book={"bid": 0.2, "ask": 0.22}, entry_cost=0.8)
+        C.timezone = "Europe/Helsinki"
+        assert hook.note(city=C, **kw) is True
+        C.timezone = "America/New_York"
+        assert hook.note(city=C, **kw) is False
+        (n,) = hook.drain()
+        assert n["local_hour"] == 8.5
+
+
 @pytest.mark.parametrize("days_ahead", [1], indirect=True)
 class TestTomorrow:
     @pytest.mark.asyncio
@@ -188,6 +276,7 @@ class TestTomorrow:
         (b,) = await pipeline.rows(RealTrackBuy)
         assert b.side == "NO"
         assert "event in 1 day ·" in _real(pipeline)[0].text
+        assert "rule: up to 1 day ahead, ≥83%, from 08:00 local" in _real(pipeline)[0].text
 
 
 class TestTheCitysCalendar:
@@ -402,7 +491,7 @@ class TestReport:
         assert rep["pnl_per_share"] == pytest.approx(0.61) and rep["total_pnl"] == pytest.approx(3.05)
         (c,) = rep["by_city"]
         assert (c["city"], c["buys"], c["settled"], c["wins"], c["enough"]) == ("Austin", 1, 1, 1, False)
-        assert rep["rule"] == {"min_confidence": FLOOR, "max_days_ahead": 0, "enabled": True}
+        assert rep["rule"] == {"min_confidence": FLOOR, "max_days_ahead": 0, "start_local_hour": 8, "enabled": True}
         assert other["buys"] == 0 and later["buys"] == 0
 
     @pytest.mark.asyncio
@@ -486,6 +575,33 @@ class TestSettings:
         for bad in (SettingsIn(realtrack_min_confidence=0.4), SettingsIn(realtrack_max_days_ahead=4)):
             with pytest.raises(HTTPException):
                 await admin_set_settings(bad, "t", _DB())
+
+    @pytest.mark.asyncio
+    async def test_the_start_hour_is_a_screen_setting(self, monkeypatch):
+        """The owner changes it on the Settings tab, without a deploy; it survives a restart."""
+        from pathlib import Path
+        from fastapi import HTTPException
+        from app.api.admin import SettingsIn, admin_get_settings, admin_set_settings
+        from app.config import settings
+        from app.utils.settings_store import PERSISTABLE_KEYS
+        from tests.flow.test_open_meteo_batch import _DB
+        assert "realtrack_start_local_hour" in PERSISTABLE_KEYS
+        monkeypatch.setattr(settings, "realtrack_start_local_hour", 8)
+        assert (await admin_get_settings("t"))["realtrack_start_local_hour"] == 8
+
+        await admin_set_settings(SettingsIn(realtrack_start_local_hour=6), "t", _DB())
+        assert settings.realtrack_start_local_hour == 6 and hook.start_hour() == 6
+        await admin_set_settings(SettingsIn(realtrack_start_local_hour=0), "t", _DB())
+        assert hook.start_hour() == 0
+        for bad in (-1, 24):
+            with pytest.raises(HTTPException):
+                await admin_set_settings(SettingsIn(realtrack_start_local_hour=bad), "t", _DB())
+        assert hook.start_hour() == 0
+
+        html = (Path(__file__).resolve().parents[2] / "app" / "static" / "admin.html").read_text(encoding="utf-8")
+        assert '<select id="set-rt-start">' in html and "s.realtrack_start_local_hour === h" in html
+        assert "realtrack_start_local_hour: parseInt(document.getElementById('set-rt-start').value)" in html
+        assert "rule.start_local_hour" in html          # the Rule card on the Real track tab
 
 
 # ── Boundary ──────────────────────────────────────────────────────────────

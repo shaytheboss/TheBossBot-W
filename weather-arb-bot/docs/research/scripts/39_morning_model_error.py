@@ -34,7 +34,9 @@ mid + 2¢, one entry per bucket per day; P&L per share clustered by city-day.
 
 Needs `<DATA>/om_asof/` (`38_`), `<DATA>/metar_rcpt/` (`32_`), `<DATA>/ph/` (`04_`).
 
-    python -I 39_morning_model_error.py <DATA>
+    python -I 39_morning_model_error.py <DATA> [hours=10,11]
+
+Hours after 11 use the run available at 11:00 (older than necessary — no look-ahead).
 """
 import json
 import math
@@ -60,7 +62,8 @@ import stats_toolkit as tk  # noqa: E402
 
 temp_c, whole, parse_bucket = m16.temp_c, m16.whole, m16.parse_bucket
 MODELS = m38.MODELS
-TIMES = (10, 11)
+TIMES = tuple(int(x) for x in sys.argv[2].split(",")) if len(sys.argv) > 2 else (10, 11)
+RUN_HOURS = (10, 11)              # `38_` fetched the runs available at these local times; later T use 11:00's
 PRED = ("P0", "P1raw", "P1", "P2", "P3")
 BIAS_DAYS, MIN_PRIOR = 14, 5
 DAYS = [date(2026, 11, 1) + timedelta(days=i) for i in range(27)]
@@ -123,7 +126,7 @@ def build_rows():
             sr = sunrise_utc(lat, lon, day)
             for T in TIMES:
                 tT = t0 + T * 3600
-                path = os.path.join(S, "om_asof", icao, m38.run_for(day, zone, T).strftime("%Y%m%d%H") + ".json")
+                path = os.path.join(S, "om_asof", icao, m38.run_for(day, zone, min(T, max(RUN_HOURS))).strftime("%Y%m%d%H") + ".json")
                 if not os.path.exists(path):
                     continue
                 run = json.load(open(path))
@@ -211,8 +214,8 @@ def main():
     ev = add_predictors(rows)
     print(f"{len(rows)} city-day-times; with ≥{MIN_PRIOR} prior days for every model: {len(ev)} "
           f"({min(r['day'] for r in ev)}..{max(r['day'] for r in ev)}, {len({r['city'] for r in ev})} cities)")
-    rk = [r["rank"] for r in ev if r["T"] == 10 and r["rank"] is not None]
-    print(f"pre-check (T=10): rank correlation across models of |morning anomaly| vs |max error|: "
+    rk = [r["rank"] for r in ev if r["T"] == TIMES[0] and r["rank"] is not None]
+    print(f"pre-check (T={TIMES[0]}): rank correlation across models of |morning anomaly| vs |max error|: "
           f"mean {np.mean(rk):+.3f} over {len(rk)} city-days (0 = picking the best morning model is a coin flip)")
     print(f"k fitted on previous days (last value): " + ", ".join(
         f"T={T}: {[r['k'] for r in sorted(ev, key=lambda r: r['day']) if r['T'] == T][-1]:.2f}" for T in TIMES))
@@ -280,9 +283,9 @@ def main():
                     else:
                         continue
                     trades[(p, r["T"], thr)].append((v, r["key"], r["day"]))
-    print("  calibration at T=10 (bucket probability band → model mean / market mean / actual win rate, n):")
+    print(f"  calibration at T={TIMES[0]} (bucket probability band → model mean / market mean / actual win rate, n):")
     for p in ("P0", "P2", "P3"):
-        c = calib[(p, 10)]
+        c = calib[(p, TIMES[0])]
         cells = []
         for lo_b, hi_b in ((0, 0.1), (0.1, 0.3), (0.3, 0.6), (0.6, 1.01)):
             s = [x for x in c if lo_b <= x[0] < hi_b]
@@ -305,6 +308,18 @@ def main():
                 cells.append(f"{p} {100 * res['mean']:+.1f}¢ t{res['t']:+.1f} n{len(t)} "
                              f"[{100 * np.mean(h1) if h1 else float('nan'):+.0f}/{100 * np.mean(h2) if h2 else float('nan'):+.0f}]")
             print(f"  T={T} edge≥{int(thr * 100):2d}¢: " + " | ".join(cells))
+    # The owner's frame (R-2026-11-30d): when the method says a bucket is clearly
+    # more likely than its price — what did it say, what was the price, how often
+    # did it win? At the mid, no spread cost.
+    print("  success rate vs price (YES where method − mid ≥ 10¢): method says / mid / actually won, n")
+    for T in TIMES:
+        cells = []
+        for p in ("P0", "P3"):
+            s = [x for x in calib[(p, T)] if x[0] - x[1] >= 0.10]
+            if s:
+                cells.append(f"{p} {np.mean([x[0] for x in s]):.0%} / {np.mean([x[1] for x in s]):.0%} / "
+                             f"{np.mean([x[2] for x in s]):.0%} n{len(s)}")
+        print(f"    T={T}: " + " | ".join(cells))
     step_c(ev, buckets, mid, bucket_p, trades)
 
 
@@ -369,11 +384,11 @@ def step_c(ev, buckets, mid, bucket_p, trades):
         print(f"  C3 T={T} top bucket wins: " + ", ".join(
             f"{w} {np.mean(h):.0%} (n{len(h)})" for w, h in hits.items()))
     # C4 · per city, descriptive only — 48 slices, the largest |t| expected by chance is ~2.5
-    print(f"  C4 per city at T=11 (descriptive; max |t| by chance over {len(CITY) - 1} cities ≈ "
+    print(f"  C4 per city at T={TIMES[-1]} (descriptive; max |t| by chance over {len(CITY) - 1} cities ≈ "
           f"{tk.expected_max_abs_t(len(CITY) - 1):.1f}): city n P1raw−P0 (t) P3−P0 (t)")
     out = []
     for city in sorted({r["city"] for r in ev}):
-        sub = [r for r in ev if r["T"] == 11 and r["city"] == city]
+        sub = [r for r in ev if r["T"] == TIMES[-1] and r["city"] == city]
         if len(sub) < 8:
             continue
         cells = [city, len(sub)]

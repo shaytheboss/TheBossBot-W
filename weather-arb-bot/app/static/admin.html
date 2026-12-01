@@ -2290,6 +2290,10 @@ async function loadSettings() {
         <select id="set-rt-days">
           ${[0, 1, 2, 3].map(d => `<option value="${d}" ${s.realtrack_max_days_ahead === d ? 'selected' : ''}>${d}</option>`).join('')}
         </select></td></tr>
+      <tr><td title="Signals earlier in the city's own day are not recorded or announced; the bucket can still be bought from this hour if it qualifies again">Real track — start hour, the city's local time (0 = from midnight)</td><td>
+        <select id="set-rt-start">
+          ${Array.from({length: 24}, (_, h) => `<option value="${h}" ${s.realtrack_start_local_hour === h ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}
+        </select></td></tr>
       <tr><td colspan="2" style="padding-top:14px;font-weight:600;">🛰 Research collectors (cost: small; switch off to save Railway)</td></tr>
       <tr><td>Nearby stations — collect METARs</td><td>
         <select id="set-nearby-obs">
@@ -2404,6 +2408,7 @@ async function saveSettings() {
     realtrack_alerts_enabled: document.getElementById('set-rt-alerts').value === '1',
     realtrack_min_confidence: parseFloat(document.getElementById('set-rt-conf').value),
     realtrack_max_days_ahead: parseInt(document.getElementById('set-rt-days').value),
+    realtrack_start_local_hour: parseInt(document.getElementById('set-rt-start').value),
   };
   const r = await api('/settings', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
   if (r.ok) { alert('Saved'); loadSettings(); }
@@ -2751,7 +2756,7 @@ function _renderRtCards(rows, total) {
   const res = _mean(settled.map(r => r.pnl_per_share));
   const conf = _mean(rows.map(r => r.confidence));
   document.getElementById('rtCards').innerHTML =
-    card('Rule', `${rule.enabled ? '' : 'OFF · '}${rule.max_days_ahead ? 'up to ' + rule.max_days_ahead + ' days' : 'same day'}, ≥${Math.round((rule.min_confidence || 0) * 100)}%`) +
+    card('Rule', `${rule.enabled ? '' : 'OFF · '}${rule.max_days_ahead ? 'up to ' + rule.max_days_ahead + ' days' : 'same day'}, ≥${Math.round((rule.min_confidence || 0) * 100)}%${rule.start_local_hour ? ', from ' + String(rule.start_local_hour).padStart(2, '0') + ':00 local' : ''}`) +
     card('Buys', rows.length === total ? rows.length : `${rows.length} <span class="small">of ${total} (filtered)</span>`) +
     card('Settled', settled.length) +
     card('Won', settled.length ? `${wins} (${Math.round(100 * wins / settled.length)}%)` : '—') +

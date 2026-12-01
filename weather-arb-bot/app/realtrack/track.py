@@ -71,6 +71,11 @@ def side_book(side: str, yes_bid: float, yes_ask: float) -> tuple[float, float]:
     return round(1 - yes_ask, 4), round(1 - yes_bid, 4)
 
 
+def _window() -> str:
+    days = int(getattr(settings, "realtrack_max_days_ahead", 0))
+    return "same day" if days <= 0 else f"up to {days} day{'s' if days > 1 else ''} ahead"
+
+
 def message(n: dict, held: Optional[dict], record: dict) -> str:
     """The bet first, then its price, then why — distinct from every research alert.
     Prices are in the side being bought. `held` is the regular bot's own open
@@ -86,7 +91,8 @@ def message(n: dict, held: Optional[dict], record: dict) -> str:
         f"{n['side']} price <b>{c(n['price'])}</b> per share · "
         f"{n['side']} bid {c(bid)} · spread {c(ask - bid)}",
         f"Bot confidence <b>{n['confidence']}%</b> [{'α' if n['estimator'] == 'alpha' else 'β'}] · "
-        f"rule: same day, ≥{hook.min_confidence()}%",
+        f"rule: {_window()}, ≥{hook.min_confidence()}%"
+        + (f", from {hook.start_hour():02d}:00 local" if hook.start_hour() else ""),
         "<i>Backtest May–Nov: this rule won 76% at ~73¢ — the bot's % runs high.</i>",
     ]
     if held:

@@ -41,7 +41,9 @@ The short version. Each line points to the entries behind it.
    (−13.4% ROI vs −5.0%, #80). **Correcting the models by this morning's errors
    does not change that:** it sharpens the forecast by ~0.05 °C, picking the
    model that tracked the morning best is worse than the 7-model mean, and at
-   10–11:00 the market already prices both. (R-2026-11-30a)
+   10–13:00 the market already prices both; the models that are right do track
+   the day better, but clearly only from ~11:00, when the market's favourite is
+   right far more often. (R-2026-11-30a, c)
 4. **The bot's stated confidence is inflated:** "91–92%" won 74%, "95–96%" 78%,
    "97%" 83% (same day); live Real track "~93%" won 66%. A NO at "97%" is just
    the 3% probability floor. (R-2026-11-21a, R-2026-11-27a, R-2026-11-27h)
@@ -99,6 +101,20 @@ reverted, and 23 places where sources conflict — is in
 ---
 
 ## 2. Methods and pitfalls (read before measuring anything)
+
+**The owner's standing rules (1.12.2026):**
+- **Weather differs between cities and seasons.** A method that works in one city
+  is worth using there even if it fails everywhere else — so a pooled null does
+  not close an idea; test it per city (and per season). The separation must rest
+  on real, physical reasons. Because ~20 days in a city cannot tell skill from
+  luck (with 47 cities a few look excellent by chance), the reasons are written
+  down **before** looking, or the city is confirmed on months not yet looked at.
+- **Judge a forecast first by its success rate** — when it says X%, does it win
+  X%, and does it win more often than the market's price says? Only then ask
+  what can be paid: the spread is wide and a bid below the ask may fill, so the
+  price is an execution question (the Trader's), not part of whether the
+  forecast is right. What is realistic in the book still decides whether an
+  alert is worth sending.
 
 - **Score at the price you could actually trade.** Buying NO costs `1 − YES bid`;
   buying YES costs the YES ask. Results "at the mid" overstate by the half-spread.
@@ -497,6 +513,166 @@ reverted, and 23 places where sources conflict — is in
 - **With this, nothing in the decision path assumes Wunderground settles any more**
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
+
+### R-2026-12-01c · Real track: start the alerts at 06:00 local instead of midnight?
+- **Question (owner, 1.12):** stop the Real track's alerts right after local
+  midnight — start at 06:00 or later?
+- **Data:** the owner's Real track CSV (232 buys, 210 settled, events 22–30 Nov,
+  all NO, all but one α); the shadow study 1–27 Nov for the replay.
+- **Method:** `44_realtrack_start_hour.py`. Live: P&L per share by the local hour
+  of the buy, clustered by event. Replay: the Real track's gates on the hourly
+  shadow snapshots (event day, NO, α ≥ 91%, spread ≤ 10¢, edge 15–45¢), one buy
+  per bucket at the first qualifying hour at or after the start hour — starting
+  later is not deleting the early rows, since a bucket skipped at night can
+  qualify later at a later price.
+- **Live:** before 06:00 154 buys, won 64.3% at 67.6¢, **−3.3¢/share** (t −0.89);
+  06:00 and after 56, won 69.6% at 69.0¢, **+0.7¢** (t +0.11). The difference is
+  noise (t ≈ 0.5). 06–09 +8.3¢ (n 20) but 09–12 −5.5¢ (n 31): no pattern.
+- **Replay (Nov 1–27):** start 00:00 542 buys, −0.8¢/share (t −0.43); start 06:00
+  430, **−0.8¢** (t −0.40); start 09:00 330, −2.2¢. Of the 394 buckets that first
+  qualify before 06:00, 282 (72%) qualify again from 06:00 — same win rate
+  (65.2%), paid 0.7¢ more. So a 06:00 start cuts the alerts by ~20%, not ~73%.
+- **In the owner's frame:** at every hour the alerts say 91–97% and win ~65%, at a
+  price of ~67¢ — the price is right and the stated confidence is not (§1 item 4).
+  The hour changes neither.
+- **Replay at 08:00 (the owner's choice; run after the Challenger asked):** 372
+  buys, won 66.7% at 67.7¢, **−1.0¢/share** (t −0.46) vs −0.8¢ from midnight. Of
+  the 425 buckets that first qualify before 08:00, 255 (60%) qualify again from
+  08:00 — paid 1.3¢ more, same win rate; 170 are never bought (−2.3¢ at night).
+  So 08:00 cuts the buys by ~31%, with no measurable change in money.
+- **Decision (owner, 1.12):** start at **08:00 local**, as a Settings-tab parameter
+  (`realtrack_start_local_hour`, 0–23, 0 = midnight), to collect data and see who
+  is right. A signal before the hour is not noted at all — not recorded, not
+  sent — so the bucket is still bought and announced if it qualifies again from
+  the hour (the table holds one buy per bucket and side; recording it silently
+  at night would block the morning alert). The research track is untouched. The
+  alert's rule line and the tab's Rule card show the hour. 9 tests, all failing
+  on the old code.
+- **Challenger (C-2026-12-01a):** the design holds (city clock via ZoneInfo: DST
+  and +5:30/+13 offsets are right; days-ahead signals simply wait for the hour).
+  Three conditions, all taken: (1) measure 08:00 itself (above); (2) "who is
+  right" will not be settled by live rows — live 08:00+ buys vs replayed night
+  buys mixes two clocks and is unpaired. The answer is the **paired replay**
+  (start 00 vs 08 on the same buckets, `44_ replay`). The two differ only on the
+  buckets that never come back (~6 a day) and ~1.3¢ on the rest; showing a 5¢
+  difference needs ~700 such buckets, **about 4 months**; (3) the shadow study
+  keeps 45 days, so its CSV must be **downloaded monthly** (free; nothing new in
+  the database). The live record mixes rows from before and after the change:
+  judge from the deploy date (the tab's from-date filter).
+- **Status:** adopted when merged (convenience; the money question stays open,
+  judged by the paired replay).
+
+### R-2026-12-01b · Per-city test of the morning-model idea — PRE-REGISTRATION (written before any June–October result)
+- **Owner's go:** 1.12. Data: June–November 2026, 47 cities (not Hong Kong).
+  Models: `38_` (runs available at 10:00/11:00 local). Reports: IEM's archive for
+  June–October (`42_ metar`: the station's regular report minutes, receipt =
+  observation + the station's 90th-percentile November delay); aviationweather
+  for November. Prices: `42_ market` (minute mids 09:00–14:00 local), November
+  from `04_`. Outcome: the bucket that resolved YES.
+- **Rule under test (fixed):** at **12:00 local**, method **P3** (each model's max
+  + its rolling bias + k·its anomaly over the last 3 h, k fitted on previous
+  days; `39_`), N(μ, σ) truncated at the running max; a bucket is a pick when
+  |P3 probability − YES mid at 12:01| ≥ 10 points (YES if above, NO if below);
+  scored at the **mid** (the owner's frame; execution is a separate question),
+  and also at mid + 2¢ for reference.
+- **Cells:** city × season — summer = Jun–Aug, autumn = Sep–Nov (by month).
+- **Split (changed from "Jun–Sep vs Oct–Nov" so both halves hold both seasons):**
+  discovery = days 1–15 of every month, confirmation = days 16–end.
+- **Pre-registered expectations** (the Forecaster on the weather regime, Adama on
+  the site; neither saw any data). Group A = Forecaster "likely" for that season
+  and Adama not "decouples":
+  - **Summer A (11):** Ankara, Austin, Chongqing, Dallas, Helsinki, London,
+    Madrid, Moscow, Paris, Seattle, Warsaw.
+  - **Autumn A (20):** Amsterdam, Ankara, Atlanta, Beijing, Chengdu, Chicago,
+    Guangzhou, Helsinki, London, Lucknow, Madrid, Mexico City, Moscow, Paris,
+    Qingdao, Seattle, Taipei, Toronto, Warsaw, Wuhan.
+  - Adama "decouples" (site): Busan, Cape Town, Denver, Houston, Istanbul,
+    Jeddah, Karachi, Los Angeles, Manila, Miami, New York, Panama, San Francisco,
+    São Paulo, Seoul, Shanghai, Shenzhen, Tel Aviv, Tokyo, Wellington. Full tables:
+    `team/forecaster/2026-12-01-preregistration.md`,
+    `team/adama/2026-12-01-preregistration.md`.
+- **Pass bars (fixed now):**
+  1. **Group A, pooled per season:** mean (won − mid) ≥ +2¢ with clustered t ≥ 2
+     (by city-day) **in both halves**.
+  2. **Any single city-season cell:** discovery mean ≥ +3¢ and t ≥ 2, then
+     confirmation mean ≥ +3¢ and t ≥ 2 — only cells that pass discovery are
+     looked at in confirmation; ~94 cells, so ~2 pass discovery by chance alone.
+  3. Every passing cell is reported in the owner's frame (method says X% → won
+     Y%, market Z%), with the result at mid + 2¢, and goes to Mr. Mispar and the
+     Challenger before anything is built.
+- **Known contamination:** November was looked at pooled (R-2026-11-30a, c) and
+  per city by error size only (`39_` C4); no per-city trading result was seen.
+- **Status:** pre-registered; data downloading.
+
+### R-2026-12-01a · The morning-model idea in the owner's frame: success rate vs price, no spread; six months exist
+- **Owner (1.12):** test per city, and judge success rates before execution — a
+  bid below the ask may fill (now standing rules, §2).
+- **Success rate vs price, at the mid (script `39_`, no spread cost):** buckets
+  where the method's probability was ≥ 10 points above the YES mid —
+
+  | hour | method said (P0 / P3) | market mid | actually won |
+  |---|---|---|---|
+  | 10:00 | 29% / 30% | 11% / 12% | 11% / 12% |
+  | 11:00 | 29% / 30% | 11% | 10% / 11% |
+  | 12:00 | 31% / 33% | 10% / 12% | 10% / 12% |
+  | 13:00 | 33% / 36% | 11% / 13% | 10% / 12% |
+
+  (426–736 buckets per cell.) The method's success rate is overstated and the
+  market's price was the accurate one — before any spread. A bid below the ask
+  does not rescue a forecast that is less accurate than the price (and fills far
+  below the ask are news: R-2026-11-29e, D).
+- **Data for the per-city test exists:** Open-Meteo's single-runs archive serves
+  all 7 models from **June 2026** (not May); Polymarket had daily markets in
+  Panama, Chicago, London, Seoul, Istanbul and Tokyo on 15 June, 15 Aug and 15 Oct
+  (checked). About 180 days per city, summer and autumn.
+- **Proposed (needs the owner's go):** per city, discovery June–September,
+  confirmation October–November; the Forecaster and Adama write down, before
+  any result, which cities should carry the morning error to the max and why;
+  the pass bar fixed in advance (calibrated success rate above the price in the
+  confirmation months). Free APIs, ~1–2 days of downloading.
+- **Status:** open (per-city test proposed).
+
+### R-2026-11-30c · "Models that are right are right all day" — hour by hour, and the money test at 12:00–13:00
+- **Question (owner, on R-2026-11-30a):** "every day X models are right and Y
+  wrong — it makes sense that they are right or wrong through most of the day."
+  Is that so, from which hour, and does it beat the market later in the day?
+- **Data:** as R-2026-11-30a — the run each model had at 10:00 (`38_`), routine
+  METARs, minute mids; 960 city-days with a market (6–26 Nov).
+- **1. Hour by hour (script `41_`):** a model is RIGHT when its max + its usual
+  bias falls in the winning bucket (1 °C; 2 °F in the US). On average **2.3 of 7
+  models are right**; on 17% of days none is; the 7-model mean is right on 44%.
+  At each hour, the model whose error at that hour (vs its usual error then) was
+  smallest / largest, and the market's favourite at that hour:
+
+  | hour | rank corr (t) | closest right | furthest right | random model | market favourite wins |
+  |---|---|---|---|---|---|
+  | 07 | +0.04 (3.1) | 35% | 32% | 33% | 54% |
+  | 09 | +0.10 (6.3) | 34% | 28% | 33% | 55% |
+  | 10 | +0.18 (9.4) | 36% | 24% | 33% | 56% |
+  | 11 | +0.30 (15.5) | 40% | 18% | 33% | 58% |
+  | 12 | +0.43 (28.8) | 45% | 14% | 33% | 63% |
+  | 13 | +0.49 (28.6) | 47% | 13% | 33% | 71% |
+  | 14 | +0.54 (35.3) | 52% | 12% | 33% | 81% |
+  | 16 | +0.35 (24.6) | 44% | 18% | 33% | 97% |
+
+  **The owner is right that it persists — but it builds up only towards the
+  peak:** in the early morning the closest model is as good as a random one;
+  from ~11:00 the error at that hour separates right from wrong models; by then
+  the market's favourite is right far more often, at every hour.
+- **2. The money test at 12:00 and 13:00 (script `39_ … 12,13`, the 11:00 runs —
+  older than necessary, no look-ahead):** the shrunk correction now clearly
+  helps — P3 − P0 = −0.09 / −0.16 °C (t −5.9 / −9.1); the owner's literal version
+  is still worse at 12:00 (+0.18 °C) and about even at 13:00 (+0.05). Against the
+  market: Brier 0.141 (market) vs 0.181 (P3) at 12:00; the favourite wins 64% /
+  70% vs P3's top bucket 50% / 56%; every trade rule loses 1.9–4.3¢/share (t −1.9
+  to −3.4); when the correction moves a bucket, the price already has it (C2
+  −0.3¢ / +0.1¢, t < 1). Pre-registered stable group: P3 −0.13 / −0.22 °C, trades
+  −1.7 / −3.6¢.
+- **Decision:** the idea is right about the weather and wrong about the money: the
+  information becomes strong only when the day's max is largely observed, and
+  the market prices it before and better. **Rejected as a trading rule at every
+  hour tested (10–13).**
+- **Status:** rejected.
 
 ### R-2026-11-30b · Nearby paper test: the +30 min column flatters wide books; Istanbul is not evidence yet
 - **Question (owner, 30.11, screenshot of Istanbul's rows: 5 settled, all won, two

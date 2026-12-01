@@ -158,6 +158,11 @@ class Settings(BaseSettings):
     realtrack_min_confidence: float = 0.91
     # 0 = the event is today in the city's own calendar.
     realtrack_max_days_ahead: int = 0
+    # No real-track signal before this hour of the city's own clock (0 = from
+    # midnight). The owner's choice, 1.12: 08:00. A bucket that qualifies at
+    # night is not recorded, so it is still bought and announced if it
+    # qualifies again from the start hour (R-2026-12-01c).
+    realtrack_start_local_hour: int = 8
 
     # ── Shadow study (app/shadow/) ──────────────────────────────────────────
     # Hourly record of the model's estimate vs the market price for EVERY
