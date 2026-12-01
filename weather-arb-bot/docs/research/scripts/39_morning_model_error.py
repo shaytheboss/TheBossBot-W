@@ -308,6 +308,18 @@ def main():
                 cells.append(f"{p} {100 * res['mean']:+.1f}¢ t{res['t']:+.1f} n{len(t)} "
                              f"[{100 * np.mean(h1) if h1 else float('nan'):+.0f}/{100 * np.mean(h2) if h2 else float('nan'):+.0f}]")
             print(f"  T={T} edge≥{int(thr * 100):2d}¢: " + " | ".join(cells))
+    # The owner's frame (R-2026-11-30d): when the method says a bucket is clearly
+    # more likely than its price — what did it say, what was the price, how often
+    # did it win? At the mid, no spread cost.
+    print("  success rate vs price (YES where method − mid ≥ 10¢): method says / mid / actually won, n")
+    for T in TIMES:
+        cells = []
+        for p in ("P0", "P3"):
+            s = [x for x in calib[(p, T)] if x[0] - x[1] >= 0.10]
+            if s:
+                cells.append(f"{p} {np.mean([x[0] for x in s]):.0%} / {np.mean([x[1] for x in s]):.0%} / "
+                             f"{np.mean([x[2] for x in s]):.0%} n{len(s)}")
+        print(f"    T={T}: " + " | ".join(cells))
     step_c(ev, buckets, mid, bucket_p, trades)
 
 

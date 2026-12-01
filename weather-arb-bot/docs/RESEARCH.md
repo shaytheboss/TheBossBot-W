@@ -102,6 +102,20 @@ reverted, and 23 places where sources conflict — is in
 
 ## 2. Methods and pitfalls (read before measuring anything)
 
+**The owner's standing rules (1.12.2026):**
+- **Weather differs between cities and seasons.** A method that works in one city
+  is worth using there even if it fails everywhere else — so a pooled null does
+  not close an idea; test it per city (and per season). The separation must rest
+  on real, physical reasons. Because ~20 days in a city cannot tell skill from
+  luck (with 47 cities a few look excellent by chance), the reasons are written
+  down **before** looking, or the city is confirmed on months not yet looked at.
+- **Judge a forecast first by its success rate** — when it says X%, does it win
+  X%, and does it win more often than the market's price says? Only then ask
+  what can be paid: the spread is wide and a bid below the ask may fill, so the
+  price is an execution question (the Trader's), not part of whether the
+  forecast is right. What is realistic in the book still decides whether an
+  alert is worth sending.
+
 - **Score at the price you could actually trade.** Buying NO costs `1 − YES bid`;
   buying YES costs the YES ask. Results "at the mid" overstate by the half-spread.
 - **Cluster the t-statistic by market** — buckets of one market are not independent.
@@ -499,6 +513,34 @@ reverted, and 23 places where sources conflict — is in
 - **With this, nothing in the decision path assumes Wunderground settles any more**
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
+
+### R-2026-12-01a · The morning-model idea in the owner's frame: success rate vs price, no spread; six months exist
+- **Owner (1.12):** test per city, and judge success rates before execution — a
+  bid below the ask may fill (now standing rules, §2).
+- **Success rate vs price, at the mid (script `39_`, no spread cost):** buckets
+  where the method's probability was ≥ 10 points above the YES mid —
+
+  | hour | method said (P0 / P3) | market mid | actually won |
+  |---|---|---|---|
+  | 10:00 | 29% / 30% | 11% / 12% | 11% / 12% |
+  | 11:00 | 29% / 30% | 11% | 10% / 11% |
+  | 12:00 | 31% / 33% | 10% / 12% | 10% / 12% |
+  | 13:00 | 33% / 36% | 11% / 13% | 10% / 12% |
+
+  (426–736 buckets per cell.) The method's success rate is overstated and the
+  market's price was the accurate one — before any spread. A bid below the ask
+  does not rescue a forecast that is less accurate than the price (and fills far
+  below the ask are news: R-2026-11-29e, D).
+- **Data for the per-city test exists:** Open-Meteo's single-runs archive serves
+  all 7 models from **June 2026** (not May); Polymarket had daily markets in
+  Panama, Chicago, London, Seoul, Istanbul and Tokyo on 15 June, 15 Aug and 15 Oct
+  (checked). About 180 days per city, summer and autumn.
+- **Proposed (needs the owner's go):** per city, discovery June–September,
+  confirmation October–November; the Forecaster and Adama write down, before
+  any result, which cities should carry the morning error to the max and why;
+  the pass bar fixed in advance (calibrated success rate above the price in the
+  confirmation months). Free APIs, ~1–2 days of downloading.
+- **Status:** open (per-city test proposed).
 
 ### R-2026-11-30c · "Models that are right are right all day" — hour by hour, and the money test at 12:00–13:00
 - **Question (owner, on R-2026-11-30a):** "every day X models are right and Y
