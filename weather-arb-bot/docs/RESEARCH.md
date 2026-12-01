@@ -514,6 +514,48 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-01b · Per-city test of the morning-model idea — PRE-REGISTRATION (written before any June–October result)
+- **Owner's go:** 1.12. Data: June–November 2026, 47 cities (not Hong Kong).
+  Models: `38_` (runs available at 10:00/11:00 local). Reports: IEM's archive for
+  June–October (`42_ metar`: the station's regular report minutes, receipt =
+  observation + the station's 90th-percentile November delay); aviationweather
+  for November. Prices: `42_ market` (minute mids 09:00–14:00 local), November
+  from `04_`. Outcome: the bucket that resolved YES.
+- **Rule under test (fixed):** at **12:00 local**, method **P3** (each model's max
+  + its rolling bias + k·its anomaly over the last 3 h, k fitted on previous
+  days; `39_`), N(μ, σ) truncated at the running max; a bucket is a pick when
+  |P3 probability − YES mid at 12:01| ≥ 10 points (YES if above, NO if below);
+  scored at the **mid** (the owner's frame; execution is a separate question),
+  and also at mid + 2¢ for reference.
+- **Cells:** city × season — summer = Jun–Aug, autumn = Sep–Nov (by month).
+- **Split (changed from "Jun–Sep vs Oct–Nov" so both halves hold both seasons):**
+  discovery = days 1–15 of every month, confirmation = days 16–end.
+- **Pre-registered expectations** (the Forecaster on the weather regime, Adama on
+  the site; neither saw any data). Group A = Forecaster "likely" for that season
+  and Adama not "decouples":
+  - **Summer A (11):** Ankara, Austin, Chongqing, Dallas, Helsinki, London,
+    Madrid, Moscow, Paris, Seattle, Warsaw.
+  - **Autumn A (20):** Amsterdam, Ankara, Atlanta, Beijing, Chengdu, Chicago,
+    Guangzhou, Helsinki, London, Lucknow, Madrid, Mexico City, Moscow, Paris,
+    Qingdao, Seattle, Taipei, Toronto, Warsaw, Wuhan.
+  - Adama "decouples" (site): Busan, Cape Town, Denver, Houston, Istanbul,
+    Jeddah, Karachi, Los Angeles, Manila, Miami, New York, Panama, San Francisco,
+    São Paulo, Seoul, Shanghai, Shenzhen, Tel Aviv, Tokyo, Wellington. Full tables:
+    `team/forecaster/2026-12-01-preregistration.md`,
+    `team/adama/2026-12-01-preregistration.md`.
+- **Pass bars (fixed now):**
+  1. **Group A, pooled per season:** mean (won − mid) ≥ +2¢ with clustered t ≥ 2
+     (by city-day) **in both halves**.
+  2. **Any single city-season cell:** discovery mean ≥ +3¢ and t ≥ 2, then
+     confirmation mean ≥ +3¢ and t ≥ 2 — only cells that pass discovery are
+     looked at in confirmation; ~94 cells, so ~2 pass discovery by chance alone.
+  3. Every passing cell is reported in the owner's frame (method says X% → won
+     Y%, market Z%), with the result at mid + 2¢, and goes to Mr. Mispar and the
+     Challenger before anything is built.
+- **Known contamination:** November was looked at pooled (R-2026-11-30a, c) and
+  per city by error size only (`39_` C4); no per-city trading result was seen.
+- **Status:** pre-registered; data downloading.
+
 ### R-2026-12-01a · The morning-model idea in the owner's frame: success rate vs price, no spread; six months exist
 - **Owner (1.12):** test per city, and judge success rates before execution — a
   bid below the ask may fill (now standing rules, §2).

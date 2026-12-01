@@ -14,7 +14,9 @@ BOM is not served). Hourly 2 m temperature, 36 h, at the station's lat/lon from
 `docs/team/adama/stations.json`, cities from `16_`'s table, Hong Kong skipped.
 
 Writes `<DATA>/om_asof/<ICAO>/<YYYYMMDDHH>.json` = {model: {run, time, v}}.
-~1,500 requests, 6 at a time; re-running skips what exists.
+~1,500 requests a month, 5 at a time; re-running skips what exists, and a
+station-run missing more than one model is not written (a rate limit), so the
+next pass fetches it again.
 
     python -I 38_fetch_model_runs.py <DATA> [first_day=2026-11-01] [last_day=2026-11-27]
 """
@@ -96,13 +98,16 @@ def task(args):
     if os.path.exists(path):
         return 0
     with httpx.Client(timeout=90, headers={"User-Agent": "research-script"}) as cl:
-        out = fetch(cl, lat, lon, run, MODELS)
+        first = [m for m in MODELS if not (m == "gem_global" and run.hour % 12)]   # GEM has no 06/18Z run
+        out = fetch(cl, lat, lon, run, first)
         for m in [m for m in MODELS if m not in out]:
             for back in (6, 12):                  # e.g. GEM has no 06/18Z run
                 got = fetch(cl, lat, lon, run - timedelta(hours=back), [m])
                 if got:
                     out.update(got)
                     break
+    if len(out) < len(MODELS) - 1:            # a rate limit or an outage: leave it for the next pass
+        return 0
     json.dump(out, open(path, "w"))
     return 1
 
@@ -126,7 +131,7 @@ def main():
     jobs = sorted(jobs)
     print(f"{len(jobs)} (station, run) pairs", flush=True)
     done = 0
-    with ThreadPoolExecutor(6) as ex:
+    with ThreadPoolExecutor(5) as ex:
         for i, n in enumerate(ex.map(task, jobs)):
             done += n
             if i % 200 == 0:
