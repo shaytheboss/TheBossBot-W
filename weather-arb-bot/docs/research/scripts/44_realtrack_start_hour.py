@@ -86,20 +86,25 @@ def replay(path):
     q = q.assign(no_won=(q.won == 0).astype(int))
     print(f"shadow replay: {q.market_id.nunique()} markets with a qualifying hour, event dates "
           f"{q.event_date.min()}..{q.event_date.max()}")
-    for start in (0, 6, 9):
+    for start in (0, 6, 8, 9):
         e = q[q.lh >= start].drop_duplicates("outcome_id", keep="first")
         line(f"start {start:02}:00", list(e.no_won), list(e.no_cost), list(e.no_won - e.no_cost), list(e.market_id))
     base = q.drop_duplicates("outcome_id", keep="first")
-    early = base[base.lh < 6]
-    later = q[(q.lh >= 6) & q.outcome_id.isin(early.outcome_id)].drop_duplicates("outcome_id", keep="first")
-    print(f"\n  first qualified before 06:00: {len(early)} buckets; {len(later)} of them qualify again from 06:00 "
-          f"(the rest are never bought)")
-    line("  those, at 00–06", list(early.no_won), list(early.no_cost), list(early.no_won - early.no_cost),
-         list(early.market_id))
-    lat = early[early.outcome_id.isin(later.outcome_id)]
-    line("  same, at 00–06", list(lat.no_won), list(lat.no_cost), list(lat.no_won - lat.no_cost), list(lat.market_id))
-    line("  same, from 06", list(later.no_won), list(later.no_cost), list(later.no_won - later.no_cost),
-         list(later.market_id))
+    for cut in (6, 8):
+        early = base[base.lh < cut]
+        later = q[(q.lh >= cut) & q.outcome_id.isin(early.outcome_id)].drop_duplicates("outcome_id", keep="first")
+        print(f"\n  first qualified before {cut:02}:00: {len(early)} buckets; {len(later)} of them qualify again "
+              f"from {cut:02}:00 (the rest are never bought)")
+        line(f"  those, at 00–{cut:02}", list(early.no_won), list(early.no_cost), list(early.no_won - early.no_cost),
+             list(early.market_id))
+        lat = early[early.outcome_id.isin(later.outcome_id)]
+        gone = early[~early.outcome_id.isin(later.outcome_id)]
+        line(f"  same, at 00–{cut:02}", list(lat.no_won), list(lat.no_cost), list(lat.no_won - lat.no_cost),
+             list(lat.market_id))
+        line(f"  same, from {cut:02}", list(later.no_won), list(later.no_cost), list(later.no_won - later.no_cost),
+             list(later.market_id))
+        line("  never again", list(gone.no_won), list(gone.no_cost), list(gone.no_won - gone.no_cost),
+             list(gone.market_id))
 
 
 def _tz_table():

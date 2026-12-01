@@ -47,6 +47,17 @@ def qualifies(confidence: int, lead: int) -> bool:
     return 0 <= lead <= max_days and confidence >= min_confidence()
 
 
+def start_hour() -> int:
+    """The first hour of the city's own clock at which a signal counts (0 = midnight)."""
+    return int(getattr(settings, "realtrack_start_local_hour", 0) or 0)
+
+
+def before_start(local: datetime) -> bool:
+    """Too early in the city's day: not noted at all, so the same bucket can still
+    be bought and announced if it qualifies again from the start hour."""
+    return local.hour < start_hour()
+
+
 def note(*, estimator: str, city, market, outcome, side: str, certainty: float,
          book: dict, entry_cost: float, excluded: bool = False) -> bool:
     """Keep this signal if it meets the rule. Returns True when kept. Never raises."""
@@ -61,6 +72,8 @@ def note(*, estimator: str, city, market, outcome, side: str, certainty: float,
         if not qualifies(confidence, lead):
             return False
         local = now.astimezone(ZoneInfo(city.timezone or "UTC"))
+        if before_start(local):
+            return False
         PENDING.append({
             "estimator": estimator,
             "city_id": city.id, "city": city.name, "tz": city.timezone,

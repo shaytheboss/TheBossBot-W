@@ -154,3 +154,21 @@ Format:
   mid. Not done: the NULL-follow-up count (production only); "won − ask_10"
   (result if bought 10 min late) left as an option.
 - Outcome (later): —
+
+### C-2026-12-01a · Real track: no signal before 08:00 local (a Settings-tab hour)
+- Plan: the owner's go, 1.12 — `realtrack_start_local_hour` (default 8); a signal
+  before the hour is not noted, so the bucket can still be bought from the hour;
+  "who is right" from the shadow study, no new database writes (R-2026-12-01c).
+- Main objections (severity): 08:00 itself was never replayed — only 06 and 09
+  (serious, free); live rows will not settle it soon — the paired replay (start
+  00 vs 08 on the same buckets) is the only clean comparison, and needs ~700
+  "never again" buckets, ~4 months (serious, about the claim); the shadow study
+  keeps 45 days — export monthly (serious); the hourly replay understates how
+  often a bucket re-qualifies (minor); the rule line said "same day" even with
+  days ahead > 0 (minor); the record mixes before/after (minor).
+- Verdict: **survives with conditions.**
+- Manager's actions: 08:00 replayed (−1.0¢ vs −0.8¢ from midnight, 31% fewer
+  buys); the rule line built from the settings ("up to 1 day ahead", "from 08:00
+  local", nothing when 0), tested; the owner told it takes months and to
+  download the shadow CSV monthly; judge from the deploy date.
+- Outcome (later): —

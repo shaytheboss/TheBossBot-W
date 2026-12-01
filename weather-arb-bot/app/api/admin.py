@@ -132,6 +132,7 @@ class SettingsIn(BaseModel):
     realtrack_alerts_enabled: Optional[bool] = None
     realtrack_min_confidence: Optional[float] = None
     realtrack_max_days_ahead: Optional[int] = None
+    realtrack_start_local_hour: Optional[int] = None
     intraday_peak_guard_min_passed: Optional[float] = None
     model_fetch_mode: Optional[str] = None
     open_meteo_extra_models: Optional[str] = None
@@ -2471,6 +2472,7 @@ async def admin_realtrack_report(
         "research_open": sum(1 for r in out if r["research_open"]),
         "rule": {"min_confidence": getattr(settings, "realtrack_min_confidence", 0.91),
                  "max_days_ahead": getattr(settings, "realtrack_max_days_ahead", 0),
+                 "start_local_hour": getattr(settings, "realtrack_start_local_hour", 0),
                  "enabled": getattr(settings, "realtrack_enabled", True)},
         "last_run": dict(realtrack.LAST_RUN),
         "by_city": _realtrack_by_city(out),
@@ -2980,6 +2982,7 @@ async def admin_get_settings(_: str = Depends(require_admin)):
         "realtrack_alerts_enabled": getattr(settings, "realtrack_alerts_enabled", True),
         "realtrack_min_confidence": getattr(settings, "realtrack_min_confidence", 0.91),
         "realtrack_max_days_ahead": getattr(settings, "realtrack_max_days_ahead", 0),
+        "realtrack_start_local_hour": getattr(settings, "realtrack_start_local_hour", 0),
         "intraday_peak_guard_min_passed": getattr(settings, "intraday_peak_guard_min_passed", 0.5),
         "model_fetch_mode": getattr(settings, "model_fetch_mode", "batched"),
         "open_meteo_extra_models": getattr(settings, "open_meteo_extra_models", ""),
@@ -3094,6 +3097,10 @@ async def admin_set_settings(
         if not (0 <= payload.realtrack_max_days_ahead <= 3):
             raise HTTPException(400, "realtrack_max_days_ahead must be 0-3")
         changed["realtrack_max_days_ahead"] = payload.realtrack_max_days_ahead
+    if payload.realtrack_start_local_hour is not None:
+        if not (0 <= payload.realtrack_start_local_hour <= 23):
+            raise HTTPException(400, "realtrack_start_local_hour must be 0-23")
+        changed["realtrack_start_local_hour"] = payload.realtrack_start_local_hour
 
     # Apply in-memory (immediate effect) AND persist (survives restart).
     for key, val in changed.items():

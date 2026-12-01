@@ -535,10 +535,32 @@ reverted, and 23 places where sources conflict — is in
 - **In the owner's frame:** at every hour the alerts say 91–97% and win ~65%, at a
   price of ~67¢ — the price is right and the stated confidence is not (§1 item 4).
   The hour changes neither.
-- **Decision:** the hour is not a money question. A 06:00 start is harmless
-  (−0.8¢ either way) and only a convenience — fewer night alerts. Nothing built;
-  if the owner wants it, it is a setting with a test, after the Challenger.
-- **Status:** null result (money); convenience option offered to the owner.
+- **Replay at 08:00 (the owner's choice; run after the Challenger asked):** 372
+  buys, won 66.7% at 67.7¢, **−1.0¢/share** (t −0.46) vs −0.8¢ from midnight. Of
+  the 425 buckets that first qualify before 08:00, 255 (60%) qualify again from
+  08:00 — paid 1.3¢ more, same win rate; 170 are never bought (−2.3¢ at night).
+  So 08:00 cuts the buys by ~31%, with no measurable change in money.
+- **Decision (owner, 1.12):** start at **08:00 local**, as a Settings-tab parameter
+  (`realtrack_start_local_hour`, 0–23, 0 = midnight), to collect data and see who
+  is right. A signal before the hour is not noted at all — not recorded, not
+  sent — so the bucket is still bought and announced if it qualifies again from
+  the hour (the table holds one buy per bucket and side; recording it silently
+  at night would block the morning alert). The research track is untouched. The
+  alert's rule line and the tab's Rule card show the hour. 9 tests, all failing
+  on the old code.
+- **Challenger (C-2026-12-01a):** the design holds (city clock via ZoneInfo: DST
+  and +5:30/+13 offsets are right; days-ahead signals simply wait for the hour).
+  Three conditions, all taken: (1) measure 08:00 itself (above); (2) "who is
+  right" will not be settled by live rows — live 08:00+ buys vs replayed night
+  buys mixes two clocks and is unpaired. The answer is the **paired replay**
+  (start 00 vs 08 on the same buckets, `44_ replay`). The two differ only on the
+  buckets that never come back (~6 a day) and ~1.3¢ on the rest; showing a 5¢
+  difference needs ~700 such buckets, **about 4 months**; (3) the shadow study
+  keeps 45 days, so its CSV must be **downloaded monthly** (free; nothing new in
+  the database). The live record mixes rows from before and after the change:
+  judge from the deploy date (the tab's from-date filter).
+- **Status:** adopted when merged (convenience; the money question stays open,
+  judged by the paired replay).
 
 ### R-2026-12-01b · Per-city test of the morning-model idea — PRE-REGISTRATION (written before any June–October result)
 - **Owner's go:** 1.12. Data: June–November 2026, 47 cities (not Hong Kong).

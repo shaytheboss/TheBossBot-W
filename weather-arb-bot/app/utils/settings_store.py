@@ -64,6 +64,7 @@ PERSISTABLE_KEYS: frozenset = frozenset({
     "realtrack_alerts_enabled",
     "realtrack_min_confidence",
     "realtrack_max_days_ahead",
+    "realtrack_start_local_hour",
 })
 
 
