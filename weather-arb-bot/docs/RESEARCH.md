@@ -43,7 +43,9 @@ The short version. Each line points to the entries behind it.
    model that tracked the morning best is worse than the 7-model mean, and at
    10–13:00 the market already prices both; the models that are right do track
    the day better, but clearly only from ~11:00, when the market's favourite is
-   right far more often. (R-2026-11-30a, c)
+   right far more often. (R-2026-11-30a, c) **Per city and season over six
+   months it fails too:** the method said 32%, won 14%, mid 13–14%; 0 of 96
+   city-season cells confirmed. (R-2026-12-02a)
 4. **The bot's stated confidence is inflated:** "91–92%" won 74%, "95–96%" 78%,
    "97%" 83% (same day); live Real track "~93%" won 66%. A NO at "97%" is just
    the 3% probability floor. (R-2026-11-21a, R-2026-11-27a, R-2026-11-27h)
@@ -514,6 +516,45 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-02a · Per-city morning-model test, June–November — RESULT: fails both pre-registered bars
+- **Question:** the test fixed in R-2026-12-01b before any June–October number
+  was seen. Rule, cells, split and bars unchanged.
+- **Data:** 8,058 city-days at 12:00 local with the method (6.6–27.11.2026, 47
+  cities); 13,212 picks (|P3 − YES mid at 12:01| ≥ 10 points). Script `43_ analyse`.
+- **All cities pooled:** discovery +0.1¢ (t +0.22, n 6,665), confirmation −0.2¢
+  (t −0.38, n 6,547). In the owner's frame (YES picks): **the method said 32%,
+  they won 14%, the market's mid was 13–14%** — the price was the accurate one,
+  again (as R-2026-12-01a on November alone).
+- **Bar 1 — group A pooled per season (≥ +2¢ and t ≥ 2 in both halves): fails.**
+  Summer A −1.3¢ (t −0.79) / −1.5¢ (t −0.92); autumn A −0.3¢ (t −0.22) / −2.6¢
+  (t −2.26). The cities the Forecaster and Adama expected to carry the morning
+  error did *worse* than the rest.
+- **Bar 2 — single city × season cells: fails.** 3 of 96 cells passed discovery
+  (~2.2 expected by chance): Amsterdam autumn +12.7¢ → confirmation −7.7¢;
+  Jeddah summer +20.4¢ → +0.3¢; Toronto summer +17.5¢ → −4.0¢. **0 confirmed.**
+- **Unplanned observation (not a pass; recorded so nobody rediscovers it as new):**
+  the cities *outside* summer group A — 36 cities, the complement nobody named —
+  made +2.7¢ (t +2.68) / +2.1¢ (t +2.19) at the mid in summer, both halves.
+  Checked with script `45_`: t clustered by date +2.28 / +2.30; YES and NO alike
+  (+2.4 / +2.3¢); not one city (25 of 37 positive; leaving out any one city keeps
+  t ≥ 2.79); all three months positive (+2.1 / +2.2 / +2.7¢). But:
+  - at **mid + 2¢ it is +0.7¢ / +0.1¢** — nothing after the cost of taking;
+  - the **same cities in autumn lost** (−1.8¢, t −2.19 by date / −0.9¢);
+  - it runs **against** the physical pre-registration (group A, the cities with
+    a reason, lost), so it is a summer-wide drift of the market against the
+    models, not a per-city weather mechanism;
+  - in the owner's frame the method is still far off: e.g. mid 10–20¢ YES picks,
+    method said 34%, won 16%, mid 14%. The method is not right — the market is
+    off by ~2 points in the direction of the disagreement.
+  Selected after seeing the data, among 4 groups. Not taken to Mr. Mispar or the
+  Challenger: nothing passed and nothing is proposed. If anyone wants it, the
+  only honest test is summer 2027, written down before June, scored after the
+  cost of the fill (a maker fill at the mid is adverse news, R-2026-11-29e).
+- **Decision:** the morning-model idea is closed for trading — pooled
+  (R-2026-11-30a, c), in November per city (R-2026-12-01a) and now per city ×
+  season over six months. The forecast-correction lesson in §1 item 3 stands.
+- **Status:** closed (null result).
+
 ### R-2026-12-01c · Real track: start the alerts at 06:00 local instead of midnight?
 - **Question (owner, 1.12):** stop the Real track's alerts right after local
   midnight — start at 06:00 or later?
@@ -602,7 +643,7 @@ reverted, and 23 places where sources conflict — is in
      Challenger before anything is built.
 - **Known contamination:** November was looked at pooled (R-2026-11-30a, c) and
   per city by error size only (`39_` C4); no per-city trading result was seen.
-- **Status:** pre-registered; data downloading.
+- **Status:** run 2.12 — **fails both bars**; results in R-2026-12-02a.
 
 ### R-2026-12-01a · The morning-model idea in the owner's frame: success rate vs price, no spread; six months exist
 - **Owner (1.12):** test per city, and judge success rates before execution — a

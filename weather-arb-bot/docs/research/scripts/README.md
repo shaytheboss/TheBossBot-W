@@ -75,6 +75,7 @@ Most scripts take one argument, a working folder laid out like this:
 | `42_fetch_history.py` | June–October routine METARs (IEM, checked: same daily max as aviationweather on 1,104/1,104 November city-days) and minute mids 09:00–14:00 local, for the per-city test | R-2026-12-01b |
 | `43_per_city_morning_model.py` | The pre-registered per-city test (R-2026-12-01b): `prepare` merges June–October with November, `analyse` applies the fixed rule, cells, split and pass bars | R-2026-12-01b |
 | `44_realtrack_start_hour.py` | Would the Real track do better starting at 06:00 local? `live` (the owner's CSV, by hour) and `replay` (the shadow study with the Real track's gates, buckets skipped at night re-qualifying later) | R-2026-12-01c |
+| `45_morning_model_unplanned.py` | After `43_` failed: is the unplanned "summer, cities outside group A" line one city, one month or one cluster of dates? All four groups with t clustered by date; per city, leave-one-out, by month, the owner's frame | R-2026-12-02a |
 | `40_nearby_live_by_group.py` | The live nearby paper test (dashboard CSV): at the mid vs at the ask, by spread, by the pre-registered "price waits for the report" groups; the same split on `28_`'s replay | R-2026-11-30b |
 | `31_neighbour_peak_lag.py` | Adama: each neighbour's peak-hour lag vs its settlement station (outcome-free filter) | R-2026-11-29h |
 | `30_receipt_trades_check.py` | Trades at stale prices around each killing METAR's aviationweather receipt (idea E's kill-test) | R-2026-11-29g |
