@@ -516,6 +516,49 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-02b · Several Real track buys on one city-day — "surely one of them loses"?
+- **Question (owner, 2.12, Mexico City as the example):** the Real track often
+  sends 2–3 NOs on the same city-day (Mexico City 27.11: NO 13/14/15 °C; 28.11:
+  NO 11/12/13; 2.12: NO 23/24). Isn't that excessive, since one of them is bound
+  to lose? What do we learn?
+- **Data:** the owner's Real track CSV of 1.12 (210 settled, event dates
+  22–30.11, 172 city-days); the shadow study replayed under the Real track's
+  gates from 08:00 local (as `44_`; 372 buys, 332 city-days, 1–27.11). Script `46_`.
+- **Arithmetic first:** exactly one bucket resolves YES, so of k NOs on one
+  city-day **at most one can lose** — 0 of 504 city-days had two losing NOs. The
+  k NOs are one bet that the max is *not* in that set. Two NOs at 59¢ + 67¢
+  (Mexico City 2.12) pay +74¢ if the max misses both and −26¢ if it hits either.
+  The break-even is 26% for a miss, which is exactly what the prices say.
+- **What the data says about those days:**
+
+  | | city-days with 2+ buys | bot said "max lands in one of them" | the price said | happened |
+  |---|---|---|---|---|
+  | live | 34 | 13% | ≥ 70% | **74%** |
+  | replay from 08:00 | 39 of 332 (12%) | 12% | ≥ 71% | **82%** |
+
+  The owner's instinct is right in practice: on a 2-buy day a NO lost on 70%
+  (live) / 82% (replay) of days. The market was right and the bot was not. Buying NO on
+  two adjacent buckets means betting against the market's two favourites, and
+  they were the favourites for a reason. This is §1 items 3–4 (the bot's
+  confidence is inflated; the price is calibrated) seen one day at a time, not
+  a new effect: on 1-buy days the same holds bucket by bucket (paid ~68¢, won ~67%).
+- **Money — does "one buy per city-day" help? Not shown:**
+  - 2nd buy of a day: live **+9.4¢** (n 34, t +1.27), replay **−8.8¢** (n 39, t −1.09). Opposite signs, neither real.
+  - "first buy only" vs "every buy": live −3.5¢ vs −2.2¢; replay −0.2¢ vs −1.0¢.
+  - Per buy on 2-buy days vs 1-buy days: live −1.4¢ vs −2.4¢; replay −5.7¢ (t −1.70) vs +0.2¢.
+  - Nothing to adopt on money grounds. What changes is the experience: a 2-buy day
+    usually ends red (median −25 to −28¢ for the day) while a 1-buy day usually
+    ends green (median +22 to +25¢). The expectation per share is about the same.
+- **Already smaller since 08:00:** live buys from 08:00 local had only 1 multi-buy
+  day in 48; the replay of the 08:00 rule has 12% of city-days with 2+ buys.
+- **Mexico City in the owner's file:** 13 settled buys, 7 days, +11.4¢/share; the
+  two losses fell on the two 3-buy days (27.11 −35¢, 28.11 −22¢ for the day).
+  That is 7 days, far too few to say anything about the city.
+- **Decision:** none yet — offered to the owner as a convenience setting ("at most
+  N Real track buys per city-day", like the start hour), with the money
+  question open. Not built.
+- **Status:** open (owner's call).
+
 ### R-2026-12-02a · Per-city morning-model test, June–November — RESULT: fails both pre-registered bars
 - **Question:** the test fixed in R-2026-12-01b before any June–October number
   was seen. Rule, cells, split and bars unchanged.
