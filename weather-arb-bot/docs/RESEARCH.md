@@ -121,6 +121,11 @@ reverted, and 23 places where sources conflict — is in
 - **Score at the price you could actually trade.** Buying NO costs `1 − YES bid`;
   buying YES costs the YES ask. Results "at the mid" overstate by the half-spread.
 - **Cluster the t-statistic by market** — buckets of one market are not independent.
+- **Several NOs on one city-day are one bet** ("the max is not in these buckets"):
+  at most one can lose, and on the days the bot wants two or more, the market's
+  two favourites are what it is betting against — one of its NOs lost on 74–82%
+  of those days while the bot said ~12%. Report results per city-day, and show the
+  multi-buy days separately. (R-2026-12-02b)
 - **Split by time** (first half / second half, or months) and report both halves.
   A result that lives in one half is not a result.
 - **Slicing finds noise.** With ~60 cells, a few will show |t| > 2 by chance. Say
@@ -554,10 +559,16 @@ reverted, and 23 places where sources conflict — is in
 - **Mexico City in the owner's file:** 13 settled buys, 7 days, +11.4¢/share; the
   two losses fell on the two 3-buy days (27.11 −35¢, 28.11 −22¢ for the day).
   That is 7 days, far too few to say anything about the city.
-- **Decision:** none yet — offered to the owner as a convenience setting ("at most
-  N Real track buys per city-day", like the start hour), with the money
-  question open. Not built.
-- **Status:** open (owner's call).
+- **Decision (owner, 2.12):** wait for now, and keep it in mind in later
+  research. Not built. The option on the table: a convenience setting "at most N
+  Real track buys per city-day", like the start hour, with the money question open.
+- **Carry forward into every later study:**
+  - score and count by **city-day**, not by buy;
+  - a city-day with 2+ NOs is a bet against the market's favourites — check how
+    any new rule behaves on those days separately;
+  - the paired shadow replays (R-2026-12-01c) can also report "first buy per
+    city-day" vs "every buy", at no extra cost.
+- **Status:** parked (owner, 2.12 — wait, keep in mind).
 
 ### R-2026-12-02a · Per-city morning-model test, June–November — RESULT: fails both pre-registered bars
 - **Question:** the test fixed in R-2026-12-01b before any June–October number
