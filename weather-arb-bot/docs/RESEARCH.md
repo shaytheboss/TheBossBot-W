@@ -521,6 +521,42 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-04b · "Why isn't 95–96% good enough?" — and a forward check written down now
+- **Question (owner, 4.12):** the 95–96% band was positive in both periods of
+  R-2026-12-04a — why not trade only that?
+- **The numbers, together:**
+  - live +1.9¢ (n 72, t +0.37); shadow 1–21.11 +5.1¢ (n 120, t +1.37);
+  - combined by inverse variance: **+4.0¢, t ≈ 1.3** (from the two printed
+    estimates; the dates do not overlap);
+  - ≥ 95% (with 97–99%): ≈ +2.6¢, t ≈ 1.0.
+- **Why that is not enough:**
+  - **t 1.3:** a true zero edge gives this often (~1 in 5).
+  - **Picked after looking:** it is the best of four bands. The band above it
+    (97–99%, more confident) is negative in both (−2.3¢ / −0.4¢), so the rate
+    does not rise with confidence — the pattern noise makes.
+  - **The owner's frame:** the bot says 95%, it won 72–75%, the price said ~70%.
+    The bot is ~20 points too high; the band beats the price by 2–5 points,
+    about the size of the half-spread (§1 item 2).
+  - **History:** in May–Nov positions *every* floor from 91 to 95 was positive
+    in 4 of 4 quarters (+3.0¢, t 2.39, R-2026-11-21a). That evidence was
+    stronger than this, and it failed live (§1 item 5).
+- **Sample needed:** a NO near 70¢ has a per-share sd of ~0.44, so
+  **+4¢ at t ≥ 2 needs ~500 buys** and +2¢ needs ~2,000. The band yields
+  ~110 buys a month in the shadow study under the 08:00 gates: ~4–5 months.
+- **Forward check (fixed now, before any of its data exists):**
+  - **Data:** the monthly shadow exports, event dates from 5.12.2026.
+  - **Rule:** the Real track's gates from 08:00 local, rounded confidence 95 or
+    96, one buy per bucket at its first qualifying hour, scored at the NO cost
+    (`1 − YES bid`).
+  - **Bar:** ≥ +2¢/share and t ≥ 2 (clustered by city-day).
+  - **When:** judged once, at the first export that brings it to ≥ 500 buys.
+    No earlier stop on a good month.
+  - **Context:** 91–94% and 97–99% reported beside it.
+  - **Without a code change:** the setting *Real track min confidence*
+    (`realtrack_min_confidence`) is on the Settings tab. It is a floor, so 0.95
+    also takes 97–99%.
+- **Status:** open (forward check registered; nothing changed in the bot).
+
 ### R-2026-12-04a · Real track, 270 settled buys — cities, confidence, hours, price: what is real?
 - **Question (owner, 4.12):** "some cities are very good and some are not" — all
   insights by city, percentages, alert hours.
