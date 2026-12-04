@@ -521,6 +521,70 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-04a · Real track, 270 settled buys — cities, confidence, hours, price: what is real?
+- **Question (owner, 4.12):** "some cities are very good and some are not" — all
+  insights by city, percentages, alert hours.
+- **Data:** the owner's Real track CSV of 4.12 (270 settled, event dates
+  22.11–4.12, 222 city-days, 42 cities); for an out-of-period check, the shadow
+  study 1–21.11 under the same gates (442 buys, dates the live file does not
+  cover). Script `47_` (P&L per share, t clustered by city-day).
+- **Overall:** the bot said 94%, it won **64%**, the price said 68% (paid 67.9¢):
+  **−3.4¢/share (t −1.33), −$46.20 at 5 shares.** In 20,000 simulated worlds
+  where every price is exactly right, 90% of totals fall between −$56 and +$54:
+  the result is what a fair price gives, nothing more. Shadow 1–21.11: +0.2¢.
+- **Cities — the spread is the spread luck makes:**
+  - best Lucknow +$9.95 (9 buys), Wuhan +$9.92, Helsinki +$7.40 (5 of 5);
+  - worst Busan −$13.80 (9 buys, won 33%), Singapore −$13.75, Manila −$12.25;
+  - most cities have 1–15 buys;
+  - with the market right, a city as good as Lucknow shows up 1.2 times per
+    world, and one as bad as Busan 0.39 times;
+  - the spread of city results (sd $5.38) is as wide or wider in 26% of the
+    simulated worlds.
+  - **No persistence:**
+    - correlation of city P&L between the two halves of the live file **+0.07**
+      (the first half's best third made −273¢ in the second half, its worst
+      third −280¢);
+    - correlation between shadow 1–21.11 and live 22.11+ is **+0.11**; 24 of 42
+      cities have the same sign (50% by chance);
+    - flips: Warsaw −221¢ → +105¢, Wuhan −142¢ → +198¢, Mexico City −128¢ →
+      +122¢, Singapore +84¢ → −275¢, Manila +72¢ → −245¢.
+  - Negative in both periods (to watch, not to act on): Munich (39 buys,
+    −250¢), Busan, Qingdao, Chengdu, Wellington, Taipei, Milan, São Paulo.
+  - §1 item 8 again: city results do not carry over from one period to the next.
+- **Confidence (the owner's frame):**
+
+  | bot said | live won | live paid | shadow won | shadow paid |
+  |---|---|---|---|---|
+  | 91–92% | 57% | 64.6¢ | 66% | 65.1¢ |
+  | 93–94% | 64% | 67.8¢ | 64% | 67.2¢ |
+  | 95–96% | 72% | 70.4¢ | 75% | 69.9¢ |
+  | 97–99% | 70% | 72.0¢ | 71% | 70.9¢ |
+
+  The bot's percentage is about 25–35 points too high at every level; the price
+  is within a few points of the outcome. 95–96% is positive in both (+1.9¢ /
+  +5.1¢, neither significant).
+- **Hours (live, local):**
+  - 00:00–00:59: −6.1¢ (n 118);
+  - 01–05: −1.6¢ (n 59);
+  - 06–07: +22.5¢ (n 9, too few to read);
+  - 08:00 and later: **−3.7¢ (n 84, t −0.77)**. The 08:00 start (R-2026-12-01c)
+    is a convenience; it does not make the track profitable.
+- **Slices that looked strong live and vanished on other dates:**
+  - **paid 60–70¢:** live won 46%, −18.7¢ (t −3.23); shadow 1–21.11 won 67%,
+    +2.2¢. Bands either side are positive live (0–60¢ +5.8¢, 80¢+ +19.3¢), so
+    it does not even rise steadily with price. **Noise.**
+  - Edge 25–30 points: −20.2¢ (t −3.04), the same buys seen another way.
+- **"Regular bot already held":** held −6.8¢ (t −2.05, n 193) vs not held
+  +4.9¢ (n 77). The gap is at 00:00 (−9.4¢ vs +14.8¢, n 16) and 01–07; **from
+  08:00 it is gone** (−3.9¢ vs −3.3¢). One of ~30 cuts, no shadow check possible
+  (the column is live-only). Not acted on.
+- **Hong Kong:** the track bought it twice (both won), although HKO settles it
+  and the bot reads the airport (§1 item 9, not fixed).
+- **Decision:** nothing to change on this evidence. A city filter would need either reasons written
+  down before looking (Adama / the Forecaster, as R-2026-12-01b) or months not yet seen. The
+  monthly shadow exports give ~10 buys per city per month under these gates.
+- **Status:** open (city question needs more months); 60–70¢ band rejected as noise.
+
 ### R-2026-12-02b · Several Real track buys on one city-day — "surely one of them loses"?
 - **Question (owner, 2.12, Mexico City as the example):** the Real track often
   sends 2–3 NOs on the same city-day (Mexico City 27.11: NO 13/14/15 °C; 28.11:
