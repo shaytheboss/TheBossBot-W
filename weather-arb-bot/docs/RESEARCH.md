@@ -78,7 +78,9 @@ The short version. Each line points to the entries behind it.
     **The market reprices at the report, not when the station's sensor crosses:**
     in the US the archived one-minute sensor reading showed the killing
     temperature ~40 min before the report, worth +13¢/share at the mid on
-    November (t 7.9) — but no free live source of it exists. Nothing is left
+    November (t 7.9) — but no free live source of it exists. **It held out of
+    sample (27.11–8.12): +10.5¢ at +1 min, +6.9¢ at +5 min (t 2.16), but only
+    +3.9¢ (t 1.2) after 3¢ paid over the mid.** (R-2026-12-10a) Nothing is left
     after aviationweather publishes, in any of the 48 cities. (R-2026-11-29g, i)
 11. **Intraday loses money:** 5,418 settled bets, −1.88pp, t = −3.35 (#113). The one
     rule that survived an out-of-sample test there is **don't buy below a 70¢ ask**
@@ -520,6 +522,55 @@ reverted, and 23 places where sources conflict — is in
 - **With this, nothing in the decision path assumes Wunderground settles any more**
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
+
+### R-2026-12-10a · The airport sensor's lead, out of sample (27.11–8.12) — passes the bar, smaller
+- **Question:** does R-2026-11-29i's gap hold on dates it never saw? The owner
+  approved this free check on 29.11; the rule and the bar were fixed then.
+- **Data:**
+  - 11 US cities, local days 27.11–8.12, 131 closed events, 1,441 buckets
+    (1-minute YES mids, `04_`);
+  - routine METARs with receiptTime (aviationweather);
+  - IEM one-minute readings. **IEM has none for Austin, Dallas and Houston before
+    2.12**; Los Angeles is partly missing on 4–6.12. Fewer crossings, no other
+    effect on the rule.
+  - Script `48_` fills the caches; `34_` ran **unchanged**; scored with
+    `34_review/manager_robustness.py` and `48_ report` (t clustered by city-day).
+- **Result — margin 1°F (the bar: +5 min mid, positive, t > 2): PASSES**
+
+  | | Nov 2–25 (found) | 27.11–8.12 (out of sample) |
+  |---|---|---|
+  | crossings | 291 (12.1 a day) | 89 (8.1 a day; IEM gaps) |
+  | bucket died | 89.3% | 89.9% |
+  | +1 min mid | +13.0¢ (t 7.9) | **+10.5¢ (t 3.29)** |
+  | **+5 min mid** | +10.7¢ (t 6.9) | **+6.9¢ (t 2.16)** |
+  | +10 min mid | +6.7¢ (t 4.2) | +2.4¢ (t 0.82) |
+  | +5 min, 3¢ paid over the mid | +7.7¢ (t 4.9) | +3.9¢ (t 1.22) |
+  | halves (+5 min) | +10.0 / +11.4¢ | +8.4 (t 1.79) / +5.8¢ (t 1.37) |
+
+  - Per city (+5 min): 8 of 11 positive; Seattle −11.1¢ (n 3), San Francisco
+    −0.4¢, Atlanta −0.1¢.
+  - Crossings ≥ 10 min before the next report: +7.0¢ (t 2.07).
+  - The drop from November (−3.8¢ at +5 min) is not significant (t ≈ 1.1).
+  - The window closes faster: by +10 min, 2.4¢ is left.
+- **Margin 0°F:** +4.4¢ (t 1.56) at +1 min, +3.4¢ (t 1.21) at +5 min — positive
+  but not significant (November +7.9¢, t 5.2).
+- **Still nobody trades on the sensor:**
+  - the sensor crossed a median **35 min** before the killing report;
+  - the price fell a median 2.2 min after the observation;
+  - in 57 of 58 dead-bucket events the market moved ≥ 5 min after the sensor;
+  - the YES mid 1 min after the crossing was still ≥ 5¢ in 58 of 58.
+- **What it means:**
+  - the gap is real out of sample — the only edge we have measured that held on
+    new dates;
+  - **after paying ~3¢ over the mid with a 5-minute delay it is +3.9¢ and no
+    longer distinguishable from zero.** It needs a live one-minute feed and an
+    automated entry within ~1–2 minutes;
+  - books are thin (median $27 of NO taken in the first 2 min, R-2026-11-29i).
+  - **No free live source of these readings is known** (R-29i/j).
+- **Decision:** none — the owner's. A pass makes the case for *looking* at a paid
+  live one-minute feed or an automated reader (cost, latency, terms), with the
+  Challenger before any money or code.
+- **Status:** open (passes out of sample; execution unsolved).
 
 ### R-2026-12-04b · "Why isn't 95–96% good enough?" — and a forward check written down now
 - **Question (owner, 4.12):** the 95–96% band was positive in both periods of
