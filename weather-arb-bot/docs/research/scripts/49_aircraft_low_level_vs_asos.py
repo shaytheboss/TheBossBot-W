@@ -330,7 +330,8 @@ def lead(data, asos_dir):
             _, _, r2_0 = ols_cluster([u["y"] for u in s], [[u["trend"] for u in s]], g)
             print(f"  {label:16} {half:34} n{len(s):5} ({len(set(g)):3} airport-days)  "
                   f"A: {b[1]:+.3f} °C per °C (t {t[1]:+.2f})  trend: {b[2]:+.3f} (t {t[2]:+.2f})  "
-                  f"R² {r2_0:.3f} → {r2:.3f}")
+                  f"R² {r2_0:.3f} → {r2:.3f}  | sd(A) {np.std(a):.2f} °C → 1 sd of A moves the next hour by "
+                  f"{b[1] * np.std(a):+.3f} °C (sd of the next-hour change {np.std([u['y'] for u in s]):.2f})")
     print("\nBy airport, second half, all reports (A coefficient, t):")
     for icao in sorted(rep):
         s = [u for u in units if u["icao"] == icao and u["day"] >= cut]

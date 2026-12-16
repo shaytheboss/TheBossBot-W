@@ -523,7 +523,7 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
-### R-2026-12-16a · Aircraft temperatures near the airport — PRE-REGISTRATION (written before the comparison ran)
+### R-2026-12-16a · Aircraft temperatures near the airport — fails all three bars (pre-registered; results at the end)
 - **Owner's idea (16.12):** aircraft taking off and landing measure the air
   temperature. Can those measurements tell the airport's 2 m reading before
   the METAR? Owner's questions: does engine heat bias them, and do they read
@@ -599,7 +599,57 @@ reverted, and 23 places where sources conflict — is in
     10–30 min (+6.7¢, t 0.98, not proven, R-2026-11-29f); upwind fronts 60–200
     km out are already priced (rejected, same entry). New here: the air
     measured aloft, close in, at a 1-hour horizon.
-- **Status:** running.
+- **RESULTS (16.12; `49_ compare` / `lead` / `live`):**
+  - **Data:** 296 hourly files, 2.11–8.12, 16–24 UTC, 524,577 reports within
+    30 km and 1,500 m of the 11 fields.
+  - **The owner's two questions, answered by the data** (135,460 reports ≤ 500 m
+    and ≤ 10 km, each paired with the same minute's ASOS):
+    - **Colder with height — yes.** Aircraft minus the 2 m sensor, median:
+      0–50 m −0.9 °C; 50–150 m −1.7; 150–300 m −2.7; 300–500 m −4.3.
+      Adding 9.8 °C/km leaves −0.8 / −0.7 / −0.6 / −0.4 °C: the dry-adiabatic
+      lapse plus a warmer surface layer, as the Forecaster expected.
+    - **Engine heat — not seen.** Aircraft read *cooler* than the ground
+      sensor, never warmer. The lowest band (0–50 m, partly on the ground) is the
+      noisiest (sd 2.67 °C).
+  - **Bar A — precision: FAILS.**
+    - Second half, ≤ 150 m, after each airport's first-half offset:
+      **median +0.39 °C, sd 1.27 °C, only 35% within ±0.5 °C** (bar: sd ≤ 0.5 and
+      |median| ≤ 0.3).
+    - Raw sd by airport 1.07 (HOU) to 4.90 (LAX, marine layer).
+    - WVSS reports (the real-time-public ones): sd 1.30, the same.
+  - **Bar C — lead (the owner's version): FAILS as written.**
+    - **The signal is real but tiny.** Second half, all reports: A
+      +0.050 °C per °C, **t +4.26**. One sd of A (2.3 °C) moves the next hour's
+      change by **+0.11 °C**; that change itself has an sd of 1.0 °C. R² goes
+      from 0.057 to 0.070.
+    - **Upwind (+0.030, t 3.25) is weaker than downwind (+0.041, t 4.98) and
+      than all reports.** It is therefore not air that *arrives later*. It looks
+      like a shared state of the boundary layer: when the air aloft is warm
+      relative to the ground, the ground warms a little more in the next hour.
+    - By airport (second half): positive at 10 of 11 (HOU t 6.3, SEA 3.5, MIA
+      3.2); LAX −0.055.
+    - First half (where the offsets were fitted): +0.082, t 5.95.
+  - **Bar B — the public real-time feed: FAILS.**
+    - Measured over 6 polls, 17:39–18:29 UTC on 16.12 (2.2 h of observation
+      time); only WVSS aircraft appear.
+    - **Delay from observation to first appearance: median 13.7 min** (p10 7.8,
+      p90 18.8). The 10-min polling makes the true value 0–10 min less.
+    - Passes ≤ 150 m per hour: DAL 3.2, DEN 2.8, ATL 1.4, HOU 1.4, AUS 0.9,
+      LAX 0.5; **none at ORD, LGA, MIA, SEA, SFO**. Only 2 airports reach
+      ≥ 2 an hour (bar: 3).
+  - **Checked on the way:** MADIS lists "1-minute ASOS" only in a commented-out
+    menu item, and the public point folder has no such dataset. So it is not a
+    live source of the sensor that R-2026-12-10a needs.
+- **Decision:** closed.
+  - An aircraft reading near the field is 1–4 °C off the 2 m sensor, and
+    varies ±1.3 °C after correction.
+  - Its information about the next hour is ~0.1 °C and does not come from
+    upwind.
+  - The only free live part (WVSS) arrives ~10–14 min late, at 2 of 11
+    airports often enough.
+  - Nothing to build. Not sent to the Challenger: no bar passed, and the
+    Forecaster's prior verdict matched.
+- **Status:** rejected.
 
 ### R-2026-12-10a · The airport sensor's lead, out of sample (27.11–8.12) — passes the bar, smaller
 - **Question:** does R-2026-11-29i's gap hold on dates it never saw? The owner
