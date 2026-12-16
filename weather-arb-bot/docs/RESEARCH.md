@@ -523,6 +523,57 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-16a · Aircraft temperatures near the airport — PRE-REGISTRATION (written before the comparison ran)
+- **Owner's idea (16.12):** aircraft taking off and landing measure the air
+  temperature. Can those measurements tell the airport's 2 m reading before
+  the METAR? Owner's questions: does engine heat bias them, and do they read
+  colder with height? Nothing in this file had looked at aircraft data before
+  (PIREPs only, as an unvalidated model input).
+- **Sources checked (16.12):**
+  - **Free ADS-B sites** (readsb, ADS-B Exchange, adsb.lol, adsb.fi,
+    airplanes.live): ADS-B carries no temperature.
+    - Their `oat`/`tat` is computed from Mach and TAS, and "the calculation is
+      inhibited for mach < 0.395" (readsb README-json). So it is **empty at
+      take-off and landing**.
+    - Mode-S EHS BDS 4,4 (a real temperature) is answered by < 5% of aircraft
+      and apparently not requested in the US. Derived from Mach and TAS it is
+      ±~4 K per report at approach speed (Forecaster's arithmetic; Mirza et al.
+      2.5 K near the surface).
+  - **NOAA MADIS Aircraft Based Observations** (the aircraft's own temperature
+    probe, 0.1 K steps; ACARS/AMDAR/TAMDAR):
+    - real time is restricted by the airlines and **not available to commercial
+      users** (acars_restrictions.shtml);
+    - **WVSS-II aircraft** (Southwest, UPS) are public in real time;
+    - **everything is public once 48 h old**, at
+      madis-data.ncep.noaa.gov/madisPublic1/data/(archive/YYYY/MM/DD/)point/acars/netcdf/
+      (hourly netCDF, reprocessed every ~10 min);
+    - the owner allowed the host on 16.12.
+    - One real-time hour (16 UTC, 16.12) held only WVSS reports: 1–5 aircraft
+      near ATL, AUS, DAL, DEN, HOU and LAX, none at ORD, LGA, MIA, SEA or SFO.
+- **Forecaster (physics, before any data):**
+  - the probe sits ahead of the engines, so no engine heat in flight; on the
+    ground, jet wash, the APU and pavement heat it, and those reports are flagged;
+  - ram heating at approach is ~2.5 K and corrected;
+  - at midday, 2 m is warmer than 30 / 100 / 300 m by ~1.3–2.5 / 2.2–3.6 /
+    4.3–5.7 K, varying by ≥ ±0.6 K day to day (marine layer: sign flips);
+  - air aloft warms after the ground, so it cannot lead the 2 m sensor;
+  - expects 1–2 K scatter. Verdict: no; the cheap test is below.
+- **Test (fixed now):**
+  - **Data:** the public archive, local afternoons 2.11–8.12 (16–24 UTC); reports
+    ≤ 10 km from the 11 US settlement airports, temperature not flagged bad;
+    paired with IEM's one-minute ASOS of the same minute (whole °F). Script `49_`.
+  - **Bar A — precision (needed by any use):** reports ≤ 150 m above the field;
+    take each airport's median offset from the first half of the dates and
+    remove it in the second half. Passes if the residual has **sd ≤ 0.5 °C and
+    |median| ≤ 0.3 °C**. Also reported: by height band, raw and with +9.8 °C/km,
+    by airport, WVSS vs the rest.
+  - **Bar B — live (needed for trading):** the public real-time WVSS feed, polled
+    every 10 min (`49_ live`). Passes if, at ≥ 3 airports, there are **≥ 2
+    reports ≤ 150 m per hour** at midday and they appear **≤ 15 min** after the
+    observation.
+  - The idea goes further only if A and B both pass.
+- **Status:** running.
+
 ### R-2026-12-10a · The airport sensor's lead, out of sample (27.11–8.12) — passes the bar, smaller
 - **Question:** does R-2026-11-29i's gap hold on dates it never saw? The owner
   approved this free check on 29.11; the rule and the bar were fixed then.
