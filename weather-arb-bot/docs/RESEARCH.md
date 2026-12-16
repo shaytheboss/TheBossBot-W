@@ -572,6 +572,33 @@ reverted, and 23 places where sources conflict — is in
     reports ≤ 150 m per hour** at midday and they appear **≤ 15 min** after the
     observation.
   - The idea goes further only if A and B both pass.
+- **The owner's reframing (16.12, also before any comparison):** the aircraft
+  reading need not equal the airport's. What matters is whether air measured a
+  short distance away shows what the airport will read *later*. Bar A is
+  therefore secondary; **Bar C** decides. The extraction was widened to 30 km and
+  1,500 m and records the bearing from the field and the aircraft's wind.
+  - **Bar C — lead (fixed now):**
+    - **When:** each airport, every 10 min (*t*) from 11:00 to 16:00 local.
+    - **Aircraft signal:** the median of T + 9.8 °C/km × height over the reports
+      in (*t* − 20 min, *t*]; 150–1,500 m above the field, 3–30 km out, QC not
+      bad.
+    - **A:** that signal minus the ASOS reading at *t*, minus the airport's
+      median A from the first half of the dates.
+    - **Target:** the ASOS change over the next hour,
+      T(*t* + 60) − T(*t*).
+    - **Control:** the airport's own trend, T(*t*) − T(*t* − 30).
+    - **Model:** second half of the dates, OLS of the target on A and the trend,
+      t clustered by airport-day.
+    - **Pass:** A's coefficient is positive with t ≥ 3, and the upwind subset is
+      at least as strong as all reports. Upwind means the bearing from the
+      field is within ±60° of the direction the aircraft's wind blows from.
+  - **Physics to watch** (Forecaster / general): aircraft land and take off into
+    the wind. Arrivals therefore sample air *downwind*, which has already
+    passed. Departures climb out *upwind* but are ~1 km up by 10–15 km out.
+  - Related, already measured: nearby **surface** stations lead the market by
+    10–30 min (+6.7¢, t 0.98, not proven, R-2026-11-29f); upwind fronts 60–200
+    km out are already priced (rejected, same entry). New here: the air
+    measured aloft, close in, at a 1-hour horizon.
 - **Status:** running.
 
 ### R-2026-12-10a · The airport sensor's lead, out of sample (27.11–8.12) — passes the bar, smaller

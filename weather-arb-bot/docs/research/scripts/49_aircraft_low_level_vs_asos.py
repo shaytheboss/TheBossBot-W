@@ -47,7 +47,9 @@ ST = {"KATL": (33.62972, -84.44223, 309), "KAUS": (30.1831, -97.68063, 148), "KD
       "KDEN": (39.84657, -104.65623, 1656), "KHOU": (29.64582, -95.28214, 13), "KLAX": (33.93817, -118.3866, 30),
       "KLGA": (40.77945, -73.88027, 9), "KMIA": (25.78806, -80.31692, 1), "KORD": (41.96017, -87.93161, 202),
       "KSEA": (47.44467, -122.31442, 115), "KSFO": (37.61961, -122.36561, 2)}
-COLS = ["icao", "tobs", "h_agl", "dist_km", "t_c", "wvss", "tail", "orig", "dest", "t_dd", "src", "seen"]
+COLS = ["icao", "tobs", "h_agl", "dist_km", "bearing", "t_c", "wdir", "wspd", "wvss", "tail", "orig", "dest", "t_dd",
+        "src", "seen"]
+RADIUS_KM, MAX_AGL = 30.0, 1500.0
 
 
 def _s(a):
@@ -55,12 +57,14 @@ def _s(a):
 
 
 def near_records(path, seen=""):
-    """Reports within 15 km of an airport and ≤ 1,000 m above it, from one MADIS ACARS netCDF file."""
+    """Reports within 30 km of an airport and ≤ 1,500 m above it, from one MADIS ACARS netCDF file,
+    with the bearing from the airport (to tell upwind from downwind) and the aircraft's wind."""
     import netCDF4
     d = netCDF4.Dataset(path)
     g = lambda k: np.ma.filled(d.variables[k][:].astype(float), np.nan)  # noqa: E731
     lat, lon, t, tobs = g("latitude"), g("longitude"), g("temperature"), g("timeObs")
     gps, alt, mr = g("GPSaltitude"), g("altitude"), g("waterVaporMR")
+    wdir, wspd = g("windDir"), g("windSpeed")
     hgt = np.where(np.isfinite(gps), gps, alt)
     tail, orig, dest = _s(d.variables["en_tailNumber"][:]), _s(d.variables["origAirport"][:]), _s(
         d.variables["destAirport"][:])
@@ -69,12 +73,16 @@ def near_records(path, seen=""):
     src = np.array(d.variables["dataSource"][:])
     out = []
     for icao, (la, lo, el) in ST.items():
-        dkm = 111.2 * np.hypot(lat - la, (lon - lo) * math.cos(math.radians(la)))
-        m = np.isfinite(lat) & np.isfinite(t) & (dkm <= 15) & (hgt - el <= 1000)
+        dx, dy = (lon - lo) * math.cos(math.radians(la)), lat - la
+        dkm = 111.2 * np.hypot(dy, dx)
+        brg = (np.degrees(np.arctan2(dx, dy)) + 360) % 360
+        m = np.isfinite(lat) & np.isfinite(t) & (dkm <= RADIUS_KM) & (hgt - el <= MAX_AGL)
         for i in np.where(m)[0]:
             out.append([icao, int(tobs[i]), round(float(hgt[i] - el), 1), round(float(dkm[i]), 2),
-                        round(float(t[i]) - 273.15, 2), int(np.isfinite(mr[i])), tail[i], orig[i], dest[i], tdd[i],
-                        int(src[i]), seen])
+                        round(float(brg[i])), round(float(t[i]) - 273.15, 2),
+                        "" if not np.isfinite(wdir[i]) else round(float(wdir[i])),
+                        "" if not np.isfinite(wspd[i]) else round(float(wspd[i]), 1),
+                        int(np.isfinite(mr[i])), tail[i], orig[i], dest[i], tdd[i], int(src[i]), seen])
     d.close()
     return out
 
