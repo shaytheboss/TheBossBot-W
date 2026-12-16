@@ -246,6 +246,103 @@ def compare(data, asos_dir):
               f"{np.mean(np.abs(res) <= 0.5):.0%} → {'PASSES' if ok else 'FAILS'} (sd ≤ 0.5 and |median| ≤ 0.3)")
 
 
+TZ = {"KATL": "America/New_York", "KAUS": "America/Chicago", "KDAL": "America/Chicago", "KDEN": "America/Denver",
+      "KHOU": "America/Chicago", "KLAX": "America/Los_Angeles", "KLGA": "America/New_York", "KMIA": "America/New_York",
+      "KORD": "America/Chicago", "KSEA": "America/Los_Angeles", "KSFO": "America/Los_Angeles"}
+
+
+def ols_cluster(y, X, groups):
+    """OLS with cluster-robust (CR1) standard errors. Returns (beta, t, r2)."""
+    y, X = np.asarray(y, float), np.column_stack([np.ones(len(y))] + [np.asarray(x, float) for x in X])
+    xtx_inv = np.linalg.inv(X.T @ X)
+    beta = xtx_inv @ X.T @ y
+    e = y - X @ beta
+    meat = np.zeros((X.shape[1], X.shape[1]))
+    idx = defaultdict(list)
+    for i, g in enumerate(groups):
+        idx[g].append(i)
+    for rows in idx.values():
+        s = X[rows].T @ e[rows]
+        meat += np.outer(s, s)
+    n, k, G = len(y), X.shape[1], len(idx)
+    V = G / (G - 1) * (n - 1) / (n - k) * xtx_inv @ meat @ xtx_inv
+    r2 = 1 - (e @ e) / ((y - y.mean()) @ (y - y.mean()))
+    return beta, beta / np.sqrt(np.diag(V)), r2
+
+
+def lead(data, asos_dir):
+    """Bar C: does air measured near the field (aloft, 3–30 km) tell the airport's next-hour change?"""
+    from zoneinfo import ZoneInfo
+    rows = [r for r in csv.DictReader(open(os.path.join(data, "acft_near.csv")))
+            if r["t_dd"].strip() not in ("X", "B", "Q") and 150 <= float(r["h_agl"]) <= 1500
+            and 3 <= float(r["dist_km"]) <= 30]
+    rep = defaultdict(list)
+    for r in rows:
+        theta = float(r["t_c"]) + 0.0098 * float(r["h_agl"])
+        side = ""
+        if r["wdir"] != "":
+            diff = abs((float(r["bearing"]) - float(r["wdir"]) + 180) % 360 - 180)
+            side = "up" if diff <= 60 else ("down" if diff >= 120 else "")
+        rep[r["icao"]].append((int(r["tobs"]), theta, side))
+    units = []
+    for icao, reps in rep.items():
+        reps.sort()
+        ts = np.array([x[0] for x in reps])
+        asos = load_asos(asos_dir, icao)
+        tz = ZoneInfo(TZ[icao])
+        days = sorted({datetime.fromtimestamp(x[0], tz).date() for x in reps})
+        for d in days:
+            t0 = datetime(d.year, d.month, d.day, 11, tzinfo=tz).timestamp()
+            for k in range(31):                                   # 11:00 … 16:00 every 10 min
+                t = int(t0 + 600 * k)
+                now, later, before = asos.get(t), asos.get(t + 3600), asos.get(t - 1800)
+                if now is None or later is None or before is None:
+                    continue
+                lo, hi = np.searchsorted(ts, t - 1200, side="right"), np.searchsorted(ts, t, side="right")
+                win = reps[lo:hi]
+                if not win:
+                    continue
+                u = dict(icao=icao, day=d.isoformat(), y=later - now, trend=now - before,
+                         a_all=float(np.median([x[1] for x in win])) - now)
+                for side in ("up", "down"):
+                    s = [x[1] for x in win if x[2] == side]
+                    u["a_" + side] = float(np.median(s)) - now if s else None
+                units.append(u)
+    days = sorted({u["day"] for u in units})
+    cut = days[len(days) // 2]
+    print(f"{len(units)} airport-times (11:00–16:00 local, every 10 min) with a report 150–1,500 m up, 3–30 km out, "
+          f"in the last 20 min; days {days[0]}..{days[-1]}, halves split at {cut}")
+    for key, label in (("a_all", "all reports"), ("a_up", "upwind reports"), ("a_down", "downwind reports")):
+        base = defaultdict(list)
+        for u in units:
+            if u["day"] < cut and u[key] is not None:
+                base[u["icao"]].append(u[key])
+        off = {k: float(np.median(v)) for k, v in base.items() if len(v) >= 10}
+        for half, sel in (("first half (offsets fitted here)", lambda u: u["day"] < cut),
+                          ("SECOND HALF (the test)", lambda u: u["day"] >= cut)):
+            s = [u for u in units if sel(u) and u[key] is not None and u["icao"] in off]
+            if len(s) < 30:
+                print(f"  {label:16} {half}: n={len(s)}")
+                continue
+            a = [u[key] - off[u["icao"]] for u in s]
+            g = [(u["icao"], u["day"]) for u in s]
+            b, t, r2 = ols_cluster([u["y"] for u in s], [a, [u["trend"] for u in s]], g)
+            _, _, r2_0 = ols_cluster([u["y"] for u in s], [[u["trend"] for u in s]], g)
+            print(f"  {label:16} {half:34} n{len(s):5} ({len(set(g)):3} airport-days)  "
+                  f"A: {b[1]:+.3f} °C per °C (t {t[1]:+.2f})  trend: {b[2]:+.3f} (t {t[2]:+.2f})  "
+                  f"R² {r2_0:.3f} → {r2:.3f}")
+    print("\nBy airport, second half, all reports (A coefficient, t):")
+    for icao in sorted(rep):
+        s = [u for u in units if u["icao"] == icao and u["day"] >= cut]
+        f = [u for u in units if u["icao"] == icao and u["day"] < cut]
+        if len(s) < 30 or len(f) < 10:
+            continue
+        off = float(np.median([u["a_all"] for u in f]))
+        b, t, _ = ols_cluster([u["y"] for u in s], [[u["a_all"] - off for u in s], [u["trend"] for u in s]],
+                              [u["day"] for u in s])
+        print(f"  {icao}: n{len(s):4}  A {b[1]:+.3f} (t {t[1]:+.2f})")
+
+
 if __name__ == "__main__":
     {"fetch": lambda: fetch(*sys.argv[2:6]), "compare": lambda: compare(*sys.argv[2:4]),
-     "live": lambda: live(*sys.argv[2:4])}[sys.argv[1]]()
+     "live": lambda: live(*sys.argv[2:4]), "lead": lambda: lead(*sys.argv[2:4])}[sys.argv[1]]()
