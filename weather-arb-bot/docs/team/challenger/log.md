@@ -172,3 +172,33 @@ Format:
   local", nothing when 0), tested; the owner told it takes months and to
   download the shadow CSV monthly; judge from the deploy date.
 - Outcome (later): —
+
+### C-2026-12-16a · The ASOS voice reading (whole °C, every minute) as a faster source
+- **Claim:** the manager simulated the voice reading by rounding the one-minute
+  value. With `34_` unchanged, Nov margin 0 made +11.9¢ at +5 min (t 7.05), and
+  27.11–8.12 margin 1 made +16.4¢ (n 43).
+- **Main objections (severity):**
+  - **Serious:** the reported temperature is the 5-minute mean (it matches the
+    METAR in 99.9% vs 90.5%), so the simulation fired about 2 min early.
+    - Faithful version: Nov +7.2¢ (t 4.5); out of sample +4.0¢ (t 1.3) at
+      margin 0 and +7.4¢ (t 1.7, n 32) at margin 1.
+  - **Serious, new:** someone already trades the reported value. The mid is
+    flat to +2 min, then falls 3–6¢ by +5, at every minute of the 5-minute
+    cycle.
+    - After 3¢ over the mid, the edge is +8.5¢ at +2 min out of sample and
+      +1.0¢ at +5.
+  - **Serious, ethical:** entering by +3 min means automated calls to a
+    pilots' safety line every minute. This is a non-starter on single-line
+    fields.
+  - **Minor:**
+    - the headline was the best of ~24 cells;
+    - the transform was stricter than "proves dead";
+    - Houston and San Francisco were negative out of sample.
+- **Verdict:** needs a test first. As a phone-based trade, effectively not viable.
+- **Manager's actions:**
+  - recorded with the faithful numbers (R-2026-12-16b);
+  - first-pass script kept but marked superseded;
+  - R-2026-12-10a's "nobody trades on the sensor" corrected;
+  - **phone polling ruled out on ethical grounds**, regardless of line count;
+  - the 9–31.12 data-only check left optional.
+- **Outcome (later):** —

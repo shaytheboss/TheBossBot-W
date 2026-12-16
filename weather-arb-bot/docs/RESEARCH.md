@@ -523,6 +523,71 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-16b · A faster source exists — the ASOS voice (whole °C, every minute) — but someone trades it at ~3.5 min, and polling it means tying up a pilots' line
+- **Question (owner, 16.12: "keep looking for faster sources"):** is there a
+  live source of the airport's own reading, faster than the METAR?
+- **The source:**
+  - Every US ASOS speaks its current observation by **telephone dial-in** (and
+    at some fields on VHF), **updated every minute**. Temperature is in whole °C.
+  - Our 11 fields have towers and an ATIS, which is hourly; they probably have
+    no separate ASOS radio broadcast (not checked).
+  - LiveATC carries some ASOS/AWOS audio, but its terms forbid third-party
+    reuse.
+  - Hong Kong: HKO publishes 1-minute mean temperatures and the max since
+    midnight as open data, **every 10 minutes** (data.gov.hk). Not tested; the
+    host is not allowed in these sessions.
+- **Does whole-°C resolution kill the edge? No — but it is smaller.**
+  - Method: IEM's one-minute files were rewritten as what the voice reading
+    proves (scripts in `50_asos_voice/`). `34_` and `48_ report` then ran
+    unchanged, at the YES mid, t clustered by city-day.
+  - The manager's first pass rounded the one-minute value (Nov margin 0:
+    +11.9¢ at +5 min, t 7.05). **The Challenger showed it fires ~2 min early.**
+    The reported temperature is the **5-minute mean**: rounded, it equals the
+    routine METAR's °F in 99.9% of 6,440 November reports, against 90.5% for
+    the best single minute.
+  - **The faithful version** (`voice5.py exact`):
+
+    | | +5 min mid |
+    |---|---|
+    | Nov, margin 0 | **+7.2¢ (t 4.53)** |
+    | 27.11–8.12, margin 0 | +4.0¢ (t 1.29) |
+    | 27.11–8.12, margin 1 (n 32, 93.8% died) | +7.4¢ (t 1.68) |
+
+- **New: someone already trades the reported value (Challenger, `path2.py`).**
+  - Lined up on the faithful crossing, the YES mid is flat to +2 min and
+    falls 3–6¢ between +3 and +5, in both periods.
+  - This happens at every minute of the 5-minute cycle. It also holds when the
+    crossing is ≥ 12 min before the next report, so it is not a race to the
+    report.
+  - So someone reads ASOS's per-minute reported temperature about 3.5 min
+    late, by phone or by some feed unknown to us.
+  - Edge after paying 3¢ over the mid, margin 0 (`bylag.py`):
+
+    | entry | +2 min | +3 min | +4 min | +5 min |
+    |---|---|---|---|---|
+    | Nov | +11.1¢ | +10.3¢ | +6.6¢ | +4.2¢ |
+    | 27.11–8.12 | +8.5¢ (t 2.9) | +6.9¢ | +3.2¢ | +1.0¢ |
+
+  - This corrects R-2026-12-10a's "nobody trades on the sensor". Nobody trades
+    the raw one-minute value, but the *reported* value is traded.
+- **Practical and ethical (the Challenger's estimate, not measured):**
+  - Entering by +3 min needs an automated call to each field **every minute**
+    through the warming hours, 30–60 s each. That keeps a pilots' safety line
+    busy most of the afternoon; many fields have one line.
+  - Roughly 5,000 call-minutes a day for ~13 crossings, at ~$27 of depth each
+    (R-2026-11-29i): about $40 a day at best, close to the calling cost.
+- **Decision:**
+  - **Not pursued by phone.** Polling an aviation safety line every minute
+    denies it to pilots. We do not do that, whatever the line count.
+  - Recorded so that any *legitimate* live source of the ASOS 5-minute reported
+    value is recognised at once, if one turns up (a licensed data feed, a
+    receiver of a broadcast meant for the public). The value is real, the
+    window is ~2–3 min, and someone already uses it.
+  - Optional free check: the faithful simulation on 9–31.12 (margin 0, +2 min,
+    3¢ over the mid, t > 2, ~150 crossings) once IEM's archive covers it.
+- **Status:** parked (no acceptable live source); the Hong Kong 10-minute
+  open data is the next free candidate.
+
 ### R-2026-12-16a · Aircraft temperatures near the airport — fails all three bars (pre-registered; results at the end)
 - **Owner's idea (16.12):** aircraft taking off and landing measure the air
   temperature. Can those measurements tell the airport's 2 m reading before
@@ -685,7 +750,9 @@ reverted, and 23 places where sources conflict — is in
 - **Still nobody trades on the sensor:**
   - the sensor crossed a median **35 min** before the killing report;
   - the price fell a median 2.2 min after the observation;
-  - in 57 of 58 dead-bucket events the market moved ≥ 5 min after the sensor;
+  - in 57 of 58 dead-bucket events the market moved ≥ 5 min after the sensor
+    (but see R-2026-12-16b: someone moves the price ~3.5 min after the
+    *reported* 5-minute value crosses);
   - the YES mid 1 min after the crossing was still ≥ 5¢ in 58 of 58.
 - **What it means:**
   - the gap is real out of sample — the only edge we have measured that held on
