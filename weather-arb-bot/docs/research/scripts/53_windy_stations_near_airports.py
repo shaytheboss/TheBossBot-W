@@ -39,10 +39,20 @@ API = "https://stations.windy.com/pws/v2/opendata/station"
 UA = {"User-Agent": "research-script (weather study)", "Accept": "application/json"}
 
 
+def _headers():
+    """The key normally comes from the environment's network secrets (the proxy adds it). For a one-off
+    run it can instead be read from a file named in WINDY_API_KEY_FILE — never commit that file."""
+    h = dict(UA)
+    p = os.environ.get("WINDY_API_KEY_FILE")
+    if p and os.path.exists(p):
+        h["windy-api-key"] = open(p).read().strip()
+    return h
+
+
 def _get_json(url):
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=_headers()), timeout=60) as r:
                 return json.loads(r.read())
         except Exception as e:  # noqa: BLE001
             code = getattr(e, "code", None)
@@ -117,14 +127,17 @@ def obs(data, radius="15"):
 
 def metars(data, airports_path):
     ap = sorted(json.load(open(airports_path)))
-    out = {}
-    for i in range(0, len(ap), 12):
-        ids = ",".join(ap[i:i + 12])
-        url = f"https://aviationweather.gov/api/data/metar?ids={ids}&format=json&hours=168"
-        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
-            for x in json.loads(r.read()):
-                out.setdefault(x["icaoId"], []).append({k: x.get(k) for k in ("obsTime", "rawOb", "metarType")})
-        time.sleep(1)
+    out, now = {}, int(time.time())
+    for icao in ap:                       # 48 h per request: a whole week in one call is capped
+        recs = {}
+        for back in range(0, 8 * 86400, 2 * 86400):
+            end = datetime.fromtimestamp(now - back, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            url = f"https://aviationweather.gov/api/data/metar?ids={icao}&format=json&hours=48&date={end}"
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+                for x in json.loads(r.read() or b"[]"):
+                    recs[(x["obsTime"], x.get("rawOb"))] = {k: x.get(k) for k in ("obsTime", "rawOb", "metarType")}
+            time.sleep(0.3)
+        out[icao] = sorted(recs.values(), key=lambda x: x["obsTime"])
     json.dump(out, open(os.path.join(data, "metars_7d.json"), "w"))
     print({k: len(v) for k, v in out.items()})
 
