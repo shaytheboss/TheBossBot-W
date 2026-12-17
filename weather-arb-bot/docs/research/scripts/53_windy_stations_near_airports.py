@@ -12,7 +12,7 @@ run, a file named in WINDY_API_KEY_FILE (never committed).
 
     python -I 53_windy_stations_near_airports.py catalogue <DATA>               # all open stations, paged
     python -I 53_windy_stations_near_airports.py near <DATA> <AIRPORTS.json> 25  # candidates ≤ 25 km
-    python -I 53_windy_stations_near_airports.py obs <DATA> 15                   # 7 days of readings, ≤ 15 km
+    python -I 53_windy_stations_near_airports.py obs <DATA> 15 [1]               # 7 days of readings, ≤ 15 km (1 = online only)
     python -I 53_windy_stations_near_airports.py metars <DATA> <AIRPORTS.json>   # the airports' own reports
     python -I 53_windy_stations_near_airports.py compare <DATA> <AIRPORTS.json> <CITIES.json>
 
@@ -105,8 +105,9 @@ def near(data, airports_path, radius="25"):
               "; ".join(f"{r['name'][:22]} {r['dist_km']} km dz {r['dz']}" for r in v[:3]))
 
 
-def obs(data, radius="15"):
-    rows = [r for r in json.load(open(os.path.join(data, "windy_near.json"))) if r["dist_km"] <= float(radius)]
+def obs(data, radius="15", online_only="0"):
+    rows = [r for r in json.load(open(os.path.join(data, "windy_near.json"))) if r["dist_km"] <= float(radius)
+            and (online_only != "1" or r.get("online"))]
     os.makedirs(os.path.join(data, "obs"), exist_ok=True)
     since = int(time.time()) - 7 * 86400 + 600
     for r in rows:
