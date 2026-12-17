@@ -523,7 +523,7 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
-### R-2026-12-17b · Private weather stations near the airport — PRE-REGISTRATION (written before any comparison)
+### R-2026-12-17b · Private weather stations near the airport — accurate (stage 1 passes) but no money (stage 2 fails); pre-registered, results at the end
 - **Owner's idea (17.12, screenshot from Windy):** a home station (WH2900, Monte
   Grande, a few km from Ezeiza) read 32 °C "6 m ago", while SAEZ's METAR (31 °C)
   was 50 min old. Can a nearby private station tell us the airport has passed
@@ -569,7 +569,46 @@ reverted, and 23 places where sources conflict — is in
   - **Pass:** positive at the conservative entry, clustered t > 2 by city-day.
   - Buenos Aires itself can only be tested with the Monte Grande station's own
     history (Weather Underground/Windy), which needs the owner.
-- **Status:** running (script `52_`).
+- **RESULTS (17.12, `52_ screen` / `trade`; 296 hourly files, 2.11–8.12, 16–24 UTC):**
+  - **Stage 1 — accuracy: PASSES (7 airports).**
+    - Best station per field, after its median offset:
+
+      | field | station | distance | reports/h | sd |
+      |---|---|---|---|---|
+      | ATL | F6303 | 3.9 km | 5.9 | 0.41 °C |
+      | LAX | 958SE | 5.0 km | 5.0 | 0.48 °C |
+      | LGA | F1633 | 6.6 km | 10.1 | 0.52 °C |
+      | MIA | 1801W | 8.4 km | 5.2 | 0.53 °C |
+      | ORD | F7086 | 6.3 km | 11.7 | 0.39 °C |
+      | SEA | G7501 | 3.3 km | 8.5 | 0.41 °C |
+      | SFO | AU221 | 6.2 km | 9.9 | 0.53 °C |
+
+    - DAL, AUS and HOU: too few reports; DEN: no station within 10 km.
+    - The truth itself is whole °F, and so are most APRS stations (offsets
+      of ±0.55 °C are 1 °F steps).
+  - **Stage 2 — trading: FAILS.**
+    - With m = 2 °F at every field: **87 trades on 61 city-days, 74.7% died,
+      NO priced 0.750 → −0.3¢/share (t −0.08)** at MADIS receipt + 1 min.
+    - Halves: +4.6 / −4.6¢.
+    - At obs + 2 min (APRS-like): −0.7¢.
+    - Secondary m = 1 °F (not the bar): 174 trades, −1.9¢ (t −0.76).
+    - Per field (m = 2): LGA +12.5¢ (n 16), SFO +8.3 (16), ATL −1.1 (27),
+      ORD −7.9 (8), SEA −14.1 (19). No field is evidence.
+  - **Why accurate is not enough.** The airport's own sensor, under the same
+    kind of rule, makes the bucket die 89% of the time at a 0.76–0.79 NO price
+    (R-2026-11-29i, R-2026-12-10a). The station proxy manages only 75% at 0.75:
+    - **The first crossing picks the moments when the station's error is
+      high.** A ±0.4–0.5 °C residual is small on average but decisive at the
+      margin.
+    - The market's price at that moment already says ~75%.
+  - **The edge lives in the settlement instrument itself**, not in a good
+    neighbour.
+- **Decision:** closed for proxy stations.
+  - Not worth the owner's time to fetch the Monte Grande station's history
+    (Weather Underground / Windy). It is a consumer station (WH2900) ~5–10 km
+    away. The best stations here were similar or better, and made nothing.
+  - The only remaining value is the airport's own reading live.
+- **Status:** rejected (stage 1 passed, stage 2 failed).
 
 ### R-2026-12-17a · Hong Kong: HKO's 10-minute open data — the market already trades on it
 - **Question:** R-2026-12-16b named one free candidate. Hong Kong settles on the
