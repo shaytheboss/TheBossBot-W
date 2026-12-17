@@ -27,6 +27,22 @@ DAY = T.astimezone(TZ).date()
 NB = neighbours("KAUS")
 
 
+@pytest.fixture(autouse=True)
+def _admin_clock(monkeypatch):
+    """The report's default window ("the last `days` days") reads the wall clock. Pin it to an
+    hour after T, so these tests keep exercising that default instead of expiring 30 days after
+    T — they did, at 20:00 UTC on 17.12.2026."""
+    import app.api.admin as admin
+
+    class _Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            t = T + timedelta(hours=1)
+            return t.astimezone(tz) if tz is not None else t.replace(tzinfo=None)
+
+    monkeypatch.setattr(admin, "datetime", _Clock)
+
+
 async def _world(monkeypatch, *, falling=4, target_high=70.2, target_now=69.8, users=True,
                  peak_hour=13.0, peak_month=None):
     from app.database import Base
