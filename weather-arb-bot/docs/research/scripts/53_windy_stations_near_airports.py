@@ -6,9 +6,9 @@ official report. Source: Windy Stations API v2 (stations.windy.com/api-reference
 "Open data stations"). Only stations whose owners publish them under an open
 licence are served. History is the last 7 days.
 
-The API key is NOT in this file. It goes in the environment's network secrets
-for stations.windy.com (header `windy-api-key`), and the proxy adds it to the
-request.
+The API key is NOT in this file: either the environment's network secret for
+stations.windy.com (header `windy-api-key`, added by the proxy) or, for a one-off
+run, a file named in WINDY_API_KEY_FILE (never committed).
 
     python -I 53_windy_stations_near_airports.py catalogue <DATA>               # all open stations, paged
     python -I 53_windy_stations_near_airports.py near <DATA> <AIRPORTS.json> 25  # candidates ≤ 25 km
@@ -133,9 +133,15 @@ def metars(data, airports_path):
         for back in range(0, 8 * 86400, 2 * 86400):
             end = datetime.fromtimestamp(now - back, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             url = f"https://aviationweather.gov/api/data/metar?ids={icao}&format=json&hours=48&date={end}"
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
-                for x in json.loads(r.read() or b"[]"):
-                    recs[(x["obsTime"], x.get("rawOb"))] = {k: x.get(k) for k in ("obsTime", "rawOb", "metarType")}
+            for attempt in range(5):
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+                        for x in json.loads(r.read() or b"[]"):
+                            recs[(x["obsTime"], x.get("rawOb"))] = {k: x.get(k) for k in
+                                                                    ("obsTime", "rawOb", "metarType")}
+                    break
+                except Exception:  # noqa: BLE001 — 502/504 from the gateway: wait and retry
+                    time.sleep(15 * (attempt + 1))
             time.sleep(0.3)
         out[icao] = sorted(recs.values(), key=lambda x: x["obsTime"])
     json.dump(out, open(os.path.join(data, "metars_7d.json"), "w"))
