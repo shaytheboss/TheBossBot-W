@@ -523,6 +523,32 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-17a · Hong Kong: HKO's 10-minute open data — the market already trades on it
+- **Question:** R-2026-12-16b named one free candidate. Hong Kong settles on the
+  HKO headquarters station, and HKO publishes open data for it (the owner
+  allowed data.weather.gov.hk on 17.12):
+  - `latest_1min_temperature.csv`;
+  - `latest_since_midnight_maxmin.csv`, the max since midnight in 0.1 °C.
+
+  Is this faster than the market?
+- **Delay (`51_hko_poll.sh`, polled every 30 s, 17.12 16:50–17:30 HKT):** each
+  10-minute value appears **7.7–8.6 min after its time** (5 of 5 updates). So it
+  is published at about minute 8 of each 10-minute cycle.
+- **When the Hong Kong price collapses (`51_hk_price_timing.py`, November minute
+  mids; dead buckets, YES ≥ 20¢ → < 5¢ within 30 min, 06–20 HKT):**
+  - 17 collapses on 14 days;
+  - by minute of the 10-minute cycle: **7–9: 12; 3–5: 5; 0, 1, 2 and 6: none**;
+  - all 10 residues equally likely would leave 4 of them empty with probability
+    ≈ 0.0002;
+  - **so the market reprices when HKO's file appears (minute 7–9)**;
+  - 5 of 17 at minute 3–5 suggest someone sees some of the data ~4 min sooner.
+    HKO's own site or app is a guess; not checked.
+- **Decision:** closed. The free feed is already what the Hong Kong market
+  trades on, at publication. An edge would be a pure race measured in seconds,
+  against traders already there, on one thin market a day.
+  - Hong Kong's settlement reading (R-2026-11-28 / §1 item 9) is unaffected.
+- **Status:** rejected (no lead).
+
 ### R-2026-12-16b · A faster source exists — the ASOS voice (whole °C, every minute) — but someone trades it at ~3.5 min, and polling it means tying up a pilots' line
 - **Question (owner, 16.12: "keep looking for faster sources"):** is there a
   live source of the airport's own reading, faster than the METAR?
