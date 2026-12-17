@@ -523,6 +523,54 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-17b · Private weather stations near the airport — PRE-REGISTRATION (written before any comparison)
+- **Owner's idea (17.12, screenshot from Windy):** a home station (WH2900, Monte
+  Grande, a few km from Ezeiza) read 32 °C "6 m ago", while SAEZ's METAR (31 °C)
+  was 50 min old. Can a nearby private station tell us the airport has passed
+  a bucket's top before the official report, so we buy NO in time? "This is an
+  example — find more."
+- **Where would it matter (`35_` re-run, 2–26 Nov):** share of a dying bucket's
+  price still there 1 min before the killing report.
+  - **The price waits for the report in Buenos Aires (84%)**, as in London 85,
+    Munich 91, Dallas 91, Seattle 81, San Francisco 82, Los Angeles 83, NYC 78,
+    Warsaw 82, Manila 100, Madrid 97, Tel Aviv 97, …
+  - It does *not* wait in Panama 17, São Paulo 26, Amsterdam 29, Taipei 33,
+    Jeddah 33 and Tokyo 40: someone there already has something faster.
+- **Source with history (free, lawful):** NOAA MADIS public mesonet.
+  - Hourly netCDF, ~33 MB per hour worldwide. Mostly CWOP/APRS home stations,
+    plus MesoWest and state networks.
+  - MADIS receives the reports a median 6 min after observation (p90 17).
+    Live CWOP stations also send over APRS within seconds.
+  - **Within 15 km (one hour, 17.12 12 UTC):**
+    - many at the US fields, e.g. SEA 2.1 km (12 a hour), LAX 2.6 (10), DAL
+      1.8/2.8, AUS 1.0, MIA 2.9, LGA 4.1 (12), ATL 3.9;
+    - abroad: London 3.8 km, Warsaw 4.2, Amsterdam 2.0, Manila 2.6,
+      Wellington 1.6;
+    - **none at SAEZ** (the Monte Grande station is on Windy/Weather
+      Underground, not in MADIS), nor at most Asian fields.
+  - MADIS's text-dump service returned no data to boxed requests, so the
+    netCDF files are used.
+- **Stage 1 — accuracy (fixed now):**
+  - US fields, 22–27.11, 11:00–17:00 local, stations ≤ 10 km, QC not bad.
+  - Each reading minus the airport's one-minute ASOS at the same minute (°C);
+    per station, the median offset and the residual sd.
+  - **Pass:** at ≥ 3 airports, the best station has **sd ≤ 0.6 °C** and **≥ 4
+    readings an hour**.
+- **Stage 2 — trading, only if stage 1 passes (fixed now):**
+  - **Data:** the stage-1 station per airport, 2.11–8.12, excluding 22–27.11.
+  - **Reading:** Tc = reading − its stage-1 offset.
+  - **Trigger:** for each bucket (top `hi`, °F), the first reading with
+    Tc > hi + m, where m = max(1, ceil(2 × sd in °F)). The routine reports so far
+    must still allow the bucket, YES ≥ 2¢, 06:00–24:00 local.
+  - **Entry:** NO at the YES mid at
+    - MADIS receipt + 1 min (conservative), and
+    - observation + 2 min (as over APRS).
+  - **Outcome:** dead by the day's routine max.
+  - **Pass:** positive at the conservative entry, clustered t > 2 by city-day.
+  - Buenos Aires itself can only be tested with the Monte Grande station's own
+    history (Weather Underground/Windy), which needs the owner.
+- **Status:** running (script `52_`).
+
 ### R-2026-12-17a · Hong Kong: HKO's 10-minute open data — the market already trades on it
 - **Question:** R-2026-12-16b named one free candidate. Hong Kong settles on the
   HKO headquarters station, and HKO publishes open data for it (the owner
