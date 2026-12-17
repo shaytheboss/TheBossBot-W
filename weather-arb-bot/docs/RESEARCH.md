@@ -608,6 +608,22 @@ reverted, and 23 places where sources conflict — is in
     (Weather Underground / Windy). It is a consumer station (WH2900) ~5–10 km
     away. The best stations here were similar or better, and made nothing.
   - The only remaining value is the airport's own reading live.
+- **Windy as a source outside the US (owner, 17.12; checked from search results
+  only — stations.windy.com and community.windy.com are not allowed in these
+  sessions):**
+  - Windy Stations API v2 has "open data stations" endpoints, e.g.
+    `stations.windy.com/api/v2/opendata/station/{id}/observation`.
+  - It needs a key from a (free) Windy account: stations.windy.com/stations →
+    "show key", sent as `windy-api-key`.
+  - **History is only the last 7 days**; Windy staff cut it from 30 because of
+    load.
+  - A list or radius endpoint is not confirmed. Windy staff told a developer
+    they do not offer a station API for apps. Commercial or trading use is
+    unclear, so ask Windy before any automated use.
+  - Its stations are the same kind of consumer stations that made nothing in
+    the US test above. Its METAR/WMO layers are not faster than aviationweather.
+  - A Buenos Aires test would need the owner's key and weekly pulls of the
+    7-day history for ~4 weeks. Prior: negative. Not started.
 - **Status:** rejected (stage 1 passed, stage 2 failed).
 
 ### R-2026-12-17a · Hong Kong: HKO's 10-minute open data — the market already trades on it
