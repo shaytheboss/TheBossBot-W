@@ -583,10 +583,17 @@ reverted, and 23 places where sources conflict — is in
       earlier.
 - **Decision:** delivered as a watch-list with that header; nothing built, no
   bot change.
-- **Next (owner's call):**
-  - (1) Save the key in the environment's network secrets, so a weekly pull can
-    re-check the stations for ~4 weeks.
+- **Next:**
+  - (1) The owner said yes (17.12) to a weekly re-check.
+    - It is a scheduled task, "Windy watch-list weekly re-check": Thursdays
+      11:43 Israel time, from 24.12.2026 to about 14.1.2027.
+    - It runs `53_ recheck` with the week-1 offsets fixed
+      (`research/windy-watchlist-2026-12-17.json`).
+    - **It needs the key saved as a network secret for stations.windy.com.**
+      The secure form could not open on the owner's phone. Without the key, the
+      run reports that and stops.
   - (2) Upload a fresh Real track CSV for the Challenger's test.
+- **Weekly re-checks:** (one line per run)
 - **Status:** open (list delivered; validation pending).
 
 ### R-2026-12-17b · Private weather stations near the airport — accurate (stage 1 passes) but no money (stage 2 fails); pre-registered, results at the end
