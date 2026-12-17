@@ -1,0 +1,233 @@
+[
+ {
+  "icao": "EFHK",
+  "id": "f06840f5",
+  "name": "Jupperinranta",
+  "role": "pick",
+  "dist_km": 12.91,
+  "week1_off_day": -0.1,
+  "week1_sd_day": 0.39,
+  "week1_n": 335,
+  "every_min": 10.0
+ },
+ {
+  "icao": "EFHK",
+  "id": "f06a3b2d",
+  "name": "Nuottaniementie, Espoo",
+  "role": "backup",
+  "dist_km": 22.75,
+  "week1_off_day": 0.6,
+  "week1_sd_day": 0.52,
+  "week1_n": 306,
+  "every_min": 10.0
+ },
+ {
+  "icao": "EFHK",
+  "id": "f0bdd7c4",
+  "name": "Kaskisaari",
+  "role": "backup",
+  "dist_km": 18.02,
+  "week1_off_day": 0.6,
+  "week1_sd_day": 0.54,
+  "week1_n": 335,
+  "every_min": 5.0
+ },
+ {
+  "icao": "EHAM",
+  "id": "0GqjY2bF",
+  "name": "Amsterdam Holendrecht",
+  "role": "pick",
+  "dist_km": 12.16,
+  "week1_off_day": -0.2,
+  "week1_sd_day": 0.43,
+  "week1_n": 336,
+  "every_min": 5.0
+ },
+ {
+  "icao": "EHAM",
+  "id": "f06434e0",
+  "name": "Surfclub Ter Aar",
+  "role": "backup",
+  "dist_km": 13.73,
+  "week1_off_day": -0.3,
+  "week1_sd_day": 0.45,
+  "week1_n": 253,
+  "every_min": 5.0
+ },
+ {
+  "icao": "EHAM",
+  "id": "1f05b64ff",
+  "name": "Foodforest Broekermeer",
+  "role": "backup",
+  "dist_km": 17.56,
+  "week1_off_day": -0.3,
+  "week1_sd_day": 0.45,
+  "week1_n": 336,
+  "every_min": 5.0
+ },
+ {
+  "icao": "EHAM",
+  "id": "f0597b8d",
+  "name": "Meteo Diemen",
+  "role": "backup",
+  "dist_km": 11.74,
+  "week1_off_day": 0.0,
+  "week1_sd_day": 0.46,
+  "week1_n": 336,
+  "every_min": 5.0
+ },
+ {
+  "icao": "EPWA",
+  "id": "73cc84f06e39b7",
+  "name": "DataLogger",
+  "role": "pick",
+  "dist_km": 4.22,
+  "week1_off_day": 0.1,
+  "week1_sd_day": 0.48,
+  "week1_n": 335,
+  "every_min": 5.0
+ },
+ {
+  "icao": "EPWA",
+  "id": "BuDiyD",
+  "name": "Oko Cyklonu",
+  "role": "backup",
+  "dist_km": 14.42,
+  "week1_off_day": -0.05,
+  "week1_sd_day": 0.61,
+  "week1_n": 331,
+  "every_min": 5.0
+ },
+ {
+  "icao": "KSEA",
+  "id": "yavs09Fp",
+  "name": "Des Moines",
+  "role": "pick",
+  "dist_km": 7.22,
+  "week1_off_day": 0.3,
+  "week1_sd_day": 0.58,
+  "week1_n": 165,
+  "every_min": 5.0
+ },
+ {
+  "icao": "KLGA",
+  "id": "5IFK79UN",
+  "name": "Astoria Yacht Club",
+  "role": "pick",
+  "dist_km": 4.12,
+  "week1_off_day": -0.2,
+  "week1_sd_day": 0.59,
+  "week1_n": 161,
+  "every_min": 10.0
+ },
+ {
+  "icao": "KLGA",
+  "id": "f068f8b9",
+  "name": "Hempstead Harbour Club",
+  "role": "backup",
+  "dist_km": 21.25,
+  "week1_off_day": -0.35,
+  "week1_sd_day": 0.55,
+  "week1_n": 163,
+  "every_min": 5.0
+ },
+ {
+  "icao": "KAUS",
+  "id": "uUfwunT",
+  "name": "5000 block Pecan Springs Road",
+  "role": "pick",
+  "dist_km": 12.22,
+  "week1_off_day": -0.4,
+  "week1_sd_day": 0.58,
+  "week1_n": 165,
+  "every_min": 5.0
+ },
+ {
+  "icao": "KDAL",
+  "id": "f06f5f24",
+  "name": "scwdallas",
+  "role": "pick",
+  "dist_km": 14.3,
+  "week1_off_day": -0.55,
+  "week1_sd_day": 0.51,
+  "week1_n": 164,
+  "every_min": 5.0
+ },
+ {
+  "icao": "KORD",
+  "id": "f06eb0d8",
+  "name": "Wheaton pws",
+  "role": "pick",
+  "dist_km": 15.57,
+  "week1_off_day": -0.12,
+  "week1_sd_day": 0.68,
+  "week1_n": 162,
+  "every_min": 5.0
+ },
+ {
+  "icao": "KMIA",
+  "id": "f0601911",
+  "name": "Galloway Glen",
+  "role": "pick",
+  "dist_km": 13.12,
+  "week1_off_day": -0.84,
+  "week1_sd_day": 0.71,
+  "week1_n": 154,
+  "every_min": 5.0
+ },
+ {
+  "icao": "LIMC",
+  "id": "f0043786",
+  "name": "IW2DZX-Solbiate Olona",
+  "role": "pick",
+  "dist_km": 12.39,
+  "week1_off_day": -0.07,
+  "week1_sd_day": 0.79,
+  "week1_n": 333,
+  "every_min": 10.0
+ },
+ {
+  "icao": "NZWN",
+  "id": "wOECkr1W",
+  "name": "Petone Waterfront",
+  "role": "pick",
+  "dist_km": 12.93,
+  "week1_off_day": -0.65,
+  "week1_sd_day": 0.84,
+  "week1_n": 335,
+  "every_min": 5.0
+ },
+ {
+  "icao": "RJTT",
+  "id": "1f071498e",
+  "name": "JQ1YUX weather staion",
+  "role": "pick",
+  "dist_km": 10.37,
+  "week1_off_day": 0.0,
+  "week1_sd_day": 0.88,
+  "week1_n": 309,
+  "every_min": 5.0
+ },
+ {
+  "icao": "LEMD",
+  "id": "f0647ea1",
+  "name": "Rivas-Vaciamadrid Centro",
+  "role": "pick",
+  "dist_km": 12.55,
+  "week1_off_day": 0.2,
+  "week1_sd_day": 0.88,
+  "week1_n": 335,
+  "every_min": 5.0
+ },
+ {
+  "icao": "SAEZ",
+  "id": "lLcvmlMx",
+  "name": "wh2900",
+  "role": "pick",
+  "dist_km": 6.89,
+  "week1_off_day": -0.5,
+  "week1_sd_day": 0.89,
+  "week1_n": 171,
+  "every_min": 5.0
+ }
+]

@@ -211,7 +211,76 @@ def compare(data, airports_path, cities_path):
                   f"| n{x['n']:3} offset {x['off']:+.2f} sd {x['sd']:.2f} | day offset {x['off_day']} sd {x['sd_day']}")
 
 
+def recheck(data, baseline_path, cities_path):
+    """Weekly re-check of the watch-list (R-2026-12-17c): the last 7 days of each listed station against its
+    field's METARs, 10:00–17:00 local, with the WEEK-1 OFFSET FIXED. A station is kept if the error around the
+    fixed offset (rms) is ≤ 0.9 °C and its offset has not moved more than 0.5 °C; tier A if the rms is ≤ 0.5."""
+    from datetime import timedelta
+    base = json.load(open(baseline_path))
+    tz_of = {v[0]: v[1] for v in json.load(open(cities_path)).values()}
+    os.makedirs(os.path.join(data, "obs"), exist_ok=True)
+    since = int(time.time()) - 7 * 86400 + 600
+    mets, now = {}, datetime.now(timezone.utc)
+    for icao in sorted({b["icao"] for b in base}):
+        recs = {}
+        for back in (0, 2, 4, 6):
+            end = (now - timedelta(days=back)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            url = f"https://aviationweather.gov/api/data/metar?ids={icao}&format=json&hours=48&date={end}"
+            for attempt in range(5):
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+                        for x in json.loads(r.read() or b"[]"):
+                            recs[(x["obsTime"], x.get("rawOb"))] = x
+                    break
+                except Exception:  # noqa: BLE001
+                    time.sleep(15 * (attempt + 1))
+            time.sleep(0.3)
+        mets[icao] = list(recs.values())
+    rows = []
+    for b in base:
+        try:
+            j = _get_json(f"{API}/{urllib.parse.quote(b['id'])}/observation?fromTs={since}")
+        except Exception as e:  # noqa: BLE001
+            rows.append(dict(b, status=f"fetch failed: {e}"))
+            continue
+        time.sleep(1)
+        d = j.get("data") or {}
+        ts = np.array(d.get("ts") or [], dtype=float) / 1000
+        tc = np.array([np.nan if v is None else v - 273.15 for v in (d.get("temp") or [])])
+        tz = ZoneInfo(tz_of.get(b["icao"], "UTC"))
+        diffs = []
+        for x in mets.get(b["icao"], []):
+            if x.get("metarType") == "SPECI" or (x.get("rawOb") or "").startswith("SPECI"):
+                continue
+            a = _tgroup_c(x.get("rawOb"))
+            if a is None or not len(ts) or not 10 <= datetime.fromtimestamp(x["obsTime"], tz).hour < 17:
+                continue
+            i = int(np.argmin(np.abs(ts - x["obsTime"])))
+            if abs(ts[i] - x["obsTime"]) <= 300 and np.isfinite(tc[i]):
+                diffs.append(tc[i] - a)
+        if len(diffs) < 10:
+            rows.append(dict(b, status=f"too few daytime matches ({len(diffs)}); readings {len(ts)}"))
+            continue
+        v = np.array(diffs)
+        rms = float(np.sqrt(np.mean((v - b["week1_off_day"]) ** 2)))
+        drift = float(np.median(v)) - b["week1_off_day"]
+        keep = rms <= 0.9 and abs(drift) <= 0.5
+        rows.append(dict(b, n_day=len(v), off_now=round(float(np.median(v)), 2), drift=round(drift, 2),
+                         rms_fixed=round(rms, 2), status=("KEEP, tier A" if keep and rms <= 0.5 else
+                                                          "KEEP, tier B" if keep else "DROP")))
+    stamp = now.strftime("%Y-%m-%d")
+    json.dump(rows, open(os.path.join(data, f"recheck_{stamp}.json"), "w"), indent=1, ensure_ascii=False)
+    print(f"Watch-list re-check {stamp} (7 days, 10–17 local, week-1 offset fixed):")
+    for r in rows:
+        extra = (f"n{r['n_day']:3}  offset now {r['off_now']:+.2f} (drift {r['drift']:+.2f})  rms {r['rms_fixed']:.2f}"
+                 if "rms_fixed" in r else "")
+        print(f"  {r['icao']} {r['role']:6} {r['name'][:26]:26} {extra:58} → {r['status']}")
+
+
 if __name__ == "__main__":
     a = sys.argv
+    if a[1] == "recheck":
+        recheck(*a[2:5])
+        sys.exit(0)
     {"catalogue": lambda: catalogue(a[2]), "near": lambda: near(*a[2:5]), "obs": lambda: obs(*a[2:4]),
      "metars": lambda: metars(*a[2:4]), "compare": lambda: compare(*a[2:5])}[a[1]]()
