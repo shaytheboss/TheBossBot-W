@@ -202,3 +202,35 @@ Format:
   - **phone polling ruled out on ethical grounds**, regardless of line count;
   - the 9–31.12 data-only check left optional.
 - **Outcome (later):** —
+
+### C-2026-12-17a · A Windy watch-list per settlement airport
+- **Plan:** a list of the nearest geographically similar Windy stations, for the
+  owner to read next to the METAR. Built from 7 days of station-vs-METAR
+  comparison (R-2026-12-17c).
+- **Main objections, all serious:**
+  - **Already tried with better stations:** US stations at sd 0.39–0.53 made
+    −0.3¢ (R-2026-12-17b).
+  - **Accurate is not useful:** the first crossing picks the station's error.
+  - **The readings are 6–18 min old,** and the price already moves before the
+    report in Amsterdam, Tokyo and Taipei.
+  - **The 7 days flatter the list:**
+    - the offsets were fitted and scored on the same week;
+    - the passing stations are the best of 46;
+    - the week was quiet weather.
+  - **It can hurt by adding confidence** to manual buys (speculative).
+- **Verdict:** needs a test first.
+- **Conditions for handing it over:**
+  - no US, Amsterdam, Tokyo or Taipei;
+  - a second week must confirm each station;
+  - show the offset, interval and delay;
+  - a "not a buy signal" header;
+  - never a reason to buy bigger or pay more than the mid + 2¢;
+  - read by hand only.
+- **Manager's actions:**
+  - delivered as a brake-only list with the header, the tiers, the offsets and
+    the price-already-moves notes;
+  - the US and Amsterdam rows are kept, but marked;
+  - the second-week check needs the key saved as a network secret (asked of
+    the owner);
+  - the Real-track test waits for a fresh CSV.
+- **Outcome (later):** —

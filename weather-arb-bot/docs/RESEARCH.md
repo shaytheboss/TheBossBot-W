@@ -523,6 +523,72 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-17c · A Windy watch-list per settlement airport (the whole team) — a brake, not a trigger
+- **Owner (17.12):** list, for each Polymarket airport, the nearest Windy
+  stations in a setting like the field's (not in a dense city); "activate all
+  our experts".
+- **Data:**
+  - Windy Stations open-data API, with the owner's key (host allowed 17.12).
+    It serves only stations published under an open licence, with 7 days of
+    history.
+  - Catalogue: 16,130 public stations.
+  - Within 25 km of the 48 fields: 429. Within 15 km: 156, of which only 48 sent
+    data in 7 days. In the 15–25 km ring, 68 are online.
+  - Each station scored against the field's routine METAR at the same minute
+    (script `53_`).
+- **Result:** the list is `research/windy-watchlist-2026-12-17.md`.
+  - **Tier A (day sd ≤ 0.5 °C):** Helsinki Jupperinranta 0.39; Amsterdam
+    Holendrecht, Ter Aar, Broekermeer 0.43–0.45; Warsaw DataLogger 0.48.
+  - **Tier B:** Seattle Des Moines 0.58, NYC Astoria 0.59, Austin Pecan
+    Springs 0.58, Dallas scwdallas 0.51 (a roof), Chicago Wheaton 0.68, Miami
+    Galloway 0.71, Milan Solbiate 0.79, Wellington Petone 0.84, Tokyo JQ1YUX
+    0.88, Madrid Rivas 0.88, **Buenos Aires wh2900 (the owner's Monte Grande
+    station) 0.89, offset −0.5 °C by day**.
+  - **None usable:** Cape Town, San Francisco, Los Angeles, Tel Aviv, Taipei,
+    Manila, Singapore, Denver, Paris, London, Atlanta.
+  - **No public station:** most Chinese cities, Jeddah, Busan, São Paulo,
+    Moscow, Lucknow and others.
+- **The team:**
+  - **Adama** picked by terrain. Flagged roofs (agl ≥ 15–100 m), impossible
+    metadata (agl 625/710 = the elevation typed twice; dz +413), seaward and
+    hill sites. Said what site to look for at each field without a station.
+  - **Forecaster:** a nearby station gives no lead on a heating day, only
+    noise. It can warn ahead of an *upwind* front or sea breeze: 15–20 min over
+    12 km for a front, 50–100 min for a sea-breeze front. December numbers are
+    winter lows.
+  - **Referee:** all 48 ICAOs match the current rules (EGLC, KDEN; Hong Kong
+    HKO left out). Toronto's METAR has no T-group either. 12 stations report
+    whole °C. 12 have agl copied from elevation. Exclude the four airport
+    mirrors by name.
+  - **Mr. Mispar:**
+    - 7 days ≈ 40 independent readings per station, so the sd is known to
+      ± ~22%. Tiers are stable; the order within a tier is not (EHAM top 3
+      would need ~160 days).
+    - Whole-°C METARs add ~0.083 to the variance: true sd ≈ √(sd² − 0.083).
+    - As a trigger, no rule fixed the selection-on-noise problem (single
+      reading 60% won, 3-in-a-row 46%, 30-min mean 48%, anchored 68%; all CIs
+      overlap, far below the 89% of the field's own sensor). Proving +5¢ at a
+      0.75 price needs ~500 trades.
+  - **Trader:** not tradable as a trigger: 10–20 min behind the field's sensor,
+    thin books, someone already at ~3.5 min. Use as a **brake**: no YES on a
+    bucket the station shows ≥ 1 °C past; skip or halve a city-day where the
+    station leaves its usual offset. Risk caps per city-day, weather system and
+    day.
+  - **Challenger:** "needs a test first".
+    - As a trading aid it already fails on the evidence; it can hurt by adding
+      false confidence.
+    - Hand it over only as a brake, with a "not a buy signal" header, and only
+      after a second week confirms each station.
+    - Cheapest test: the owner's own Real track buys vs the station ~9 min
+      earlier.
+- **Decision:** delivered as a watch-list with that header; nothing built, no
+  bot change.
+- **Next (owner's call):**
+  - (1) Save the key in the environment's network secrets, so a weekly pull can
+    re-check the stations for ~4 weeks.
+  - (2) Upload a fresh Real track CSV for the Challenger's test.
+- **Status:** open (list delivered; validation pending).
+
 ### R-2026-12-17b · Private weather stations near the airport — accurate (stage 1 passes) but no money (stage 2 fails); pre-registered, results at the end
 - **Owner's idea (17.12, screenshot from Windy):** a home station (WH2900, Monte
   Grande, a few km from Ezeiza) read 32 °C "6 m ago", while SAEZ's METAR (31 °C)
