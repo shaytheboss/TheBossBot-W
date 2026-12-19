@@ -49,6 +49,10 @@ The short version. Each line points to the entries behind it.
 4. **The bot's stated confidence is inflated:** "91–92%" won 74%, "95–96%" 78%,
    "97%" 83% (same day); live Real track "~93%" won 66%. A NO at "97%" is just
    the 3% probability floor. (R-2026-11-21a, R-2026-11-27a, R-2026-11-27h)
+   **Live Real track 22.11–18.12 (474 buys):** the bot said 94%, it won 61%,
+   the price said 68%: −6.5¢/share (t −3.35), −$154 at 5 shares. On the new
+   dates 5–18.12 alone it lost −9.4¢ (t −3.19), worse than luck, and every
+   idea written down beforehand failed there. (R-2026-12-19c)
 5. **Same-day ≥91% looked profitable on May–Nov positions (+3.0¢, t=2.39) but did
    not hold up:** live it made −1.6¢ (107 settled), and on November's shadow
    data the same rule made −1.7¢. (R-2026-11-21a → 27a → 27b)
@@ -523,6 +527,106 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-19c · Real track, two new weeks (5–18.12): every idea written down beforehand failed, and the loss is now larger than luck
+- **Owner (19.12):** analyse the Real track CSV and say whether there is
+  something here once the factors are put together: not every city is alike,
+  we don't need all of them, the actual hour of the alert, the confidence, etc.
+- **Data:** the owner's Real track CSV of 19.12:
+  - 484 buys, 474 settled, event dates 22.11–18.12, 385 city-days;
+  - all are NO buys, 483 α and 1 β.
+  - **Before** = event dates < 5.12, the dates R-2026-12-04a saw (277).
+    **After** = 5–18.12 (197), dates nothing had been fitted on.
+  - Every buy *after* came at 08:00–16:00 local, i.e. the current setup with the
+    08:00 start.
+  - Script `56_` (reuses `47_`): P&L per share at the price paid, t clustered
+    by city-day.
+- **Overall:**
+
+  | period | n | bot said | won | price said | P&L/share | t | 5 shares |
+  |---|---|---|---|---|---|---|---|
+  | before | 277 | 94% | 64% | 68.0¢ | −4.4¢ | −1.72 | −$61.19 |
+  | after | 197 | 94% | **58%** | 67.8¢ | **−9.4¢** | **−3.19** | −$92.50 |
+  | all | 474 | 94% | 61% | 67.9¢ | −6.5¢ | −3.35 | −$153.69 |
+
+  - **At the mid** (without the spread): before −1.9¢, after −6.3¢, all −3.7¢.
+    The mean half-spread is 2.8¢. **So it is not only the spread: the buys
+    are wrong more often than the price says.**
+  - **Market-is-right simulation, after:** 90% of 20,000 worlds fall between
+    −$47.50 and +$47.50, and the real result is −$92.50. So this is **worse
+    than luck**.
+  - In R-2026-12-04a the total was inside that band.
+- **What was written down before the "after" dates existed, scored on them:**
+  - **95–96% (R-2026-12-04b):** +1.2¢ before → **−12.0¢ after** (n 58, t −1.98).
+  - **The eight cities to watch** (Munich, Busan, Qingdao, Chengdu, Wellington,
+    Taipei, Milan, São Paulo): −11.6¢ after, against **−8.7¢ (t −2.50) for
+    all the other cities**. Dropping them leaves a loss.
+  - **R-2026-12-04a's three best cities** (Lucknow, Wuhan, Helsinki): −5.3¢
+    after.
+  - **"Regular bot did not already hold":** −5.5¢ after, still negative (held
+    −10.9¢).
+  - **City persistence:**
+    - the correlation of city P&L before → after is +0.10 (+0.07 and +0.11 in
+      R-2026-12-04a);
+    - cities positive before made −3.7¢ after; cities ≤ 0 before made −13.1¢.
+  - **The physical city groups** (Forecaster and Adama, R-2026-12-01b, written
+    for the morning-model question and used here as a split made on physical
+    grounds):
+    - "autumn A": −0.1¢ → −9.9¢ (t −2.72);
+    - "decouples": −5.8¢ → −8.4¢;
+    - neither list: −12.3¢ → −9.1¢.
+- **The owner's cuts, before / after:**
+  - **Confidence:**
+    - 91–92%: −9.6 / −5.5¢;
+    - 93–94%: −4.3 / −13.0¢;
+    - 95–96%: +1.2 / −12.0¢;
+    - 97–99%: −2.3 / −6.8¢.
+
+    No level is positive in both periods, and the rate does not rise with
+    confidence.
+  - **Local hour:**
+    - **08:00–08:59: −6.6 / −13.5¢ (n 107 after, t −3.06).** The first hour
+      collects the buckets that qualified overnight, and it is the worst.
+    - 09: −11.8 / −0.4¢;
+    - 10–11: −4.2 / −1.4¢;
+    - 12+: +2.7 (n 8) / −14.5¢.
+    - 09–11 is the least bad but not positive in either period.
+  - **Price paid:**
+    - 0–60¢: +5.8 / −5.7¢;
+    - 60–70¢: −20.1 / −4.2¢;
+    - 70–80¢: −3.1 / −15.3¢;
+    - 80¢+: +19.3 (n 12) / −3.5¢ (n 13).
+
+    The bands swap places between periods.
+  - **Spread:** 0–3¢ −0.8 / +13.9¢ (n 6); 3–6¢ −6.3 / −11.9¢; 6¢+ −2.6 / −8.9¢.
+  - **Confidence × hour, after:** 95%+ at 09–11 local is +4.5¢ (n 28,
+    t +0.58), the one positive cell of six. It was found after looking, and
+    it is tiny.
+  - **Single cities:** the after-period's best (Tokyo +26¢ n 5, Karachi +20¢
+    n 6, Busan +10¢ n 6) include Busan, the before-period's worst (−31¢). Its
+    best (Lucknow +22¢, Wuhan +18¢) turned negative.
+- **The opposite trade** (buy YES at 1 − NO bid on the same alerts): −0.7¢
+  before, +3.3¢ after (t +1.11), +1.0¢ overall (t +0.50). Not an edge either;
+  the spread takes what the bot's error gives.
+- **The Challenger's Windy-brake test** (R-2026-12-17c, "the owner's buys vs
+  the station ~9 min earlier") was **not run**:
+  - Windy keeps 7 days, so only 26 buys qualify (12–18.12), 13 of them lost:
+    far too few.
+  - Most buys are at 08:00 local, when a station's reading says little about
+    the afternoon's maximum.
+- **Decision:** there is no combination here.
+  - The bot's ≥ 91% is a ~60% event that the market prices at ~68%. The more
+    the bot disagrees with the price, the more often the price is right
+    (R-2026-12-04a's edge cut).
+  - Following the Real track's alerts with money loses. **The owner should not
+    trade them.**
+  - Whether to keep the track running as a free measurement or turn its alerts
+    off is the owner's call. Nothing was changed in the bot.
+  - The shadow forward check (R-2026-12-04b) is left as registered, judged
+    once at ≥ 500 buys. This file's 95–96% after the cut (−12.0¢, n 58) is
+    reported here only.
+- **Status:** rejected (Real track as anything to trade, again, now on fresh
+  dates).
+
 ### R-2026-12-19b · Two candidate fast sources measured live — NOAA's raw files are not the fast traders' feed; Tokyo's traders follow JMA's 10-minute AMeDAS
 - **Owner (19.12, "מאשר"):** measure the two candidates from R-2026-12-19a in
   real time. The owner allowed both hosts.
@@ -750,7 +854,9 @@ reverted, and 23 places where sources conflict — is in
     - **It needs the key saved as a network secret for stations.windy.com.**
       The secure form could not open on the owner's phone. Without the key, the
       run reports that and stops.
-  - (2) Upload a fresh Real track CSV for the Challenger's test.
+  - (2) Upload a fresh Real track CSV for the Challenger's test. → The CSV
+    came on 19.12. The test could cover only 26 buys (Windy keeps 7 days), so
+    it was not run (R-2026-12-19c).
 - **Weekly re-checks:** (one line per run)
 - **Status:** open (list delivered; validation pending).
 
