@@ -620,7 +620,8 @@ reverted, and 23 places where sources conflict — is in
   - Following the Real track's alerts with money loses. **The owner should not
     trade them.**
   - Whether to keep the track running as a free measurement or turn its alerts
-    off is the owner's call. Nothing was changed in the bot.
+    off was the owner's call. **Owner (19.12): keep the alerts running, as a
+    measurement.** Nothing was changed in the bot.
   - The shadow forward check (R-2026-12-04b) is left as registered, judged
     once at ≥ 500 buys. This file's 95–96% after the cut (−12.0¢, n 58) is
     reported here only.
