@@ -319,6 +319,12 @@ reverted, and 23 places where sources conflict — is in
   "NO near 99¢" bots earn ~0% on temperature markets.
 - **Status:** adopted (research only; nothing trades).
 
+### R-2026-12-19-researcher · Wallet study: new list, one marginal consistent winner, copy test broken
+- **Data:** `research/reports/2026-12-19-wallets.md` — top 20 weather wallets by month P&L, temperature trades 5–19 Dec (14 days).
+- **Result:** the November winners (WrongBy1Degree, 0x9506…) are out of the top 20. One wallet meets the consistency rule: Weather-Guru, 918 buys, +$1,488 (5.3%), both halves positive, buys 1–2 days ahead, not bot-like. Larger wallets 0xeb1b3e… (3.8%) and 0x65f722… (2.6%) buy 1–2 days ahead at model-release hours. "NO near 99¢" wallets ~0% again.
+- **Copy test not measured:** CLOB `prices-history` returns HTTP 410 ("retired", moved to data-api v2 `/prices-history`); `20_researcher_wallets.py` `mid_after` must be ported before the copy window can be checked again.
+- **Status:** recorded; script fix open.
+
 ### R-2026-11-28b · The settlement rules as written in November
 - **Question:** what exactly settles each market now, and does the bot read it?
   (Found while building Adama's station folder.)
