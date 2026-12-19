@@ -523,6 +523,64 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-19a · Who moves the price before the report — two kinds of fast traders, by their clocks
+- **Owner (18.12):** "other users see the information before everyone — they
+  move the market before the official report. Where do they see it?"
+- **Data:** November 2–26, offline (script `54_`):
+  - 6,502 dead-bucket events in 48 cities;
+  - every taker trade toward the bucket's death (YES sold or NO bought at an
+    implied YES ≥ 5¢) in [O − 60 min, R + 2 min];
+  - O = the killing report's observation time; R = aviationweather's receipt;
+  - **21,352 trades, $388,807**;
+  - in the US also the first minute the ASOS *reported* (5-min mean)
+    temperature crossed the bucket's top.
+- **Almost nothing happens after R** (0% of $ in every city). Before O, by city:
+  - Chongqing 92%, Tokyo 98%, Chengdu 100%, Seoul 99%, Amsterdam 100%, Taipei
+    97%, Cape Town 97%;
+  - but Karachi 11%, Lucknow 12%, Istanbul 23% and Tel Aviv 30%: there most
+    informed $ comes between O and R.
+- **Group 1 — they have the METAR ~1 min after observation, while aviationweather
+  has it 3.4–6.1 min after.** Same events, median lag after O:
+
+  | wallet | lag after O (min) | cities |
+  |---|---|---|
+  | 0x9FB0c41f | 0.47 (p10 0.32, p90 0.57) | Chinese cities |
+  | Weatherstappen | 1.07 (p90 1.27) | Munich, Milan, Istanbul |
+  | HighTempTation | 1.22 | Moscow, Cape Town, Wellington, KL |
+  | Bassss83 | 1.30 | |
+  | 0x1315… | 1.35 | |
+  | 0x4536… | 1.89 | Karachi, São Paulo, Madrid, Tel Aviv |
+
+  - That is an automated feed of the report itself, faster than aviationweather.
+    Candidates, not yet checked: NOAA's raw-text server (tgftp; refused by these
+    sessions' proxy), national aviation-met feeds, paid aviation-data APIs.
+- **Group 2 — they trade 5–35 min before the observation, so they read a live
+  sensor or a national 10-minute feed:**
+  - 241532532432 (0xce0b1054): 357 trades, median 35 min before O, 99% before O.
+    London, Wellington, Singapore, São Paulo, and the US. **In the US its
+    median is 3.2 min after the ASOS reported value crosses.**
+  - chuhe6886: −24.8 min, Chengdu, Wuhan, Beijing, Shenzhen.
+  - polichsehyun: −5.3 min, UTC minute mod 10 mostly 8–9.
+  - Bakuskyvs: −6.5 min, minute 8.
+  - 0x8888B: −2.8 min, Tokyo ×29, minutes 7 and 9; JMA's 10-minute AMeDAS is
+    the likely source, not checked.
+  - **US, all informed trades before O:** relative to the ASOS reported
+    crossing, the trades per minute are ~50–90 at baseline, then **245 at
+    +2 min, 170 at +3 and 104 at +4**. This confirms R-2026-12-16b: the
+    per-minute ASOS value is read about 2–4 min after it crosses.
+- **Group 3** (R-2026-11-27g): the model-run bot (WrongBy1Degree), which buys
+  within a minute of each ECMWF run, a day ahead.
+- **What it means:** no secret information. Bots read public or professional
+  feeds seconds to minutes ahead and enter automatically. To compete, we would
+  need such a feed, measured, plus automated entry.
+- **Next (owner's call), free:** measure two candidate sources' delay
+  live, as was done for HKO (R-2026-12-17a). Each needs the owner to allow a
+  host.
+  - (a) NOAA tgftp raw METARs against aviationweather. Is it the ~1-min
+    report?
+  - (b) JMA AMeDAS 10-minute data for Tokyo. Does it publish at minute 7–9?
+- **Status:** open.
+
 ### R-2026-12-17c · A Windy watch-list per settlement airport (the whole team) — a brake, not a trigger
 - **Owner (17.12):** list, for each Polymarket airport, the nearest Windy
   stations in a setting like the field's (not in a dense city); "activate all
