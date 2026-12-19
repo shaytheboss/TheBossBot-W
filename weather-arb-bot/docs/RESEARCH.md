@@ -523,6 +523,103 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-19b · Two candidate fast sources measured live — NOAA's raw files are not the fast traders' feed; Tokyo's traders follow JMA's 10-minute AMeDAS
+- **Owner (19.12, "מאשר"):** measure the two candidates from R-2026-12-19a in
+  real time. The owner allowed both hosts.
+- **Data:** 19.12.2026, 04:41–06:30 UTC, one window of 70 minutes (script `55_`).
+  - (a) **NOAA tgftp:** all 48 settlement ICAOs, `stations/<ICAO>.TXT`, polled
+    every 90 s. The file's `Last-Modified` is the server's update time, so the
+    poll interval does not limit the measurement.
+    - 132 reports; 131 matched to aviationweather's `receiptTime` for the same
+      report.
+  - (b) **JMA AMeDAS:** `latest_time.txt` polled every 20 s. Its
+    `Last-Modified` is the publication time of each 10-minute slot (8 slots).
+  - Offline: the November informed trades from `54_` (R-2026-12-19a).
+- **(a) tgftp against aviationweather, minutes after the observation:**
+  - **Never slower.** At 24 of 48 stations it is faster by ≥ 0.5 min; at the
+    other 24 the two are equal within ±0.2 min. All reports: median tgftp
+    +4.37, aviationweather +5.18.
+  - **US (12 fields):** tgftp +2.65–2.83, aviationweather +3.20–4.53, so tgftp is
+    ~0.5–1.9 min faster.
+  - **Larger gaps:**
+    - LTAC +5.3 vs +12.1;
+    - RPLL +4.3 vs +8.2;
+    - LFPB +2.2 vs +6.1;
+    - LTFM +5.3 vs +8.0;
+    - EDDM +3.5 vs +6.1;
+    - EFHK +1.5 vs +3.9;
+    - UUWW +4.4 vs +6.2;
+    - RJTT +5.9 vs +7.6.
+  - **Equal:** China (all 8 at +6.0–6.3), Korea, India, Singapore, Wellington,
+    Buenos Aires, Tel Aviv, Warsaw, Amsterdam and Jeddah.
+  - **OPKC and SBGR come out ~4–5 min *before* their nominal time** on both
+    sources. A report stamped hh:00 is issued at about hh:55.
+- **The fast wallets beat tgftp too.** For each group-1 wallet × city with ≥ 5
+  November trades, the median lag after O, against today's tgftp time for that
+  station:
+
+  | wallet | city | lag after O (min) | tgftp time (min) |
+  |---|---|---|---|
+  | 0x9FB0 | Guangzhou, Beijing, Qingdao, Chongqing | 0.36–0.52 | 6.05–6.33 |
+  | HighTempTation | Moscow | 0.40 | 4.40 |
+  | HighTempTation | Lucknow | 0.17 | 4.62 |
+  | HighTempTation | Istanbul | 1.22 | 5.31 |
+  | HighTempTation | Kuala Lumpur | 3.52 | 8.18 |
+  | HighTempTation | Buenos Aires | 1.75 | 4.09 |
+  | HighTempTation | Singapore | 0.85 | 1.60 |
+  | HighTempTation | Tel Aviv | 0.75 | 2.44 |
+  | Weatherstappen | Munich | 1.07 | 3.53 |
+  | Weatherstappen | Milan | 0.60 | 5.37 |
+  | Bassss83 | Tel Aviv | 0.85 | 2.44 |
+  | 0x1315 | Warsaw | 1.10 | 2.25 |
+
+  - Karachi is the only exception, because its report is out before O.
+  - **tgftp is not their source.** They act 1–6 min before any public global
+    copy of the report exists. In China they act within half a minute of the
+    nominal time.
+  - That points to a feed at the origin: a national or aviation real-time feed,
+    or the airport's own automatic station. It is not identified, and finding
+    it would mean guessing country by country.
+- **(b) AMeDAS:**
+  - Each 10-minute slot is published **+6.58 to +6.98 min** after its time
+    (median 6.77; 8 slots, 14:00–15:20 JST). Same minute as the HKO file in
+    R-2026-12-17a.
+  - JMA has an AMeDAS station **at the airport: 44166 羽田 (Haneda)**, 6 m,
+    with temperature. Tokyo settles on RJTT.
+  - **Tokyo's informed trades in November, position within the 10-minute
+    cycle:**
+    - **sisan33:** 31 of 34 trades fall at 6.6–9.9 min, against ~12 expected if
+      timing were random (binomial p ≈ 5 × 10⁻¹²).
+    - **Cb94C437…:** 20 of 34 (p ≈ 0.003).
+    - **0x8888B:** 13 of 29 (p ≈ 0.15, not distinct).
+    - **goshopping:** spread through the cycle.
+  - **At least one Tokyo bot trades within ~0–3 min of AMeDAS's publication.**
+    The minute is identified; that sisan33 reads Haneda is very likely but not
+    proven.
+- **What it means for us:**
+  - The global feeds (aviationweather, tgftp) all arrive after the fast wallets
+    have already traded. Moving the bot to tgftp would gain 0.5–2 min in the
+    US and Europe and still be last.
+  - AMeDAS is free and public, and is already traded within minutes, as
+    Hong Kong was (R-2026-12-17a).
+  - **No change proposed.**
+- **Caveats:**
+  - One 70-minute window at one time of day: Asian afternoon, European early
+    morning, US night.
+  - 2–5 reports per station.
+  - The wallets' lags are from November; the source times are from 19.12.
+    China's tgftp time (+6.3) matches its November aviationweather time
+    (+5.7–6.4), so the comparison is fair there.
+  - `receiptTime` may come before aviationweather's API actually serves the
+    report, which would only widen the gap.
+- **Not done, free if wanted:**
+  - Does AMeDAS Haneda's 10-minute temperature track RJTT's METAR (stage 1)?
+  - Is a dead bucket in Tokyo still mispriced after AMeDAS publishes (stage 2,
+    as `51_` did for HK)?
+  - This needs Haneda's November 10-minute history from JMA's past-data pages.
+- **Status:** closed. tgftp is ruled out as the fast feed. AMeDAS is identified
+  as the Tokyo traders' clock; it is not an edge for us as measured.
+
 ### R-2026-12-19a · Who moves the price before the report — two kinds of fast traders, by their clocks
 - **Owner (18.12):** "other users see the information before everyone — they
   move the market before the official report. Where do they see it?"
@@ -554,6 +651,7 @@ reverted, and 23 places where sources conflict — is in
   - That is an automated feed of the report itself, faster than aviationweather.
     Candidates, not yet checked: NOAA's raw-text server (tgftp; refused by these
     sessions' proxy), national aviation-met feeds, paid aviation-data APIs.
+    → **tgftp measured in R-2026-12-19b: the wallets are faster than it too.**
 - **Group 2 — they trade 5–35 min before the observation, so they read a live
   sensor or a national 10-minute feed:**
   - 241532532432 (0xce0b1054): 357 trades, median 35 min before O, 99% before O.
@@ -563,7 +661,8 @@ reverted, and 23 places where sources conflict — is in
   - polichsehyun: −5.3 min, UTC minute mod 10 mostly 8–9.
   - Bakuskyvs: −6.5 min, minute 8.
   - 0x8888B: −2.8 min, Tokyo ×29, minutes 7 and 9; JMA's 10-minute AMeDAS is
-    the likely source, not checked.
+    the likely source, not checked. → **Checked in R-2026-12-19b:** AMeDAS
+    publishes at +6.8 min; sisan33's Tokyo trades cluster just after it.
   - **US, all informed trades before O:** relative to the ASOS reported
     crossing, the trades per minute are ~50–90 at baseline, then **245 at
     +2 min, 170 at +3 and 104 at +4**. This confirms R-2026-12-16b: the
@@ -579,7 +678,8 @@ reverted, and 23 places where sources conflict — is in
   - (a) NOAA tgftp raw METARs against aviationweather. Is it the ~1-min
     report?
   - (b) JMA AMeDAS 10-minute data for Tokyo. Does it publish at minute 7–9?
-- **Status:** open.
+- **Status:** closed by R-2026-12-19b. tgftp is not the fast feed; AMeDAS is the
+  Tokyo clock. Group 1's real source is not identified.
 
 ### R-2026-12-17c · A Windy watch-list per settlement airport (the whole team) — a brake, not a trigger
 - **Owner (17.12):** list, for each Polymarket airport, the nearest Windy
@@ -1621,7 +1721,10 @@ reverted, and 23 places where sources conflict — is in
   is any public feed faster than aviationweather (NOAA's station files on
   tgftp — refused by these sessions' proxy; it can only be measured from the
   bot's server, log-only)?
-- **Status:** rejected (aviationweather-based); faster-feed probe open.
+  → **Measured in R-2026-12-19b:** tgftp is never slower and is 0.5–2 min
+  faster at half the stations, but the fast wallets are faster still.
+- **Status:** rejected (aviationweather-based); faster-feed probe closed by
+  R-2026-12-19b.
 
 ### R-2026-11-29f · Which cities does the nearby signal help? Upwind fronts. The 5-minute feed's latency
 - **Nearby signal by city** (script `28_`): the bot's rule replayed on November with
