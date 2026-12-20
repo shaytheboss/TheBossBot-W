@@ -12,6 +12,9 @@ Modes:
     python -I 57_tokyo_amedas.py timing <OUT> <RJTT.json> <ph dir>        # price path around the reading
     python -I 57_tokyo_amedas.py above  <OUT> <RJTT.json> <ph dir>        # YES on the buckets above, sold
                                                                           # before the next report (R-2026-12-20b)
+    python -I 57_tokyo_amedas.py fills  <OUT> <RJTT.json> <gamma dir> <trades dir>   # real fills, not mids
+                                                                          # (R-2026-12-20c); fetches missing
+                                                                          # trade lists from data-api v2
 
 `fetch` reads www.data.jma.go.jp/stats/etrn (one page per day, 1.5 s apart). `RJTT.json` is a
 list of aviationweather METARs (obsTime, receiptTime, rawOb), as `54_`'s metar_rcpt. The ph dir
@@ -295,6 +298,148 @@ def above(out, metar_path, ph_dir):
             print(f"   round trip {100 * cost:.0f}¢: {100 * m:+5.1f}¢/share (t {t:+.2f})")
 
 
+def tokyo_markets(gamma_dir):
+    """Tokyo buckets from `54_`'s stored gamma events: day → [dict(label, range, yes, won, cid, fees)]."""
+    import glob
+    out = defaultdict(list)
+    for f in glob.glob(os.path.join(gamma_dir, "closed_*.json")):
+        for e in json.load(open(f)) or []:
+            if not isinstance(e, dict) or "highest-temperature-in-tokyo-on-" not in e.get("slug", ""):
+                continue
+            day = datetime.strptime(e["slug"].rsplit("-on-", 1)[1], "%B-%d-%Y").date().isoformat()
+            for m in e.get("markets", []):
+                try:
+                    toks, pr = json.loads(m["clobTokenIds"]), json.loads(m["outcomePrices"])
+                    yi = [o.lower() for o in json.loads(m["outcomes"])].index("yes")
+                except (KeyError, ValueError, TypeError):
+                    continue
+                out[day].append(dict(label=m.get("groupItemTitle") or "", range=bucket_range(m.get("groupItemTitle")
+                                     or "0"), yes=toks[yi], won=float(pr[yi]) >= 0.99, cid=m["conditionId"],
+                                     fees=m.get("feesEnabled")))
+    return out
+
+
+def yes_side(t, yes_token):
+    """A taker trade as (YES-equivalent price, +1 buys YES / −1 sells YES)."""
+    if t.get("token_id") == yes_token:
+        return t["price"], (1 if t.get("side") == "BUY" else -1)
+    return 1 - t["price"], (-1 if t.get("side") == "BUY" else 1)
+
+
+def get_trades(cid, trades_dir):
+    """data-api v2 trades of one market, cached as `32_` does (up to 5,000)."""
+    p = os.path.join(trades_dir, cid[:18] + ".json")
+    if os.path.exists(p):
+        return json.load(open(p))
+    import httpx
+    rows, cursor = [], None
+    with httpx.Client(timeout=30) as cl:
+        for _ in range(5):
+            params = {"condition_id": cid, "limit": 1000}
+            if cursor:
+                params["cursor"] = cursor
+            r = cl.get("https://data-api.polymarket.com/v2/trades", params=params)
+            if r.status_code != 200:
+                return rows  # not cached: try again next run
+            j = r.json()
+            rows += j.get("data", [])
+            cursor = j.get("next_cursor")
+            if len(j.get("data", [])) < 1000 or not cursor:
+                break
+            time.sleep(0.1)
+    json.dump(rows, open(p, "w"))
+    time.sleep(0.1)
+    return rows
+
+
+def fills(out, metar_path, gamma_dir, trades_dir):
+    """Real taker fills, not mids, on every bucket an in-between AMeDAS reading put over the line
+    before the METAR (missing trade lists are fetched, so buckets that did NOT die are in too):
+    (1) NO bought / YES sold by window around the reading's publication and what those fills made;
+    (2) the rule at real prices — NO at the first real fill ≥ 60 s after publication;
+    (3) the effective round trip in Tokyo, from opposite taker trades on one bucket within 60 s."""
+    h = load_haneda(out)
+    metars = load_metars(metar_path)
+    mk = tokyo_markets(gamma_dir)
+    print(f"Tokyo: {len(mk)} days, {sum(len(v) for v in mk.values())} buckets; feesEnabled then: "
+          f"{sorted({str(b['fees']) for v in mk.values() for b in v})}")
+    W = (("10–0 min before publication", -600, 0), ("first minute after", 0, 60), ("1–3 min after", 60, 180),
+         ("3 min after → METAR receipt", 180, None))
+    for m_ in (0.5, 0.0):
+        agg = defaultdict(lambda: [0, 0.0, 0.0, 0.0, set()])
+        nev = 0
+        rule = []
+        for day, bs in sorted(mk.items()):
+            slots = sorted(ts for ts in h if jday(ts - 1) == day)
+            for b in bs:
+                lo, hi = b["range"]
+                if hi is None:
+                    continue
+                run, trig = -99.0, None
+                for ts in slots:
+                    run = max(run, h[ts])
+                    if run >= hi + 0.5 + m_:
+                        trig = ts
+                        break
+                kill = next((m for m in metars if jday(m["obs"]) == day and m["t"] >= hi + 1), None)
+                if trig is None or (trig // 60) % 30 == 0:
+                    continue  # no reading, or a :00/:30 slot (the METAR itself)
+                pub = trig + 6.8 * 60
+                end = kill["rc"] if kill else pub + 6 * 3600
+                if end <= pub:
+                    continue
+                nev += 1
+                first = None
+                for t in sorted(get_trades(b["cid"], trades_dir), key=lambda t: t["timestamp"]):
+                    y, d = yes_side(t, b["yes"])
+                    if d != -1 or y < 0.03:
+                        continue
+                    dt = t["timestamp"] - pub
+                    if first is None and 60 <= dt < end - pub:
+                        first = y
+                    for name, a, z in W:
+                        if a <= dt < (z if z is not None else end - pub):
+                            g = agg[name]
+                            g[0] += 1
+                            g[1] += t["size"]
+                            g[2] += t["size"] * (1 - y)
+                            g[3] += t["size"] * ((0 if b["won"] else 1) - (1 - y))
+                            g[4].add((day, b["label"]))
+                if first is not None:
+                    rule.append(dict(day=day, label=b["label"], won=0 if b["won"] else 1, y=first))
+        print(f"\nm = {m_:.1f} °C: {nev} buckets with an in-between reading over the line before the METAR")
+        print("  window                         fills  buckets  shares   NO paid $   result at settlement $")
+        for name, _a, _z in W:
+            g = agg[name]
+            print(f"  {name:30} {g[0]:5}  {len(g[4]):7}  {g[1]:7.0f}  {g[2]:10.2f}  {g[3]:+10.2f}")
+        if rule:
+            pnl = [r["won"] - (1 - r["y"]) for r in rule]
+            fee = [0.01 * (1 - r["y"]) * r["y"] for r in rule]  # weather taker fee per share, C·0.01·p·(1−p)
+            mean, t = clustered(pnl, [r["day"] for r in rule])
+            print(f"  rule at real prices (NO at the first real fill ≥ 60 s after publication, one per bucket): "
+                  f"{len(rule)} buckets, NO won {sum(r['won'] for r in rule)}, {100 * mean:+.1f}¢/share (t {t:+.2f}), "
+                  f"fee ~{100 * sum(fee) / len(fee):.2f}¢/share")
+            for r in rule:
+                print(f"     {r['day']} {r['label']:>8}  YES at fill {r['y']:.3f}  {'NO won' if r['won'] else 'NO LOST'}")
+    # effective round trip from real fills
+    sp = []
+    for day, bs in mk.items():
+        for b in bs:
+            p = os.path.join(trades_dir, b["cid"][:18] + ".json")
+            if not os.path.exists(p):
+                continue
+            tr = sorted((t["timestamp"], *yes_side(t, b["yes"])) for t in json.load(open(p)))
+            tr = [x for x in tr if 0.10 <= x[1] <= 0.90 and 9 <= datetime.fromtimestamp(x[0], JST).hour < 17]
+            for (t1, y1, d1), (t2, y2, d2) in zip(tr, tr[1:]):
+                if d1 != d2 and t2 - t1 <= 60:
+                    sp.append((y1 if d1 == 1 else y2) - (y2 if d1 == 1 else y1))
+    sp.sort()
+    if sp:
+        q = lambda f: sp[int(f * (len(sp) - 1))]  # noqa: E731
+        print(f"\nEffective round trip in Tokyo (taker buy − taker sell, same bucket, ≤ 60 s apart, YES 10–90¢, "
+              f"09–17 JST): n {len(sp)}, median {100 * q(0.5):.1f}¢, p25 {100 * q(0.25):.1f}¢, p75 {100 * q(0.75):.1f}¢")
+
+
 def clustered(pnl, keys):
     n = len(pnl)
     m = sum(pnl) / n
@@ -320,3 +465,5 @@ if __name__ == "__main__":
         timing(sys.argv[2], sys.argv[3], sys.argv[4])
     elif mode == "above":
         above(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif mode == "fills":
+        fills(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])

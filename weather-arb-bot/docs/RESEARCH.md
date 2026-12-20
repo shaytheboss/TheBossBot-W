@@ -31,7 +31,9 @@ The short version. Each line points to the entries behind it.
    forecast that was checked. (R-2026-11-27b, d, e; earlier history §4)
 2. **Taking liquidity costs ~2–3.5¢ per share** (median half-spread 2¢ at
    15–70¢, 3.5¢ at 70–85¢; much wider at fast moments). Most edges we found were
-   smaller than that. (R-2026-11-27f; §4)
+   smaller than that. (R-2026-11-27f; §4) Tokyo's real fills give a median
+   round trip of 3.7¢. Weather markets also charge takers a fee of
+   0.01 × p × (1 − p) per share (≤ 0.25¢), and makers pay none. (R-2026-12-20c)
 3. **The bot's own forecast does not beat the market.** On 2,260 settled trades the
    model added no information beyond the price (logistic regression: market
    z = +6.28, model z = +0.32, #111). Buying wherever the model says "more likely
@@ -526,6 +528,81 @@ reverted, and 23 places where sources conflict — is in
 - **With this, nothing in the decision path assumes Wunderground settles any more**
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
+
+### R-2026-12-20c · What we know about the order book and costs — and the Tokyo rule at real fill prices
+- **Owner (20.12):**
+  - What order-book or cost data do we have to replay exactly what was on
+    offer, or is it all assumption? Is there room to get in before everything
+    jumps?
+  - Are "costs" fees, and do fees exist at all?
+  - He also wants a link or a script to play with Tokyo by hand.
+- **What data exists:**
+  - **(1) Every executed trade:** data-api v2 trades, with price, size, side,
+    time and wallet.
+  - **(2) Minute prices:** `04_` used CLOB `/prices-history`. That endpoint now
+    answers "retired" (seen 20.12). The replacement is
+    `data-api.polymarket.com/v2/prices-history?token_id=…&start=…&end=…&bucket_seconds=60`,
+    paged with `cursor`. `04_` will need that change before its next run.
+  - **(3) Best bid/ask, only when the bot wrote it down:** shadow and Real
+    track CSVs, and gamma's `bestBid`/`bestAsk` now.
+  - **(4) No historical order book (depth).** Polymarket serves only the live
+    book. Depth history exists only if recorded live.
+  - So a cost is never pure assumption, but no replay can know the full depth
+    at a past minute.
+- **Fees (checked on a live Tokyo market, 20.12):**
+  - `feesEnabled: true`, `feeType: weather_fees`,
+    `feeSchedule {rate 0.01, exponent 1, takerOnly true, rebateRate 0.25}`.
+    The November Tokyo markets in `gamma/` also carry `feesEnabled: True`.
+  - Polymarket's fee docs (seen through search results; docs.polymarket.com is
+    not reachable from these sessions) give **fee = shares × rate × p × (1 − p)**.
+    That is ≤ 0.25¢ per share at p = 0.5, and ~0.1¢ for a NO near 85–97¢.
+  - It is charged on taker orders only. Makers pay none, and rebateRate 0.25
+    is presumably the makers' share of the fees as rebate.
+  - Third-party write-ups mention an earlier exponent of 0.5 for weather; even
+    then it is < 0.4¢.
+  - **Fees are not what costs money here; the spread is.**
+- **The spread, measured on real Tokyo fills** (`57_ fills`): opposite taker
+  trades on one bucket ≤ 60 s apart, YES 10–90¢, 09–17 JST, n 623. The round
+  trip is **median 3.7¢** (p25 0, p75 8.1). R-2026-12-20b's 4¢ was about right.
+- **"Room to get in" — R-2026-12-20a's rule at real fill prices:**
+  - Trigger m = 0: an in-between reading ≥ T+0.5 before the METAR. That was 60
+    buckets in November.
+  - The trade lists for the buckets that did *not* die were fetched too. The
+    earlier cache held only buckets that died, which hid the losers.
+  - **The real fills, by window around the reading's publication** (NO bought
+    or YES sold at YES ≥ 3¢; result = what those fills made at settlement):
+
+    | window | fills | buckets | NO paid | result |
+    |---|---|---|---|---|
+    | 10–0 min before publication | 242 | 21 | $5,281 | −$386 |
+    | first minute after | 51 | 15 | $1,531 | +$44 |
+    | 1–3 min after | 82 | 13 | $1,930 | −$432 |
+    | 3 min after → METAR receipt | 439 | 15 | $3,882 | −$748 |
+
+  - **So yes, there was room:** after publication people still bought NO on 13–15
+    buckets, ~$5,800 of it.
+  - **But it lost money in total.** The fills on buckets the next report did
+    not kill wiped out the wins.
+  - **The rule itself:** buy NO at the first real fill ≥ 60 s after publication,
+    one per bucket. 17 buckets, NO won 13, **−6.1¢/share (t −0.62)**; the fee
+    is ~0.11¢/share.
+    - The 4 losses were bought at YES 5¢, 10¢, 47¢ and 52¢ and lost 95¢, 90¢,
+      53¢ and 48¢ per share.
+  - What decides it is not speed. **The in-between reading that a report does
+    not confirm** does. Where some price is still left after publication, the
+    market is pricing exactly that doubt, and correctly.
+  - With m = 0.5 there were no false triggers, but no fills after publication
+    either.
+- **For the owner, by hand:** `58_tokyo_watch.py` (standard library only).
+  - `live` prints each new Haneda reading with today's Tokyo book, marking
+    buckets dead by a report or only by a reading.
+  - `day YYYY-MM-DD` shows a past day (JMA keeps ~10 days): every reading and
+    the nearby buckets' prices 1 and 10 min after publication.
+  - Live JMA table: https://www.jma.go.jp/bosai/amedas/#area_type=offices&area_code=130000&amdno=44166&format=table10min
+- **Status:** answered.
+  - The rule at real prices loses, as at the mids.
+  - Recording the live book (depth) around Tokyo's readings would be the only
+    way to replay the depth exactly. That was not done, and was not proposed.
 
 ### R-2026-12-20b · Tokyo: buy the buckets *above* on a new AMeDAS high, sell before the next report? — pre-registered, results at the end
 - **Owner (20.12):** "maybe there is money in the buckets above, selling at a
