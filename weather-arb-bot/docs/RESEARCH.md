@@ -557,7 +557,40 @@ reverted, and 23 places where sources conflict — is in
   - Scored at mid + 2¢ and mid + 3¢; one entry per bucket; t clustered by day.
   - **Pass:** ≥ +2¢/share at mid + 3¢ with t ≥ 2 in November, and again in
     December on its own. December is fetched only if November passes.
-- **Results:** (below, added after the run)
+- **Results (stage 2, November, run once after the commit above):**
+  - **m = 0.5 (main): 0 entries.** By the time AMeDAS showed T+1.0, the
+    bucket's YES was already < 5¢ or the METAR was out, on every one of the
+    23 days. **m = 1.0: 0 entries.**
+  - **m = 0:** 13 entries on 10 days. YES mid at entry: median 18.5¢. NO won
+    9 of 13. Result: −3.6¢ at the mid, **−6.6¢ at mid + 3¢ (t −0.55)**.
+    - The 4 losses are 10-minute peaks between reports that no METAR caught
+      (the "selection on noise" of R-2026-12-17b, here on a sampling gap).
+    - The median time to the killing METAR's receipt was 20 min.
+  - **Fails the bar.** December was not fetched, as registered.
+- **Where the price goes** (`57_ timing`; descriptive only, selected on buckets
+  that died; YES ≥ 5¢ 15 min before the reading's publication; 24 cases):
+  - **At :00/:30 (8 cases):** YES fell below 5¢ **4.6–10.6 min before** AMeDAS
+    published, i.e. ~1–2 min after the observation.
+    - aviationweather received the METAR ~1–2 min after AMeDAS.
+    - Someone has Haneda's reading about a minute after it is taken (group 1
+      of R-2026-12-19a).
+  - **At :10/:20/:40/:50 (16 cases):**
+    - The YES median was ~30¢ fifteen minutes before publication and **~7¢ at
+      publication**.
+    - 5 of 16 were already below 5¢ before publication.
+    - The ones still priced at publication (26–50¢) were readings just over
+      T+0.5 with the next report 13–44 min away. These were genuinely
+      uncertain, and the m = 0 rule shows they don't pay.
+- **What it means:**
+  - **Nothing is left in Tokyo after AMeDAS.** The market moves at the same
+    moment as JMA's publication or before it.
+  - The minute-7 traders of R-2026-12-19b take the last of it; others have the
+    reading earlier.
+  - **A side fact worth keeping:** RJTT's METAR *is* AMeDAS Haneda rounded. The
+    10-minute series between reports is the settlement sensor itself, so it
+    could serve as a brake (no YES on a bucket AMeDAS already shows dead).
+    Nothing was built.
+- **Status:** rejected (pre-registered stage 2 fails in November).
 
 ### R-2026-12-19c · Real track, two new weeks (5–18.12): every idea written down beforehand failed, and the loss is now larger than luck
 - **Owner (19.12):** analyse the Real track CSV and say whether there is

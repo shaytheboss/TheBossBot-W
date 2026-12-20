@@ -9,6 +9,7 @@ Modes:
     python -I 57_tokyo_amedas.py fetch  <OUT> <YYYY-MM-DD> <YYYY-MM-DD>   # JMA past data → OUT/haneda.csv
     python -I 57_tokyo_amedas.py stage1 <OUT> <RJTT.json>                 # accuracy against the METAR
     python -I 57_tokyo_amedas.py stage2 <OUT> <RJTT.json> <ph dir>        # the trade, pre-registered
+    python -I 57_tokyo_amedas.py timing <OUT> <RJTT.json> <ph dir>        # price path around the reading
 
 `fetch` reads www.data.jma.go.jp/stats/etrn (one page per day, 1.5 s apart). `RJTT.json` is a
 list of aviationweather METARs (obsTime, receiptTime, rawOb), as `54_`'s metar_rcpt. The ph dir
@@ -190,6 +191,41 @@ def stage2(out, metar_path, ph_dir):
             print(f"  at mid + {100 * cost:.0f}¢: {100 * mean:+.1f}¢/share (t {t:+.2f})")
 
 
+def timing(out, metar_path, ph_dir):
+    """Descriptive, selected on outcome: for buckets that died, the YES mid around the first
+    AMeDAS reading ≥ T+0.5 (published at slot + 6.8 min) and the killing METAR."""
+    import numpy as np
+    h = load_haneda(out)
+    metars = load_metars(metar_path)
+    meta = [x for x in json.load(open(os.path.join(ph_dir, "ph_meta.json"))) if x["city"] == "tokyo"]
+    z = np.load(os.path.join(ph_dir, "ph_series.npz"))
+    print("day        bucket  slot     YES pub−15  at pub  pub+2  <5¢ at (min from pub)  METAR obs / receipt")
+    for x in sorted(meta, key=lambda x: x["day"]):
+        k = f"t_{x['token']}"
+        lo, hi = bucket_range(x["bucket"])
+        if hi is None or k not in z.files or x["yes_won"]:
+            continue
+        tt, pp = z[k], z[f"p_{x['token']}"]
+        day = x["day"]
+        first = next((ts for ts in sorted(t for t in h if jday(t - 1) == day) if h[ts] >= hi + 0.5), None)
+        kill = next((m for m in metars if jday(m["obs"]) == day and m["t"] >= hi + 1), None)
+        if first is None or kill is None:
+            continue
+        pub = first + 6.8 * 60
+
+        def yes_at(t, tt=tt, pp=pp):
+            i = np.searchsorted(tt, t)
+            return float(pp[i]) if i < len(tt) and tt[i] - t < 300 else float("nan")
+        if not yes_at(pub - 900) >= 0.05:
+            continue
+        i0 = np.searchsorted(tt, pub - 900)
+        coll = next(((tt[i] - pub) / 60 for i in range(i0, len(tt)) if pp[i] < 0.05), float("nan"))
+        mm = (first // 60) % 60
+        print(f"{day} {x['bucket']:>8}  :{mm:02d} {'between' if mm % 30 else 'METAR  '}  {yes_at(pub - 900):5.2f}  "
+              f"{yes_at(pub):6.2f}  {yes_at(pub + 120):5.2f}  {coll:+6.1f}  "
+              f"{(kill['obs'] - pub) / 60:+6.1f} / {(kill['rc'] - pub) / 60:+6.1f}")
+
+
 def clustered(pnl, keys):
     n = len(pnl)
     m = sum(pnl) / n
@@ -211,3 +247,5 @@ if __name__ == "__main__":
         stage1(sys.argv[2], sys.argv[3])
     elif mode == "stage2":
         stage2(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif mode == "timing":
+        timing(sys.argv[2], sys.argv[3], sys.argv[4])
