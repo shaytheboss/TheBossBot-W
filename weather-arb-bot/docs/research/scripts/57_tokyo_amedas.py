@@ -10,6 +10,8 @@ Modes:
     python -I 57_tokyo_amedas.py stage1 <OUT> <RJTT.json>                 # accuracy against the METAR
     python -I 57_tokyo_amedas.py stage2 <OUT> <RJTT.json> <ph dir>        # the trade, pre-registered
     python -I 57_tokyo_amedas.py timing <OUT> <RJTT.json> <ph dir>        # price path around the reading
+    python -I 57_tokyo_amedas.py above  <OUT> <RJTT.json> <ph dir>        # YES on the buckets above, sold
+                                                                          # before the next report (R-2026-12-20b)
 
 `fetch` reads www.data.jma.go.jp/stats/etrn (one page per day, 1.5 s apart). `RJTT.json` is a
 list of aviationweather METARs (obsTime, receiptTime, rawOb), as `54_`'s metar_rcpt. The ph dir
@@ -226,6 +228,73 @@ def timing(out, metar_path, ph_dir):
               f"{(kill['obs'] - pub) / 60:+6.1f} / {(kill['rc'] - pub) / 60:+6.1f}")
 
 
+def above(out, metar_path, ph_dir):
+    """R-2026-12-20b (pre-registered): when an AMeDAS reading shows a rounded value V above every
+    report so far, buy YES on bucket V (main) and V+1 at slot + 8 min; sell at the next routine
+    METAR's observation minute (main), at that obs + 3 min, or at entry + 10 min. P&L = mid out −
+    mid in − round-trip cost (4¢ main; 0 and 6¢ beside). Entry only at YES mid 5–90¢."""
+    import numpy as np
+    h = load_haneda(out)
+    metars = load_metars(metar_path)
+    meta = [x for x in json.load(open(os.path.join(ph_dir, "ph_meta.json"))) if x["city"] == "tokyo"]
+    z = np.load(os.path.join(ph_dir, "ph_series.npz"))
+    books = defaultdict(dict)  # day → {(lo, hi): (tt, pp)}
+    for x in meta:
+        k = f"t_{x['token']}"
+        if k in z.files:
+            books[x["day"]][bucket_range(x["bucket"])] = (z[k], z[f"p_{x['token']}"])
+
+    def find(day, v):
+        for (lo, hi), s in books[day].items():
+            if (lo is None or v >= lo) and (hi is None or v <= hi):
+                return s
+        return None
+
+    def mid_at(s, t):
+        i = np.searchsorted(s[0], t)
+        return float(s[1][i]) if i < len(s[0]) and s[0][i] - t < 300 else None
+
+    res = defaultdict(list)  # (slot kind, which bucket, exit) → trades
+    for day in sorted(books):
+        slots = sorted(ts for ts in h if jday(ts - 1) == day)
+        day_m = [m for m in metars if jday(m["obs"]) == day]
+        run, seen = -99.0, set()
+        for ts in slots:
+            run = max(run, h[ts])
+            v = math.floor(run + 0.5)
+            known = max((m["t"] for m in day_m if m["obs"] <= ts), default=-99)
+            if v <= known:
+                continue
+            kind = "between" if (ts // 60) % 30 else "METAR slot"
+            nxt = next((m for m in day_m if m["obs"] > ts), None)
+            entry = ts + 8 * 60
+            for which, vv in (("V", v), ("V+1", v + 1)):
+                if (day, vv) in seen:
+                    continue
+                s = find(day, vv)
+                if s is None:
+                    continue
+                p0 = mid_at(s, entry)
+                if p0 is None or not 0.05 <= p0 <= 0.90:
+                    continue
+                seen.add((day, vv))
+                exits = {"entry + 10 min": entry + 600}
+                if nxt is not None and nxt["obs"] > entry:
+                    exits["next METAR obs"] = nxt["obs"]
+                    exits["next METAR obs + 3 min"] = nxt["obs"] + 180
+                for ex, te in exits.items():
+                    p1 = mid_at(s, te)
+                    if p1 is not None:
+                        res[(kind, which, ex)].append(dict(day=day, d=p1 - p0, p0=p0))
+    for key in sorted(res):
+        r = res[key]
+        print(f"\n{key[0]:10} bucket {key[1]:4} exit at {key[2]}: {len(r)} trades on {len({x['day'] for x in r})} days,"
+              f" YES mid in: median {sorted(x['p0'] for x in r)[len(r) // 2]:.2f}")
+        for cost in (0.0, 0.04, 0.06):
+            m, t = clustered([x["d"] - cost for x in r], [x["day"] for x in r])
+            print(f"   round trip {100 * cost:.0f}¢: {100 * m:+5.1f}¢/share (t {t:+.2f})")
+
+
 def clustered(pnl, keys):
     n = len(pnl)
     m = sum(pnl) / n
@@ -249,3 +318,5 @@ if __name__ == "__main__":
         stage2(sys.argv[2], sys.argv[3], sys.argv[4])
     elif mode == "timing":
         timing(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif mode == "above":
+        above(sys.argv[2], sys.argv[3], sys.argv[4])

@@ -527,6 +527,32 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-20b · Tokyo: buy the buckets *above* on a new AMeDAS high, sell before the next report? — pre-registered, results at the end
+- **Owner (20.12):** "maybe there is money in the buckets above, selling at a
+  profit before the next report?"
+- **What is different from before:**
+  - R-2026-11-27f (minute jumps) found no edge in following up-moves, but
+    triggered on the price.
+  - This test is triggered by the settlement sensor's own reading (R-2026-12-20a)
+    before the next report.
+  - It is scored on the price move, not on settlement.
+- **Data:** as R-2026-12-20a (November, 23 days of Tokyo minute mids). `57_ above`.
+- **Rule (fixed before running):**
+  - **Event:** an AMeDAS slot whose running max, rounded half up, gives a value
+    V above every METAR so far that day.
+  - **Slots:** :10/:20/:40/:50 main; :00/:30 reported beside.
+  - **Buy:** YES on bucket V (main) and on V+1 (beside), at slot + 8 min, at
+    the minute's mid. Only at YES mid 5–90¢; one entry per bucket per day.
+  - **Sell:**
+    - main: at the next routine METAR's observation minute, before anyone can
+      know it;
+    - beside: at obs + 3 min and at entry + 10 min.
+  - **Score:** P&L = mid out − mid in − round-trip cost. Cost 4¢ main (2¢ each
+    way, §1 item 2); 0¢ and 6¢ beside. t clustered by day.
+  - **Pass:** ≥ +2¢/share at 4¢ cost with t ≥ 2 in November (between slots,
+    bucket V, main exit), and again in December on its own.
+- **Results:** (below, added after the run)
+
 ### R-2026-12-20a · Tokyo: is a dead bucket still mispriced after AMeDAS Haneda? — pre-registered, results at the end
 - **Owner (20.12):** "check whether a mispriced price remains in Tokyo after
   AMeDAS". Follows R-2026-12-19b. The owner allowed www.data.jma.go.jp
