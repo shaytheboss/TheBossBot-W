@@ -551,7 +551,32 @@ reverted, and 23 places where sources conflict — is in
     way, §1 item 2); 0¢ and 6¢ beside. t clustered by day.
   - **Pass:** ≥ +2¢/share at 4¢ cost with t ≥ 2 in November (between slots,
     bucket V, main exit), and again in December on its own.
-- **Results:** (below, added after the run)
+- **Results (November, run once after the commit above):**
+  - **:00/:30 slots give no events.** There the AMeDAS reading *is* the
+    METAR, so it never shows anything above the reports.
+  - **Main — between slots, bucket V, sold at the next report's observation
+    minute:**
+    - 14 trades on 12 days; YES mid in, median 38¢.
+    - **+5.7¢ at the mid (t +2.51), +1.7¢ after a 4¢ round trip (t +0.76)**,
+      −0.3¢ after 6¢.
+    - **Fails the bar** (+2¢ with t ≥ 2 at 4¢).
+  - Beside, bucket V:
+    - sold at obs + 3 min: +6.8¢ mid / +2.8¢ at 4¢ (t +1.00);
+    - sold at entry + 10 min: +4.2¢ / +0.2¢.
+  - **Bucket V+1:** 34 trades; +2.2¢ at the mid and **−1.8¢ after 4¢
+    (t −1.41)**, the main exit. Negative at every exit after costs.
+- **What it means:**
+  - The price of the bucket the new reading is in does keep drifting up for
+    the minutes after AMeDAS publishes, ~5–7¢ at the mid. The owner's
+    intuition is right in direction.
+  - But the move is about the size of one round trip across the spread.
+  - The trade comes **~14 times a month**. Even at +1.7¢ on 50 shares that is
+    ~$12 a month, before any doubt about fills in a thin book.
+  - Passing would need a cheaper entry (resting orders, not taking). That is a
+    different test, needing order-book data, and none was run. December was
+    not fetched, as registered.
+- **Status:** rejected (fails the pre-registered bar; real but too small after
+  costs).
 
 ### R-2026-12-20a · Tokyo: is a dead bucket still mispriced after AMeDAS Haneda? — pre-registered, results at the end
 - **Owner (20.12):** "check whether a mispriced price remains in Tokyo after
