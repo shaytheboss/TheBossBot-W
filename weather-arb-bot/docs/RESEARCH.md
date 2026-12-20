@@ -529,6 +529,28 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-20d · When Tokyo reaches its daily maximum, in Israel time
+- **Owner (20.12):** at what Israel hours does Tokyo reach its peak?
+- **Data:** AMeDAS Haneda 10-minute readings.
+  - November 1–30 from JMA's past data, plus December 10–19 from JMA's live
+    files; 37 days with full data.
+  - The report max is taken from the :00/:30 readings rounded, i.e. RJTT's
+    METAR (R-2026-12-20a). `57_ peaks`.
+- **Result:**
+  - **On 10 of 37 days the report max came at 00:00 JST.** The day only
+    cooled: a front, or the cold season. That is 17:00 in Israel the evening
+    before.
+  - **On the other 27 days, the first time the report max is reached:**
+
+    | | p10 | p25 | median | p75 | p90 |
+    |---|---|---|---|---|---|
+    | JST | 10:30 | 11:30 | 13:00 | 14:30 | 16:30 |
+    | Israel (winter, UTC+2) | 03:30 | 04:30 | 06:00 | 07:30 | 09:30 |
+
+  - In Israel's summer time (UTC+3) subtract 6 hours from JST, not 7. The
+    season's own peak hour will differ too; this is November–December only.
+- **Status:** answered.
+
 ### R-2026-12-20c · What we know about the order book and costs — and the Tokyo rule at real fill prices
 - **Owner (20.12):**
   - What order-book or cost data do we have to replay exactly what was on

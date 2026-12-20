@@ -15,6 +15,7 @@ Modes:
     python -I 57_tokyo_amedas.py fills  <OUT> <RJTT.json> <gamma dir> <trades dir>   # real fills, not mids
                                                                           # (R-2026-12-20c); fetches missing
                                                                           # trade lists from data-api v2
+    python -I 57_tokyo_amedas.py peaks  <OUT>                             # when the day's max is reached
 
 `fetch` reads www.data.jma.go.jp/stats/etrn (one page per day, 1.5 s apart). `RJTT.json` is a
 list of aviationweather METARs (obsTime, receiptTime, rawOb), as `54_`'s metar_rcpt. The ph dir
@@ -440,6 +441,44 @@ def fills(out, metar_path, gamma_dir, trades_dir):
               f"09–17 JST): n {len(sp)}, median {100 * q(0.5):.1f}¢, p25 {100 * q(0.25):.1f}¢, p75 {100 * q(0.75):.1f}¢")
 
 
+def peaks(out, recent_days=10):
+    """When the day's report maximum is first reached (the :00/:30 readings rounded = the METAR),
+    from OUT/haneda.csv plus JMA's last `recent_days` days through `58_`; in JST and Israel winter
+    time (UTC+2, i.e. JST − 7 h)."""
+    from importlib import import_module
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    w = import_module("58_tokyo_watch")
+    days = defaultdict(dict)
+    for ts, v in load_haneda(out).items():
+        t = datetime.fromtimestamp(ts, JST)
+        days[t.date()][t] = v
+    today = datetime.now(JST).date()
+    for k in range(1, recent_days + 1):
+        d = today - timedelta(days=k)
+        if d not in days:
+            days[d] = w.readings(d)
+    hrs, midnight = [], 0
+    for d, rs in sorted(days.items()):
+        if len(rs) < 140:
+            continue
+        rep = {t: math.floor(v + 0.5) for t, v in rs.items() if t.minute in (0, 30)}
+        first = min(t for t, v in rep.items() if v == max(rep.values()))
+        if first.hour == 0 and first.minute == 0:
+            midnight += 1
+        else:
+            hrs.append(first.hour + first.minute / 60)
+    hrs.sort()
+
+    def f(h, shift=0):
+        h = (h - shift) % 24
+        return f"{int(h):02d}:{int(round(h % 1 * 60)):02d}"
+    q = [hrs[int(p * (len(hrs) - 1))] for p in (0.1, 0.25, 0.5, 0.75, 0.9)]
+    print(f"{len(hrs) + midnight} days; the report max came at 00:00 (the day only cooled) on {midnight}")
+    print("other days, first time the report max is reached — p10 / p25 / median / p75 / p90:")
+    print("  JST:    " + " / ".join(f(h) for h in q))
+    print("  Israel: " + " / ".join(f(h, 7) for h in q) + "  (winter, UTC+2)")
+
+
 def clustered(pnl, keys):
     n = len(pnl)
     m = sum(pnl) / n
@@ -467,3 +506,5 @@ if __name__ == "__main__":
         above(sys.argv[2], sys.argv[3], sys.argv[4])
     elif mode == "fills":
         fills(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
+    elif mode == "peaks":
+        peaks(sys.argv[2])
