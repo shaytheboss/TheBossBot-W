@@ -1,0 +1,213 @@
+"""Tokyo: is a dead bucket still mispriced after JMA's AMeDAS Haneda reading is out? (R-2026-12-20a)
+
+R-2026-12-19b found that JMA publishes each 10-minute AMeDAS slot ~6.8 min after its time, that
+JMA has a station at the airport (AMeDAS 羽田 Haneda, past-data block 0371), and that a Tokyo
+wallet trades just after that minute. Tokyo settles on RJTT's routine METAR (whole °C).
+
+Modes:
+
+    python -I 57_tokyo_amedas.py fetch  <OUT> <YYYY-MM-DD> <YYYY-MM-DD>   # JMA past data → OUT/haneda.csv
+    python -I 57_tokyo_amedas.py stage1 <OUT> <RJTT.json>                 # accuracy against the METAR
+    python -I 57_tokyo_amedas.py stage2 <OUT> <RJTT.json> <ph dir>        # the trade, pre-registered
+
+`fetch` reads www.data.jma.go.jp/stats/etrn (one page per day, 1.5 s apart). `RJTT.json` is a
+list of aviationweather METARs (obsTime, receiptTime, rawOb), as `54_`'s metar_rcpt. The ph dir
+holds `04_`'s minute prices (ph_meta.json, ph_series.npz).
+
+Stage 2 rule (fixed in R-2026-12-20a before any price was looked at):
+  * a bucket "T°C" (or "T°C or below") is dead once RJTT's METAR max reaches T+1, i.e. once the
+    sensor reaches T+0.5. AMeDAS trigger: the day's running Haneda 10-minute maximum reaches
+    T + 0.5 + m, with no offset — stage 1 found the METAR equal to the AMeDAS reading at the same
+    minute rounded half up in 1,345 of 1,345 November reports (same sensor). The first draft
+    said "corrected by stage 1's median offset"; it was changed after stage 1 and before any
+    price was read. m = 0.5 °C is the main margin; m = 0 and m = 1.0 are reported beside it;
+  * entry at slot time + 8 min (published at +6.6–7.0, one minute to act); only while the
+    bucket's YES mid is ≥ 5¢ and before the METAR that kills it is received;
+  * a NO at that minute's YES mid, scored at mid + 2¢ and mid + 3¢ (taking costs 2–3.5¢, §1 item 2);
+    one entry per bucket; t clustered by day;
+  * pass: mean ≥ +2¢ at mid + 3¢ with t ≥ 2, in November and again in December on its own.
+"""
+import csv
+import html
+import json
+import math
+import os
+import re
+import sys
+import time
+from collections import defaultdict
+from datetime import date, datetime, timedelta, timezone
+
+JST = timezone(timedelta(hours=9))
+URL = ("https://www.data.jma.go.jp/stats/etrn/view/10min_a1.php?prec_no=44&block_no=0371"
+       "&year={y}&month={m}&day={d}&view=")
+ROW = re.compile(r'<tr class="mtx" style="text-align:right;"><td style="white-space:nowrap">(\d\d):(\d\d)</td>'
+                 r'<td[^>]*>([^<]*)</td><td[^>]*>([^<]*)</td>')
+
+
+def fetch(out, start, end):
+    import httpx
+    os.makedirs(os.path.join(out, "raw"), exist_ok=True)
+    rows = []
+    d = date.fromisoformat(start)
+    with httpx.Client(timeout=30, headers={"User-Agent": "research-script"}) as c:
+        while d <= date.fromisoformat(end):
+            p = os.path.join(out, "raw", f"{d:%Y%m%d}.html")
+            if not os.path.exists(p):
+                r = c.get(URL.format(y=d.year, m=d.month, d=d.day))
+                r.raise_for_status()
+                open(p, "w", encoding="utf-8").write(r.text)
+                time.sleep(1.5)
+            for hh, mm, _rain, temp in ROW.findall(open(p, encoding="utf-8").read()):
+                t = datetime(d.year, d.month, d.day, tzinfo=JST) + timedelta(hours=int(hh), minutes=int(mm))
+                v = html.unescape(temp).strip().rstrip(")]").strip()
+                try:
+                    rows.append((int(t.timestamp()), float(v)))
+                except ValueError:
+                    pass
+            d += timedelta(days=1)
+    with open(os.path.join(out, "haneda.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["ts", "temp"])
+        w.writerows(sorted(set(rows)))
+    print(f"{len(rows)} readings, {start}..{end} → {out}/haneda.csv")
+
+
+def load_haneda(out):
+    return {int(r["ts"]): float(r["temp"]) for r in csv.DictReader(open(os.path.join(out, "haneda.csv")))}
+
+
+TEMP = re.compile(r" (M?\d\d)/(M?\d\d|//) ")
+
+
+def metar_t(raw):
+    m = TEMP.search(raw)
+    if not m:
+        return None
+    s = m.group(1)
+    return -int(s[1:]) if s.startswith("M") else int(s)
+
+
+def load_metars(path):
+    out = []
+    for x in json.load(open(path)):
+        if x.get("metarType", "METAR") != "METAR":
+            continue
+        t = metar_t(x["rawOb"])
+        if t is None:
+            continue
+        rc = datetime.fromisoformat(x["receiptTime"].replace("Z", "+00:00")).timestamp()
+        out.append(dict(obs=int(x["obsTime"]), rc=rc, t=t))
+    return sorted({m["obs"]: m for m in out}.values(), key=lambda m: m["obs"])
+
+
+def jday(ts):
+    return datetime.fromtimestamp(ts, JST).date().isoformat()
+
+
+def stage1(out, metar_path):
+    import statistics as st
+    h = load_haneda(out)
+    ms = [m for m in load_metars(metar_path) if m["obs"] in h]
+    d = [m["t"] - h[m["obs"]] for m in ms]
+    print(f"{len(ms)} METARs with a Haneda reading at the same minute")
+    print(f"  METAR − AMeDAS: median {st.median(d):+.2f} °C, mean {st.mean(d):+.2f}, sd {st.pstdev(d):.2f}")
+    print(f"  rounded AMeDAS (+ median offset) equals the METAR: "
+          f"{sum(round(h[m['obs']] + st.median(d) + 1e-9) == m['t'] for m in ms) / len(ms):.0%}; "
+          f"raw rounding: {sum(math.floor(h[m['obs']] + 0.5) == m['t'] for m in ms) / len(ms):.0%}")
+    byday_m, byday_h = defaultdict(list), defaultdict(list)
+    for m in load_metars(metar_path):
+        byday_m[jday(m["obs"])].append(m["t"])
+    for ts, v in h.items():
+        byday_h[jday(ts - 1)].append(v)  # "24:00" belongs to the day before
+    days = sorted(set(byday_m) & set(byday_h))
+    days = [x for x in days if len(byday_h[x]) >= 140 and len(byday_m[x]) >= 44]
+    dm = [max(byday_m[x]) - max(byday_h[x]) for x in days]
+    print(f"  daily max, {len(days)} days: METAR max − AMeDAS 10-min max: median {st.median(dm):+.2f}, "
+          f"sd {st.pstdev(dm):.2f}; floor(AMeDAS max + 0.5) = METAR max on "
+          f"{sum(math.floor(max(byday_h[x]) + 0.5) == max(byday_m[x]) for x in days)} of {len(days)} days")
+    return st.median(d)
+
+
+def bucket_range(label):
+    """'14°C' → (14, 14); '13°C or below' → (None, 13); '22°C or higher' → (22, None)."""
+    n = int(re.search(r"-?\d+", label).group())
+    if "below" in label or "lower" in label:
+        return None, n
+    if "higher" in label or "above" in label:
+        return n, None
+    return n, n
+
+
+def stage2(out, metar_path, ph_dir):
+    import numpy as np
+    stage1(out, metar_path)
+    off = 0.0  # same sensor: the METAR is the AMeDAS reading rounded half up (stage 1)
+    h = load_haneda(out)
+    metars = load_metars(metar_path)
+    meta = [x for x in json.load(open(os.path.join(ph_dir, "ph_meta.json"))) if x["city"] == "tokyo"]
+    z = np.load(os.path.join(ph_dir, "ph_series.npz"))
+    print(f"\nStage 2: {len(meta)} Tokyo buckets, {len({x['day'] for x in meta})} days, offset {off:+.2f} °C")
+    for m_ in (0.5, 0.0, 1.0):
+        res = []
+        for x in meta:
+            k = f"t_{x['token']}"
+            lo, hi = bucket_range(x["bucket"])
+            if hi is None or k not in z.files:
+                continue
+            tt, pp = z[k], z[f"p_{x['token']}"]
+            day = x["day"]
+            slots = sorted(ts for ts in h if jday(ts - 1) == day)
+            kill = next((m for m in metars if jday(m["obs"]) == day and m["t"] >= hi + 1), None)
+            run = -99.0
+            for ts in slots:
+                run = max(run, h[ts] + off)
+                if run < hi + 0.5 + m_:
+                    continue
+                entry = ts + 8 * 60
+                if kill is not None and kill["rc"] <= entry:
+                    break  # the METAR already told everyone
+                i = np.searchsorted(tt, entry)
+                if i >= len(tt) or tt[i] - entry > 300:
+                    break
+                yes = float(pp[i])
+                if yes < 0.05:
+                    break
+                res.append(dict(day=day, yes=yes, won=int(not x["yes_won"]),
+                                lead=(kill["rc"] - entry) / 60 if kill else None))
+                break
+        print(f"\n margin m = {m_:.1f} °C: {len(res)} entries on {len({r['day'] for r in res})} days")
+        if not res:
+            continue
+        print(f"  NO won {sum(r['won'] for r in res)}/{len(res)}; YES mid at entry: median "
+              f"{sorted(r['yes'] for r in res)[len(res) // 2]:.3f}")
+        leads = [r["lead"] for r in res if r["lead"] is not None]
+        if leads:
+            print(f"  minutes from entry to the killing METAR's receipt: median {sorted(leads)[len(leads) // 2]:.1f}")
+        for cost in (0.0, 0.02, 0.03):
+            pnl = [r["won"] - (1 - r["yes"] + cost) for r in res]
+            mean, t = clustered(pnl, [r["day"] for r in res])
+            print(f"  at mid + {100 * cost:.0f}¢: {100 * mean:+.1f}¢/share (t {t:+.2f})")
+
+
+def clustered(pnl, keys):
+    n = len(pnl)
+    m = sum(pnl) / n
+    g = defaultdict(float)
+    for p, k in zip(pnl, keys):
+        g[k] += p - m
+    G = len(g)
+    if G < 2:
+        return m, float("nan")
+    se = math.sqrt(G / (G - 1) * sum(v * v for v in g.values())) / n
+    return m, (m / se if se > 0 else float("nan"))
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1]
+    if mode == "fetch":
+        fetch(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif mode == "stage1":
+        stage1(sys.argv[2], sys.argv[3])
+    elif mode == "stage2":
+        stage2(sys.argv[2], sys.argv[3], sys.argv[4])

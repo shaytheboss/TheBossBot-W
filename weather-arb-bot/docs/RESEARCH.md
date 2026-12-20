@@ -527,6 +527,38 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-20a · Tokyo: is a dead bucket still mispriced after AMeDAS Haneda? — pre-registered, results at the end
+- **Owner (20.12):** "check whether a mispriced price remains in Tokyo after
+  AMeDAS". Follows R-2026-12-19b. The owner allowed www.data.jma.go.jp
+  (JMA's past data) for the November history.
+- **Data:**
+  - Haneda AMeDAS 10-minute temperatures (block 0371) for November, 4,319
+    readings, script `57_ fetch`.
+  - RJTT METARs with aviationweather receipt (`54_`'s metar_rcpt).
+  - Tokyo minute mids from `04_` (253 buckets, 3–25.11, 23 days).
+- **Stage 1 — accuracy (no prices), done first:**
+  - **The METAR is the AMeDAS reading at the same minute, rounded half up, in
+    1,345 of 1,345 November reports.** It is the same sensor. The median
+    METAR − AMeDAS is +0.10 °C, which is only the rounding.
+  - The day's METAR max equals the rounded 10-minute max on 22 of 27 days. On
+    the other days the 10-minute series peaks at :10/:20/:40/:50, between the
+    METARs (:00 and :30), and that peak never reaches a report.
+  - AMeDAS's :00/:30 slots (out at +6.8 min) are no faster than the METAR
+    itself (tgftp +5.9, aviationweather +7.6, R-2026-12-19b). **The only lead
+    is the four in-between slots.**
+- **Stage 2 rule (fixed before any price was read):**
+  - A bucket "T°C" dies once the METAR max reaches T+1, i.e. a reading of
+    T+0.5.
+  - Trigger: the day's running AMeDAS max ≥ T + 0.5 + m, with no offset (the
+    first draft's "median offset" was dropped after stage 1). Margin
+    **m = 0.5 °C main**; m = 0 and 1.0 beside it.
+  - Entry at slot + 8 min, only while YES mid ≥ 5¢ and before the killing
+    METAR's receipt. Buy NO at the minute's mid.
+  - Scored at mid + 2¢ and mid + 3¢; one entry per bucket; t clustered by day.
+  - **Pass:** ≥ +2¢/share at mid + 3¢ with t ≥ 2 in November, and again in
+    December on its own. December is fetched only if November passes.
+- **Results:** (below, added after the run)
+
 ### R-2026-12-19c · Real track, two new weeks (5–18.12): every idea written down beforehand failed, and the loss is now larger than luck
 - **Owner (19.12):** analyse the Real track CSV and say whether there is
   something here once the factors are put together: not every city is alike,
