@@ -529,6 +529,36 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-21a · Why a Haneda reading reaches us ~7 minutes late
+- **Owner (21.12, running `58_ live` in Colab):** why is there a gap of about
+  7 min between a reading's time and when it is printed?
+- **Measured (one slot each, 21.12):**
+  - The 18:10 JST slot: JMA wrote the map file at +5.38 min, Haneda's point
+    file at +5.48 and `latest_time.txt` at +5.65.
+  - The 18:20 slot: the point file was written at +6.6 min.
+  - On 19.12 `latest_time.txt` ran at +6.6–7.0 (R-2026-12-19b).
+  - **The files sit behind CloudFront with `cache-control: max-age=60`.** A
+    reader can get the old copy for up to another minute: the 18:20 file was
+    first served to us 55 s after it was written.
+- **So the gap:**
+  - 5.5–7 min for JMA to write the file;
+  - plus up to 60 s of CDN cache;
+  - plus the script's polling interval.
+  - Not the script.
+- **Change to `58_ live`:**
+  - It polls Haneda's own point file every 5 s with `If-Modified-Since` (a
+    cheap 304 when unchanged), instead of `latest_time.txt` every 20 s.
+  - It prints when JMA wrote each reading.
+  - This saves ~10–25 s; nothing can remove JMA's own delay.
+  - Bypassing the CDN cache (a changing query string on every poll) was not
+    done: it would load JMA's origin server every few seconds.
+- **Owner's manual trades:** the owner keeps a journal (a private Sheet, not
+  in this public repo) so that his own Tokyo trades can be judged once there
+  are enough of them. First entry 21.12: NO on 5°C after the 17:50 reading
+  (5.7, the 17:30 report had read 5.4). The 18:00 report read 5.6 → 6, and it
+  won.
+- **Status:** answered.
+
 ### R-2026-12-20d · When Tokyo reaches its daily maximum, in Israel time
 - **Owner (20.12):** at what Israel hours does Tokyo reach its peak?
 - **Data:** AMeDAS Haneda 10-minute readings.

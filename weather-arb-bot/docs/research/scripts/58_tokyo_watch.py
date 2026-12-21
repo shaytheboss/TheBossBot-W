@@ -2,8 +2,10 @@
 
 RJTT's METAR — what Tokyo settles on — is the AMeDAS Haneda reading at :00 and :30, rounded half
 up (R-2026-12-20a). The readings at :10/:20/:40/:50 are the same sensor between reports. JMA
-publishes each slot ~6.8 min after its time. Standard library only, so it runs on any computer
-with Python 3:
+writes each slot ~5.5–7 min after its time, and its CDN (CloudFront, `max-age=60`) may serve the
+old copy for up to another minute: that is the gap you see between a reading and its line.
+`live` checks Haneda's file every 5 s, so it adds only a few seconds more. Standard library
+only, so it runs on any computer with Python 3:
 
     python3 58_tokyo_watch.py live              # waits for each new reading, prints it with the book
     python3 58_tokyo_watch.py day 2026-12-19    # one past day (JMA keeps ~10 days): every reading,
@@ -17,11 +19,13 @@ shown). A bucket marked "dead?" is passed by a reading but not yet by a report �
 
 Not a trading signal. Every rule tried on it lost after costs (R-2026-12-20a, b).
 """
+import email.utils
 import json
 import math
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
@@ -92,30 +96,74 @@ def table(rs):
     return rows
 
 
-def live(every=20):
-    seen = None
+def block_file(t, since):
+    """The 3-hour point file holding slot t, fetched only if changed since `since` (If-Modified-Since).
+    Returns (json or None, Last-Modified)."""
+    url = f"{AMEDAS}/point/{HANEDA}/{t:%Y%m%d}_{t.hour // 3 * 3:02d}.json"
+    hdr = {"User-Agent": "tokyo-watch"}
+    if since:
+        hdr["If-Modified-Since"] = since
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=15) as r:
+            return json.loads(r.read().decode("utf-8")), r.headers.get("Last-Modified")
+    except urllib.error.HTTPError as e:
+        if e.code in (304, 404):  # unchanged, or the block's file does not exist yet
+            return None, since
+        raise
+
+
+def show(rs, today, published=None):
+    t, v, r, dmax, rmax = table(rs)[-1]
+    kind = "REPORT minute" if t.minute in (0, 30) else "between reports"
+    when = "already out when started"
+    if published:
+        p = email.utils.parsedate_to_datetime(published).astimezone(JST)
+        when = f"JMA wrote it {p:%H:%M:%S} (+{(p - t).total_seconds() / 60:.1f} min)"
+    print(f"\n{datetime.now(JST):%H:%M:%S} JST  reading {t:%H:%M} ({kind}): {v:.1f} °C → {r}   "
+          f"day max {dmax}   report max {rmax}   [{when}]")
+    try:
+        for b in buckets(today):
+            print(f"   {b[0]:>16}  YES bid {b[4]!s:>5}  ask {b[5]!s:>5}   {status(b, dmax, rmax)}")
+    except Exception as e:
+        print("   Polymarket:", e)
+
+
+def live(every=5):
+    """Checks Haneda's own file every `every` s with If-Modified-Since (a 304 when nothing changed).
+    JMA writes that file ~10–15 s before it updates latest_time.txt (seen 21.12)."""
+    today = datetime.now(JST).date()
+    rs = readings(today)
     print("waiting for JMA's next 10-minute slot (Ctrl+C to stop) ...")
+    if rs:
+        show(rs, today)
+    last = max(rs) if rs else None
+    since = {}
     while True:
+        now = datetime.now(JST)
+        if now.date() != today:
+            today, rs = now.date(), {}
+        nxt = last + timedelta(minutes=10) if last else now.replace(minute=now.minute // 10 * 10, second=0,
+                                                                    microsecond=0)
+        if now - nxt > timedelta(minutes=25):  # JMA skipped a slot: move on
+            last = nxt
+            continue
+        key = f"{nxt:%Y%m%d}_{nxt.hour // 3}"
         try:
-            latest = get(f"{AMEDAS}/latest_time.txt").strip()
+            j, lm = block_file(nxt, since.get(key))
         except Exception as e:
             print("JMA:", e)
             time.sleep(every)
             continue
-        if latest != seen:
-            seen = latest
-            today = datetime.now(JST).date()
-            rows = table(readings(today))
-            if rows:
-                t, v, r, dmax, rmax = rows[-1]
-                kind = "REPORT minute" if t.minute in (0, 30) else "between reports"
-                print(f"\n{datetime.now(JST):%H:%M:%S} JST  reading {t:%H:%M} ({kind}): {v:.1f} °C → {r}   "
-                      f"day max {dmax}   report max {rmax}")
-                try:
-                    for b in buckets(today):
-                        print(f"   {b[0]:>16}  YES bid {b[4]!s:>5}  ask {b[5]!s:>5}   {status(b, dmax, rmax)}")
-                except Exception as e:
-                    print("   Polymarket:", e)
+        since[key] = lm
+        if j:
+            for k, v in j.items():
+                t = datetime.strptime(k, "%Y%m%d%H%M%S").replace(tzinfo=JST)
+                if t.date() == today and v.get("temp") and v["temp"][0] is not None:
+                    rs[t] = v["temp"][0]
+            rs = dict(sorted(rs.items()))
+            if rs and (last is None or max(rs) > last):
+                last = max(rs)
+                show(rs, today, lm)
         time.sleep(every)
 
 
