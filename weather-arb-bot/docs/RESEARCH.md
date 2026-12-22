@@ -321,10 +321,24 @@ reverted, and 23 places where sources conflict — is in
   "NO near 99¢" bots earn ~0% on temperature markets.
 - **Status:** adopted (research only; nothing trades).
 
+### R-2026-12-22b · Do the winners hold to the end? And a resting buy at their price
+- **Question (owner):** after buying, do they hold to settlement or exit on a trigger? If I rest a limit buy at the price they paid (it fills only sometimes), do I make money?
+- **Data:** the fills of R-2026-12-22a plus their `/activity` (MERGE, REDEEM, CONVERSION); the full market tape (`/trades?condition=…&taker_only=false`) of 259 + 278 markets. Script `research/scripts/46_wallet_exits_and_limit_copy.py`.
+- **Exits, the operator (0xeb1b3e… + 0x65f722…):** no exit trigger. Of 646k shares bought in positions opened in the window, **69.7% held to settlement**, 27.3% merged (YES + NO bought for 97.4¢ a pair → 2.6¢ locked; the maker book), **3.0% sold**. The sales are resting asks at about the buy price (median −0.3¢, 49% above / 46% below), 18 h after the buy; holding them would have made $1,224 more. No stop-loss and no take-profit.
+- **Exits, 0x51dbdd… (market maker):** turns its inventory over. 13.4% held, 50.9% merged (98.9¢ a pair → 1.1¢), 35.7% sold. Resting asks (58% of sold shares) at a median +7.1¢ over its buy: take-profit, +$8,210. Hitting the bid (42%) at a median +3.2¢, 38% below the buy: some stop-loss, +$1,716 vs buy, and holding would have done $985 better.
+- **Limit buy at their average price, operator, 300 sampled taker buys** (fills when the tape prints the token strictly below L, "sure", or at L, "optimistic"; no fee):
+  - placed +1 / +10 / +60 min, valid 6 h: fills 63–72%, **+1.35 to +2.66¢** per filled share, **t 0.38–0.72**;
+  - valid until the market closes: fills 91–92%, **+0.39 to +0.71¢**, t 0.13–0.23;
+  - their own result on the same sample: +8.1% on $.
+  - **The orders that never fill are the winners:** 23 of 300 never traded back to L after +1 min. All 23 won (+38.7¢ a share). The rest come back to L because the information turned against them, so the fills are adversely selected. A limit at their price keeps the losers and misses the winners.
+- **Same test, 0x51dbdd…:** +1 min fills 84–94%, +0.7 to +2.3¢ (t ≤ 0.81); placed +10 min −1.5 to +0.7¢; +60 min **−3.5 to −5.3¢** (t −1.15 to −1.65).
+- **Conclusion:** neither a market buy an hour later (R-2026-12-21-researcher) nor a resting buy at their price has a measurable edge. The best cell (+2.7¢, t 0.7) would need roughly 5,000 independent fills to tell from zero. With 14 days of data, sampled fills, and the queue at L ignored in "optimistic", **noise**.
+- **Status:** rejected as a copy rule. The researcher script now counts maker fills (`taker_only=false`, split by role), closing the open item of R-2026-12-22a.
+
 ### R-2026-12-22a · The December winners up close: one fast operator on two accounts, and a market maker
 - **Question (owner):** who are the wallets of R-2026-12-21-researcher, what exactly do they do, and why does copying them fail?
 - **Data:** data-api v2 `/trades` for 0xeb1b3ef2729ab7be83e1337ec81f24467c7f87c0, 0x65f7226a82e093e5115e47ec2f4f7e733cd28b98 and 0x51dbdd2b19427dc8e88bb15a4046a38d8427f9b3 (no public names), 8–22 Dec, fetched **twice**: default and `taker_only=false`; 1-minute `/prices-history`; Gamma settlement (650 of 792 events settled). Script `research/scripts/45_wallet_deep_dive.py`.
-- **Method finding:** `/trades?user=` returns **taker fills only** by default. The researcher script (`20_`) therefore misses every maker fill: 0xeb1b3e… 1,680 taker fills ($160k) vs 6,113 in all ($221k); 0x51dbdd… 12,050 vs 70,410. Its P&L, style and copy test describe the taker part only. **Open:** add `taker_only=false` and split by role.
+- **Method finding:** `/trades?user=` returns **taker fills only** by default. The researcher script (`20_`) therefore misses every maker fill: 0xeb1b3e… 1,680 taker fills ($160k) vs 6,113 in all ($221k); 0x51dbdd… 12,050 vs 70,410. Its P&L, style and copy test describe the taker part only. **Fixed** in `20_` on 22.12 (R-2026-12-22b).
 - **0xeb1b3e… and 0x65f722… are one operator.** Same 46 cities, same timing, same price profile, and **0 shared events** out of 332 and 356: every city-day goes to exactly one of the two, in irregular runs. Together: P&L $20.4k on $361k settled (5.7%) in 14 days; per-event t 2.80 (0xeb1b3e…) and 1.00 (0x65f722…).
   - **Taker side (~70% of $):** buys 1–2 days ahead (taker $ day 0/1/2: $10k / $74k / $76k), sweeps several price levels (86% of fills at a non-tick average price) and pays 2.3¢ over the price a minute before. The price **does not move before** them (−10 min: +0.55¢, t 1.25) and **has moved in their direction within a minute** (+5.1¢, t 7.9; +4.1¢ for 0x65f722…) and stays there (+60 min: +6.3¢, t 6.7; +5.2¢, t 8.8). They lead the price; they do not follow it.
   - The profit is on **NO**: NO at ~68¢ returned +11.8% / +6.8%; YES at ~39¢ +0.6% / −1.7%.
