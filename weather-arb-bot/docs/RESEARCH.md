@@ -55,6 +55,8 @@ The short version. Each line points to the entries behind it.
    ECMWF run; another buys NO on buckets already ruled out by the measured
    temperature at 90–97¢ and won 179/179. Copying them an hour later earned
    nothing in the second half of November. (R-2026-11-27g)
+   December: the same method (one operator on two accounts, moving the price
+   within a minute, profit on NO 1–2 days ahead) plus resting quotes. (R-2026-12-22a)
 7. **Real but fleeting mispricings exist:** after a 20¢+ drop in 15 minutes the
    price recovers within minutes (+2.1¢ after half-spread at 1 minute, ~0 at 5).
    Too fast for manual trading and the book is thin. (R-2026-11-27f)
@@ -318,6 +320,35 @@ reverted, and 23 places where sources conflict — is in
   01:00–05:00 local; copy +1 h +7.2¢ (t 1.52, not significant) — watch. The
   "NO near 99¢" bots earn ~0% on temperature markets.
 - **Status:** adopted (research only; nothing trades).
+
+### R-2026-12-22b · Do the winners hold to the end? And a resting buy at their price
+- **Question (owner):** after buying, do they hold to settlement or exit on a trigger? If I rest a limit buy at the price they paid (it fills only sometimes), do I make money?
+- **Data:** the fills of R-2026-12-22a plus their `/activity` (MERGE, REDEEM, CONVERSION); the full market tape (`/trades?condition=…&taker_only=false`) of 259 + 278 markets. Script `research/scripts/46_wallet_exits_and_limit_copy.py`.
+- **Exits, the operator (0xeb1b3e… + 0x65f722…):** no exit trigger. Of 646k shares bought in positions opened in the window, **69.7% held to settlement**, 27.3% merged (YES + NO bought for 97.4¢ a pair → 2.6¢ locked; the maker book), **3.0% sold**. The sales are resting asks at about the buy price (median −0.3¢, 49% above / 46% below), 18 h after the buy; holding them would have made $1,224 more. No stop-loss and no take-profit.
+- **Exits, 0x51dbdd… (market maker):** turns its inventory over. 13.4% held, 50.9% merged (98.9¢ a pair → 1.1¢), 35.7% sold. Resting asks (58% of sold shares) at a median +7.1¢ over its buy: take-profit, +$8,210. Hitting the bid (42%) at a median +3.2¢, 38% below the buy: some stop-loss, +$1,716 vs buy, and holding would have done $985 better.
+- **Limit buy at their average price, operator, 300 sampled taker buys** (fills when the tape prints the token strictly below L, "sure", or at L, "optimistic"; no fee):
+  - placed +1 / +10 / +60 min, valid 6 h: fills 63–72%, **+1.35 to +2.66¢** per filled share, **t 0.38–0.72**;
+  - valid until the market closes: fills 91–92%, **+0.39 to +0.71¢**, t 0.13–0.23;
+  - their own result on the same sample: +8.1% on $.
+  - **The orders that never fill are the winners:** 23 of 300 never traded back to L after +1 min. All 23 won (+38.7¢ a share). The rest come back to L because the information turned against them, so the fills are adversely selected. A limit at their price keeps the losers and misses the winners.
+- **Same test, 0x51dbdd…:** +1 min fills 84–94%, +0.7 to +2.3¢ (t ≤ 0.81); placed +10 min −1.5 to +0.7¢; +60 min **−3.5 to −5.3¢** (t −1.15 to −1.65).
+- **Conclusion:** neither a market buy an hour later (R-2026-12-21-researcher) nor a resting buy at their price has a measurable edge. The best cell (+2.7¢, t 0.7) would need roughly 5,000 independent fills to tell from zero. With 14 days of data, sampled fills, and the queue at L ignored in "optimistic", **noise**.
+- **Status:** rejected as a copy rule. The researcher script now counts maker fills (`taker_only=false`, split by role), closing the open item of R-2026-12-22a.
+
+### R-2026-12-22a · The December winners up close: one fast operator on two accounts, and a market maker
+- **Question (owner):** who are the wallets of R-2026-12-21-researcher, what exactly do they do, and why does copying them fail?
+- **Data:** data-api v2 `/trades` for 0xeb1b3ef2729ab7be83e1337ec81f24467c7f87c0, 0x65f7226a82e093e5115e47ec2f4f7e733cd28b98 and 0x51dbdd2b19427dc8e88bb15a4046a38d8427f9b3 (no public names), 8–22 Dec, fetched **twice**: default and `taker_only=false`; 1-minute `/prices-history`; Gamma settlement (650 of 792 events settled). Script `research/scripts/45_wallet_deep_dive.py`.
+- **Method finding:** `/trades?user=` returns **taker fills only** by default. The researcher script (`20_`) therefore misses every maker fill: 0xeb1b3e… 1,680 taker fills ($160k) vs 6,113 in all ($221k); 0x51dbdd… 12,050 vs 70,410. Its P&L, style and copy test describe the taker part only. **Fixed** in `20_` on 22.12 (R-2026-12-22b).
+- **0xeb1b3e… and 0x65f722… are one operator.** Same 46 cities, same timing, same price profile, and **0 shared events** out of 332 and 356: every city-day goes to exactly one of the two, in irregular runs. Together: P&L $20.4k on $361k settled (5.7%) in 14 days; per-event t 2.80 (0xeb1b3e…) and 1.00 (0x65f722…).
+  - **Taker side (~70% of $):** buys 1–2 days ahead (taker $ day 0/1/2: $10k / $74k / $76k), sweeps several price levels (86% of fills at a non-tick average price) and pays 2.3¢ over the price a minute before. The price **does not move before** them (−10 min: +0.55¢, t 1.25) and **has moved in their direction within a minute** (+5.1¢, t 7.9; +4.1¢ for 0x65f722…) and stays there (+60 min: +6.3¢, t 6.7; +5.2¢, t 8.8). They lead the price; they do not follow it.
+  - The profit is on **NO**: NO at ~68¢ returned +11.8% / +6.8%; YES at ~39¢ +0.6% / −1.7%.
+  - Timing: 41% / 37% of taker $ falls in the four ECMWF release windows (06:40–08:20, 12:40–13:59, 18:40–20:00, 00:40–01:59 UTC; 25% of the day), ~1.6× their share of time. Half is outside them, so they do not act on ECMWF alone. Returns by window swing from −21% to +22% on $9–17k each: too small to rank the models.
+  - **Maker side (~30% of $):** resting bids filled ~2¢ under the price; bought both YES and NO in 342 of 868 markets and merged $75k back to cash. 0xeb1b3e… maker P&L $5.7k on $46.6k (t 2.82); 0x65f722… $1.9k on $42.1k (t 1.01). Liquidity rewards are small: ~$500 per account in 14 days.
+- **0x51dbdd… is a market maker** that also takes: maker fills $280k at break-even ($268 on $214k settled, t 0.20); its profit is the taker side, $3.7k on $81k (t 3.23), mostly on the event day. Its taker buys come **after** a move (−10 min: +1.7¢, t 2.7) and nothing follows (+60 min +1.0¢, t 0.6): momentum, not information. Rebates $138, rewards $852.
+- **Why copying fails:** for the operator, the whole move happens within a minute of its fill and it has taken the cheap levels. A follower at +1 h pays ~6¢ more than it did, roughly its whole edge (copy +1 h −0.78¢ and +0.42¢, R-2026-12-21-researcher). The maker part cannot be copied from the trade feed at all. 0x51dbdd…'s taker edge rests on its own quotes and inventory.
+- **What they "cracked":** speed on the forecast itself, not the price. R-2026-11-29e-B rejected following the *price* move at release (noise). These wallets move first, all 46 cities, 1–2 days ahead, mostly against buckets (NO). This matches "Untested: following the new run's *forecast*" there. Same profile as WrongBy1Degree in November (R-2026-11-27g); a new operator, same method.
+- **Limits:** 14 days; price paths on 63–150 sampled fills per role; maker/taker inferred from the `taker_only` flag; negRisk CONVERSIONs (≈340 per account) are not valued; the 1-minute series is the v2 price, not checked to be the mid.
+- **Status:** recorded. Nothing changes in the bot. Next, if pursued: measure how far the price is from a fresh ECMWF run's bucket probabilities in the first minutes after release. Needs model data at release time, which these cloud sessions could not reach before.
 
 ### R-2026-12-21-researcher · Wallet study: three consistent winners, copy window measured again — closed
 - **Data:** `research/reports/2026-12-21-wallets.md` — top 20 weather wallets by month P&L, temperature trades 7–21 Dec (14 days). The copy test runs again (it failed on 19.12).

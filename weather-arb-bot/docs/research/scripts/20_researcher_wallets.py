@@ -17,7 +17,9 @@ Method (see docs/RESEARCH.md, R-2026-11-27g, for why):
   5. Per wallet: P&L and return on settled markets, first vs second half of the
      window, YES/NO, prices, sells, days before the event (city calendar),
      local hour, UTC burst start times and how bot-like the buying is.
-  6. Copy test for the top wallets: what buying the same token 1 h and 3 h
+  5b. Every fill is tagged taker or maker (two pulls: taker_only=false and
+     true); P&L is split by role. Before 2026-12-22 only taker fills were seen.
+  6. Copy test for the top wallets (their taker buys): what buying the same token 1 h and 3 h
      after them would have made (data-api v2 5-minute price, minus a 2c half-spread),
      clustered by market.
   7. What changed since the last run (latest.json).
@@ -95,10 +97,13 @@ async def leaderboard(client, period):
     return rows
 
 
-async def trades_of(client, wallet):
+async def trades_of(client, wallet, taker_only=False):
+    """The wallet's fills since SINCE. data-api v2 /trades returns TAKER fills
+    only unless taker_only=false is sent (found in R-2026-12-22a); maker fills
+    were missing from every report before 2026-12-22."""
     out, cur = [], None
-    for _ in range(15):
-        p = {"user": wallet, "limit": 1000}
+    for _ in range(100):
+        p = {"user": wallet, "limit": 1000, "taker_only": "true" if taker_only else "false"}
         if cur:
             p["cursor"] = cur
         j = await get(client, f"{DATA}/trades", p)
@@ -185,7 +190,12 @@ async def main():
                                       all_pnl=(allt.get(r["user_id"]) or {}).get("pnl"),
                                       week_pnl=(wk.get(r["user_id"]) or {}).get("pnl")) for r in month}
         tr = await asyncio.gather(*(lim(trades_of(client, w)) for w in wallets))
+        tk = await asyncio.gather(*(lim(trades_of(client, w, taker_only=True)) for w in wallets))
         trades = dict(zip(wallets, tr))
+        for w, taker in zip(wallets, tk):                         # role of each fill: T = taker, M = maker
+            keys = {(t["transaction_hash"], t["token_id"], t["side"]) for t in taker}
+            for t in trades[w]:
+                t["role"] = "T" if (t["transaction_hash"], t["token_id"], t["side"]) in keys else "M"
         for w, ts in trades.items():
             wallets[w]["trades_all"] = len(ts)
             trades[w] = [t for t in ts if "highest-temperature" in (t.get("event_slug") or "")]
@@ -215,7 +225,11 @@ async def main():
             mid_day = TODAY - timedelta(days=DAYS // 2)
             h1 = sum(r["cash"] + r["pay"] for r in rows if r["day"] and r["day"] < mid_day)
             h2 = pnl - h1
-            bts = sorted(r["t"]["timestamp"] for r in buys)
+            pnl_t = sum(r["cash"] + r["pay"] for r in rows if r["t"]["role"] == "T")
+            pnl_m = pnl - pnl_t
+            maker_share = (sum(r["usd"] for r in buys if r["t"]["role"] == "M") / bought) if bought else None
+            tbuys = [r for r in buys if r["t"]["role"] == "T"]            # bursts and timing: the wallet's own initiative
+            bts = sorted(r["t"]["timestamp"] for r in tbuys)
             bursts, cur = [], bts[:1]
             for a, b in zip(bts, bts[1:]):
                 if b - a > 600:
@@ -239,7 +253,8 @@ async def main():
             for r in buys:
                 usd_lead[r["lead"]] += r["usd"]
             style = []
-            if buys and sum(len(b) for b in big) / len(buys) >= 0.25: style.append("bot-like bursts")
+            if tbuys and sum(len(b) for b in big) / len(tbuys) >= 0.25: style.append("bot-like bursts")
+            if maker_share is not None and maker_share >= 0.5: style.append("mostly maker")
             if bought and usd_lead.get(0, 0) / bought >= 0.6: style.append("event day")
             if bought and sum(v for k, v in usd_lead.items() if k is not None and k >= 1) / bought >= 0.6: style.append("day(s) before")
             yes_share = (sum(r["usd"] for r in buys if r["yes"]) / bought) if bought else None
@@ -254,12 +269,15 @@ async def main():
                              avg_price=None if avg_price is None else round(100 * avg_price, 1), sell_pct=round(100 * sells / len(rows)) if rows else None,
                              leads={str(k): round(v) for k, v in sorted(usd_lead.items(), key=lambda kv: (kv[0] is None, kv[0] or 0))},
                              local_hours=[h for h, _ in Counter(r["lh"] for r in buys).most_common(4)],
-                             burst_share=round(100 * sum(len(b) for b in big) / len(buys)) if buys else None,
+                             burst_share=round(100 * sum(len(b) for b in big) / len(tbuys)) if tbuys else None,
+                             pnl_taker=round(pnl_t), pnl_maker=round(pnl_m),
+                             maker_share=None if maker_share is None else round(100 * maker_share),
                              burst_slots_utc=[s for s, _ in slots.most_common(5)], bands=bands, style=style)
 
         top = sorted((w for w in report if report[w]["settled_buys"] >= 20), key=lambda w: -report[w]["pnl"])[:COPY_WALLETS]
         for w in top:
-            pool = sorted((r for r in trades[w] if r["side"] == "BUY" and r["token_id"] in won), key=lambda t: t["timestamp"])
+            pool = sorted((r for r in trades[w] if r["side"] == "BUY" and r["role"] == "T" and r["token_id"] in won),
+                          key=lambda t: t["timestamp"])                # taker buys: a maker fill is not a signal to follow
             step = max(1, len(pool) // COPY_SAMPLE)
             sample = pool[::step][:COPY_SAMPLE]                       # evenly over the window, not just the last days
             mids = await asyncio.gather(*(lim(mid_after(client, t["token_id"], t["timestamp"])) for t in sample))
@@ -280,18 +298,20 @@ async def main():
     md = [f"# Researcher report — {stamp}", "",
           f"Weather leaderboard and the trades of the top {NWALLETS} wallets by this month's P&L, temperature markets, "
           f"last {DAYS} days (since {(NOW - timedelta(days=DAYS)).date()}). P&L and return are on markets already settled. "
-          f"Copy test: up to {COPY_SAMPLE} buys per wallet spread over the window, size-weighted; buying the same token 1 h / 3 h "
+          f"All fills, maker and taker (taker_only=false); 'maker %' is the share of $ bought through resting orders, bursts and timing use taker buys only. "
+          f"Copy test: up to {COPY_SAMPLE} taker buys per wallet spread over the window, size-weighted; buying the same token 1 h / 3 h "
           f"later at the 5-minute price (data-api v2 prices-history) minus a {int(HALF_SPREAD*100)}c half-spread, t clustered by market. Generated by docs/research/scripts/20_researcher_wallets.py.", "",
           "## Leaderboard, weather, this month (top 10)", "", "| # | wallet | P&L | volume |", "|---|---|---|---|"]
     for r in lb["month"][:10]:
         md.append(f"| {r['rank']} | {r['user_name'][:28]} | ${r['pnl']:,.0f} | ${r['volume']:,.0f} |")
     md += ["", "## Wallets in temperature markets", "",
-           "| wallet | settled buys | bought | P&L | return | 1st half | 2nd half | YES% | avg paid | sells% | bursts% | style |",
-           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+           "| wallet | settled buys | bought | P&L | return | 1st half | 2nd half | taker P&L | maker P&L | maker % | YES% | avg paid | sells% | bursts% | style |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for w, r in sorted(report.items(), key=lambda kv: -kv[1]["pnl"]):
         if not r["settled_buys"]:
             continue
         md.append(f"| {r['name'][:24]} | {r['settled_buys']} | ${r['bought']:,} | ${r['pnl']:,} | {r['ret']}% | ${r['pnl_h1']:,} | ${r['pnl_h2']:,} | "
+                  f"${r['pnl_taker']:,} | ${r['pnl_maker']:,} | {r['maker_share']} | "
                   f"{r['yes_share']} | {r['avg_price']}c | {r['sell_pct']} | {r['burst_share']} | {', '.join(r['style']) or '—'} |")
     quiet = [r["name"] for r in report.values() if not r["settled_buys"]]
     if quiet:
