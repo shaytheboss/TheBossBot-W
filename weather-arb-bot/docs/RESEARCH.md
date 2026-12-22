@@ -319,11 +319,17 @@ reverted, and 23 places where sources conflict — is in
   "NO near 99¢" bots earn ~0% on temperature markets.
 - **Status:** adopted (research only; nothing trades).
 
+### R-2026-12-21-researcher · Wallet study: three consistent winners, copy window measured again — closed
+- **Data:** `research/reports/2026-12-21-wallets.md` — top 20 weather wallets by month P&L, temperature trades 7–21 Dec (14 days). The copy test runs again (it failed on 19.12).
+- **Result:** three wallets meet the consistency rule: 0xeb1b3e… +$9,153 (6.0%, 1438 buys, halves $382 / $8,772) and 0x65f722… +$7,882 (5.8%, 1367 buys, halves $6,923 / $958) — same profile, buy 1–2 days ahead in bursts at ~07:00 and ~13:00 UTC (model releases); and new 0x51DBDd… +$4,328 (9.8%, 5844 buys, halves $2,180 / $2,148), a bot that trades on the event day and sells 34% of the time.
+- **Copy +1 h:** +0.42c (t 0.11), −0.78c (t −0.24), −0.92c (t −0.30) — not significant; UltimaWe4pon −9.23c (t −2.08). The window stays closed, as §1 item 6.
+- **Status:** recorded; nothing to act on.
+
 ### R-2026-12-19-researcher · Wallet study: new list, one marginal consistent winner, copy test broken
 - **Data:** `research/reports/2026-12-19-wallets.md` — top 20 weather wallets by month P&L, temperature trades 5–19 Dec (14 days).
 - **Result:** the November winners (WrongBy1Degree, 0x9506…) are out of the top 20. One wallet meets the consistency rule: Weather-Guru, 918 buys, +$1,488 (5.3%), both halves positive, buys 1–2 days ahead, not bot-like. Larger wallets 0xeb1b3e… (3.8%) and 0x65f722… (2.6%) buy 1–2 days ahead at model-release hours. "NO near 99¢" wallets ~0% again.
 - **Copy test not measured:** CLOB `prices-history` returns HTTP 410 ("retired", moved to data-api v2 `/prices-history`); `20_researcher_wallets.py` `mid_after` must be ported before the copy window can be checked again.
-- **Status:** recorded; script fix open.
+- **Status:** recorded; script fix done by 21.12 (copy test ran in R-2026-12-21-researcher).
 
 ### R-2026-11-28b · The settlement rules as written in November
 - **Question:** what exactly settles each market now, and does the bot read it?
