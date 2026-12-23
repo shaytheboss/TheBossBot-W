@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>טוקיו ומדריד בזמן אמת</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7f9;--card:#fff;--ink:#10212b;--mute:#5b6b75;--line:#dde4e8;--acc:#0a5cff;--dead:#b42318;--maybe:#b54708;--here:#067647;--hl:#e8f0ff}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1419;--card:#152029;--ink:#e6edf1;--mute:#93a4ae;--line:#26343e;--acc:#6ea0ff;--dead:#ff7a6e;--maybe:#ffb35c;--here:#4fd18b;--hl:#1b2a3d}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:12px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+nav{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav button{flex:1;font:600 17px system-ui;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+nav button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+h1{font-size:22px;margin:12px 0 2px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.big div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.big b{display:block;font-size:28px;line-height:1.1;direction:ltr;text-align:right}
+.big span{color:var(--mute);font-size:13px}
+.note{background:var(--hl);border-radius:10px;padding:8px 10px;font-size:15px;margin:8px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
+td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.dead{color:var(--dead);font-weight:600}.maybe{color:var(--maybe);font-weight:600}.here{color:var(--here);font-weight:700}
+tr.here td{background:var(--hl)}
+.err{color:var(--dead);font-size:14px;margin:6px 0}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+input{font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1;min-height:44px}
+.btn{font:600 15px system-ui;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+details{margin-top:14px;font-size:14px;color:var(--mute)}
+.hist{max-height:none;overflow-x:auto}
+.foot{color:var(--mute);font-size:12px;margin-top:16px}
+</style>
+</head>
+<body>
+<nav>
+  <button id="tab-tokyo" aria-selected="true">טוקיו</button>
+  <button id="tab-madrid" aria-selected="false">מדריד</button>
+</nav>
+
+<section id="tokyo">
+  <h1>טוקיו · האנדה</h1>
+  <p class="sub">JMA AMeDAS 44166, קריאה כל 10 דקות · ההכרעה לפי METAR של RJTT (קריאות :00 ו-:30)</p>
+  <div class="big">
+    <div><span>קריאה אחרונה</span><b id="t-temp">—</b><span id="t-time"></span></div>
+    <div><span>מקסימום יומי</span><b id="t-dmax">—</b><span id="t-dmaxr"></span></div>
+    <div><span>מקסימום בדיווחים</span><b id="t-rmax">—</b><span>:00 / :30</span></div>
+  </div>
+  <div class="note" id="t-next"></div>
+  <div class="err" id="t-err"></div>
+  <table><thead><tr><th>דלי</th><th>קנייה</th><th>מכירה</th><th>מצב</th></tr></thead><tbody id="t-book"></tbody></table>
+  <details><summary>כל הקריאות של היום</summary><div class="hist"><table><thead><tr><th>שעה</th><th>°C</th><th>מעוגל</th></tr></thead><tbody id="t-hist"></tbody></table></div></details>
+</section>
+
+<section id="madrid" hidden>
+  <h1>מדריד · ברחאס</h1>
+  <p class="sub">AEMET OpenData תחנה 3129, קריאה פעם בשעה · ההכרעה לפי METAR של LEMD</p>
+  <div id="m-keybox">
+    <div class="row"><input id="m-key" type="password" autocomplete="off" placeholder="מפתח AEMET (נשמר רק בטלפון הזה)"><button class="btn" id="m-save">שמירה</button></div>
+  </div>
+  <div class="big">
+    <div><span>קריאה בשעה</span><b id="m-temp">—</b><span id="m-time"></span></div>
+    <div><span>מקסימום השעה</span><b id="m-hmax">—</b><span>tamax</span></div>
+    <div><span>מקסימום יומי</span><b id="m-dmax">—</b><span id="m-dmaxr"></span></div>
+  </div>
+  <div class="note" id="m-next"></div>
+  <div class="err" id="m-err"></div>
+  <table><thead><tr><th>דלי</th><th>קנייה</th><th>מכירה</th><th>מצב</th></tr></thead><tbody id="m-book"></tbody></table>
+  <details><summary>כל השעות של היום</summary><div class="hist"><table><thead><tr><th>שעה</th><th>°C</th><th>מקס׳ שעה</th></tr></thead><tbody id="m-hist"></tbody></table></div></details>
+  <div class="row"><button class="btn ghost" id="m-forget">מחיקת המפתח מהטלפון</button></div>
+</section>
+
+<p class="foot" id="foot">מתעדכן לבד כל 30 שניות כשהדף פתוח. לא אות מסחר.</p>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = x => Math.floor(x + 0.5);
+const f1 = x => (x == null || isNaN(x)) ? '—' : x.toFixed(1);
+const pad = n => String(n).padStart(2, '0');
+
+// date parts of "now" in a time zone
+function parts(tz, d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false})
+    .formatToParts(d).map(x => [x.type, x.value]));
+  return {y: +p.year, m: +p.month, d: +p.day, h: +p.hour % 24, mi: +p.minute};
+}
+const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+const hm = (d, tz) => new Intl.DateTimeFormat('en-GB', {timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false}).format(d);
+
+async function getJSON(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function buckets(city, p) {
+  const slug = `highest-temperature-in-${city}-on-${MONTHS[p.m - 1]}-${p.d}-${p.y}`;
+  const ev = await getJSON('https://gamma-api.polymarket.com/events?slug=' + slug);
+  const out = [];
+  for (const m of (ev[0]?.markets || [])) {
+    const lab = m.groupItemTitle || '';
+    const n = parseInt((lab.match(/-?\d+/) || [])[0]);
+    if (isNaN(n)) continue;
+    const lo = /below/i.test(lab) ? null : n, hi = /higher/i.test(lab) ? null : n;
+    out.push({lab, lo, hi, bid: m.bestBid, ask: m.bestAsk});
+  }
+  return out.sort((a, b) => (a.lo ?? -99) - (b.lo ?? -99));
+}
+
+function status(b, dmax, rmax, killedBy, maybeBy) {
+  if (b.hi != null && rmax != null && rmax > b.hi) return ['dead', 'מת (' + killedBy + ')'];
+  if (b.hi != null && dmax != null && dmax > b.hi) return ['maybe', 'מת? (' + maybeBy + ')'];
+  if (dmax != null && (b.lo == null || dmax >= b.lo) && (b.hi == null || dmax <= b.hi)) return ['here', '← כאן עכשיו'];
+  return ['', ''];
+}
+
+function book(el, bs, dmax, rmax, killedBy, maybeBy) {
+  if (!bs.length) { el.innerHTML = '<tr><td colspan="4">אין שוק להיום (עדיין)</td></tr>'; return; }
+  el.innerHTML = bs.map(b => {
+    const [c, s] = status(b, dmax, rmax, killedBy, maybeBy);
+    const px = v => v == null ? '—' : (+v * 100).toFixed(1) + '¢';
+    return `<tr class="${c === 'here' ? 'here' : ''}"><td>${esc(b.lab)}</td><td class="n">${px(b.bid)}</td><td class="n">${px(b.ask)}</td><td class="${c}">${esc(s)}</td></tr>`;
+  }).join('');
+}
+
+function nextLine(top) {
+  const target = rnd(top) + 0.5;
+  return `כדי שה-METAR יראה ${rnd(top) + 1}°: חסרות עוד <b>${(target - top).toFixed(1)}°</b> (מ-${top.toFixed(1)} ל-${target.toFixed(1)})`;
+}
+
+// ---------- Tokyo ----------
+const JST = 'Asia/Tokyo';
+const tok = {day: null, rs: {}};
+async function tokyo() {
+  const p = parts(JST);
+  const day = `${p.y}${pad(p.m)}${pad(p.d)}`;
+  if (tok.day !== day) { tok.day = day; tok.rs = {}; tok.loaded = false; }
+  const blocks = tok.loaded ? [Math.floor(p.h / 3) * 3] : [0, 3, 6, 9, 12, 15, 18, 21].filter(h => h <= p.h);
+  const got = await Promise.all(blocks.map(h =>
+    getJSON(`https://www.jma.go.jp/bosai/amedas/data/point/44166/${day}_${pad(h)}.json`, {cache: 'no-store'}).catch(() => null)));
+  for (const j of got) for (const [k, v] of Object.entries(j || {})) {
+    if (k.startsWith(day) && v.temp && v.temp[0] != null) tok.rs[k] = v.temp[0];
+  }
+  tok.loaded = true;
+  const keys = Object.keys(tok.rs).sort();
+  if (!keys.length) { $('t-err').textContent = 'אין עדיין קריאות להיום מ-JMA'; return; }
+  let dmax = null, rmax = null, top = null;
+  for (const k of keys) {
+    const v = tok.rs[k], mm = k.slice(10, 12);
+    dmax = dmax == null ? rnd(v) : Math.max(dmax, rnd(v));
+    top = top == null ? v : Math.max(top, v);
+    if (mm === '00' || mm === '30') rmax = rmax == null ? rnd(v) : Math.max(rmax, rnd(v));
+  }
+  const last = keys[keys.length - 1], lv = tok.rs[last];
+  $('t-temp').textContent = f1(lv) + '°';
+  $('t-time').textContent = `${last.slice(8, 10)}:${last.slice(10, 12)} JST → ${rnd(lv)}°`;
+  $('t-dmax').textContent = dmax + '°';
+  $('t-dmaxr').textContent = 'שיא ' + f1(top) + '°';
+  $('t-rmax').textContent = rmax == null ? '—' : rmax + '°';
+  $('t-next').innerHTML = nextLine(top);
+  $('t-hist').innerHTML = keys.slice().reverse().map(k => {
+    const mm = k.slice(10, 12), rep = mm === '00' || mm === '30';
+    return `<tr><td>${k.slice(8, 10)}:${mm}${rep ? ' ●' : ''}</td><td class="n">${f1(tok.rs[k])}</td><td class="n">${rnd(tok.rs[k])}</td></tr>`;
+  }).join('');
+  try { book($('t-book'), await buckets('tokyo', p), dmax, rmax, 'דיווח', 'קריאה בלבד'); $('t-err').textContent = ''; }
+  catch (e) { $('t-err').textContent = 'פולימרקט: ' + e.message; }
+}
+
+// ---------- Madrid ----------
+const MAD = 'Europe/Madrid';
+const KEY = 'aemet_key';
+const getKey = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+function showKeybox() { $('m-keybox').hidden = !!getKey(); $('m-forget').hidden = !getKey(); }
+$('m-save').onclick = () => {
+  const k = $('m-key').value.trim();
+  if (!k) return;
+  try { localStorage.setItem(KEY, k); } catch { $('m-err').textContent = 'הדפדפן לא מאפשר לשמור את המפתח'; }
+  $('m-key').value = ''; showKeybox(); madrid();
+};
+$('m-forget').onclick = () => { try { localStorage.removeItem(KEY); } catch {} showKeybox(); };
+
+async function madrid() {
+  const key = getKey();
+  if (!key) { $('m-err').textContent = 'צריך מפתח AEMET כדי להציג את מדריד.'; return; }
+  const p = parts(MAD);
+  let rows;
+  try {
+    const meta = await getJSON('https://opendata.aemet.es/opendata/api/observacion/convencional/datos/estacion/3129', {headers: {api_key: key}, cache: 'no-store'});
+    if (meta.estado !== 200 || !meta.datos) throw new Error(`AEMET ${meta.estado}: ${meta.descripcion}`);
+    const r = await fetch(meta.datos, {cache: 'no-store'});
+    const buf = await r.arrayBuffer();
+    let txt; try { txt = new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch { txt = new TextDecoder('iso-8859-15').decode(buf); }
+    rows = JSON.parse(txt);
+  } catch (e) {
+    $('m-err').textContent = (e instanceof TypeError)
+      ? 'AEMET חסם את הקריאה מהדפדפן (או אין רשת). אם זה חוזר — צריך מסלול אחר למדריד.'
+      : 'AEMET: ' + e.message;
+    return;
+  }
+  const today = `${p.y}-${pad(p.m)}-${pad(p.d)}`;
+  const obs = rows.filter(r => String(r.idema) === '3129' && r.ta != null)
+    .map(r => ({t: new Date(r.fint.replace('Z', '').slice(0, 19) + 'Z'), ta: +r.ta, tx: r.tamax == null ? null : +r.tamax}))
+    .filter(o => { const q = parts(MAD, new Date(o.t - 60000)); return `${q.y}-${pad(q.m)}-${pad(q.d)}` === today; })
+    .sort((a, b) => a.t - b.t);
+  if (!obs.length) { $('m-err').textContent = 'אין עדיין קריאה של היום מ-AEMET'; return; }
+  let dmax = null, hmax = null, top = null;
+  for (const o of obs) {
+    const hi = o.tx != null ? Math.max(o.ta, o.tx) : o.ta;
+    top = top == null ? hi : Math.max(top, hi);
+    dmax = rnd(top);
+    hmax = hmax == null ? rnd(o.ta) : Math.max(hmax, rnd(o.ta));
+  }
+  const L = obs[obs.length - 1];
+  const late = Math.round((Date.now() - L.t) / 60000);
+  $('m-temp').textContent = f1(L.ta) + '°';
+  $('m-time').textContent = `${hm(L.t, MAD)} → ${rnd(L.ta)}° · לפני ${late} דק׳`;
+  $('m-hmax').textContent = f1(L.tx) + '°';
+  $('m-dmax').textContent = dmax + '°';
+  $('m-dmaxr').textContent = 'שיא ' + f1(top) + '° · בקריאות ' + hmax + '°';
+  $('m-next').innerHTML = nextLine(top);
+  $('m-hist').innerHTML = obs.slice().reverse().map(o =>
+    `<tr><td>${hm(o.t, MAD)}</td><td class="n">${f1(o.ta)}</td><td class="n">${f1(o.tx)}</td></tr>`).join('');
+  $('m-err').textContent = '';
+  try { book($('m-book'), await buckets('madrid', p), dmax, hmax, 'קריאה שעתית', 'מקס׳ שעה בלבד'); }
+  catch (e) { $('m-err').textContent = 'פולימרקט: ' + e.message; }
+}
+
+// ---------- tabs and refresh ----------
+let cur = 'tokyo';
+function show(name) {
+  cur = name;
+  for (const n of ['tokyo', 'madrid']) { $(n).hidden = n !== name; $('tab-' + n).setAttribute('aria-selected', n === name); }
+  try { localStorage.setItem('tab', name); } catch {}
+  tick();
+}
+$('tab-tokyo').onclick = () => show('tokyo');
+$('tab-madrid').onclick = () => show('madrid');
+async function tick() {
+  try { await (cur === 'tokyo' ? tokyo() : madrid()); }
+  catch (e) { $(cur === 'tokyo' ? 't-err' : 'm-err').textContent = String(e.message || e); }
+  $('foot').textContent = `עודכן ${new Date().toLocaleTimeString('he-IL')} · מתעדכן לבד כל 30 שניות כשהדף פתוח. לא אות מסחר.`;
+}
+showKeybox();
+let start = 'tokyo'; try { start = localStorage.getItem('tab') || 'tokyo'; } catch {}
+show(start === 'madrid' ? 'madrid' : 'tokyo');
+setInterval(() => { if (!document.hidden) tick(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+}
+</script>
+</body>
+</html>
