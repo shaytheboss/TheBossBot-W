@@ -529,6 +529,37 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-23d · In which cities does the price wait for the report? 15 cities, December — the list for a sensor feed
+- **Owner (23.12):** Tokyo is useful only while the owner sleeps; Helsinki's feed is already traded. Move to the next cities.
+- **Method (`research/scripts/61_who_leads_the_report.py`):** 24.11–22.12. For every bucket killed by a routine METAR (the first one above the bucket's top), take the first taker trade with YES < 5¢ after YES ≥ 15¢ within 30 min, and its time relative to the killing METAR's observation time. Tape: data-api v2 trades. METARs: IEM. No weather feed is needed.
+- **Results** (collapses; share **before** the report's observation time; median lag):
+
+  | city (station) | collapses | before obs | median |
+  |---|---|---|---|
+  | Amsterdam (EHAM) | 12 | 100% | −6.9 min |
+  | Helsinki (EFHK) | 14 | 86% | −3.8 |
+  | Tokyo (RJTT) | 29 | 83% | −2.7 |
+  | Busan (RKPK) | 30 | 83% | −6.6 |
+  | Seoul (RKSI) | 28 | 79% | −5.6 |
+  | Paris (LFPB) | 20 | 65% | −2.8 |
+  | Milan (LIMC) | 25 | 52% | −4.6 |
+  | Madrid (LEMD) | 30 | 37% | +4.1 |
+  | Moscow (UUWW) | 20 | 30% | +0.3 |
+  | Warsaw (EPWA) | 25 | 28% | +1.1 |
+  | Munich (EDDM) | 27 | 22% | +1.0 |
+  | Ankara (LTAC) | 31 | 19% | +1.2 |
+  | Tel Aviv (LLBG) | 24 | 12% | +1.6 |
+  | London (EGLC) | 19 | 11% | +1.4 |
+  | Istanbul (LTFM) | 21 | **0%** | +1.1 |
+
+- **Reading it:**
+  - Tokyo and Helsinki, where we *know* a free 10-minute feed of the settlement sensor is traded, sit at 83–86% before the report. Amsterdam, Busan, Seoul and Paris look the same: someone there very likely has the sensor between reports too (KNMI, KMA, Météo-France publish such data). A new free feed in those cities would race traders already there, as in Tokyo (R-2026-12-20a) and Helsinki (R-2026-12-23c).
+  - Istanbul, London, Tel Aviv, Ankara, Munich, Warsaw and Moscow wait. There the market moves ~1–1.6 min **after** the observation, i.e. on the report itself, and nobody trades between reports. This agrees with R-2026-11-29i (November, other method).
+  - **Only in these cities could a sensor feed still pay.** All of them are in daytime while the owner is awake.
+- **Known so far for the waiting cities:** Munich (DWD) 30–55 min late, rejected (R-2026-11-29j). Tel Aviv: no IMS station at the airport (R-2026-11-29j). Madrid: AEMET hourly, ~1 h late; SYNOP hourly (R-2026-12-23a). London (EGLC): no public Met Office feed known. **Not yet checked:** Istanbul and Ankara (MGM, Turkey's service publishes airport observations on mgm.gov.tr) and Warsaw (IMGW public data). Moscow: nothing free known.
+- **Caveat:** "before the observation" can also be anticipation (a steady rise priced before the report). Medians of −3 to −7 min in the fast group, against a tight +1 min in the waiting group, point to a feed, not anticipation. n is 12–31 per city.
+- **Status:** open. Next: MGM (Istanbul LTFM, Ankara LTAC) and IMGW (Warsaw EPWA), when their hosts are allowed.
+
 ### R-2026-12-23c · Helsinki: NO on a bucket an FMI reading has killed, at real fills — PRE-REGISTERED (written before any price was read)
 - **Why now:** the trade tape (`data-api v2 /trades?condition=`) is kept (November trades still served on 23.12), FMI's archive and IEM's METARs too. So the test runs now on a month instead of collecting for weeks (Challenger, 23.12).
 - **Data:** 24.11–22.12 (Helsinki local dates), every settled Helsinki bucket. FMI 10-minute `t2m` (fmisid 100968); EFHK routine METARs (IEM), counted from obs + 1.5 min (tgftp's EFHK lag, R-2026-12-19b); taker trades of each bucket (default tape).
