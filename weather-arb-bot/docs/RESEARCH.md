@@ -540,6 +540,7 @@ reverted, and 23 places where sources conflict — is in
   4. **Amsterdam (EHAM):** KNMI 10-minute in-situ data, free key; KNMI runs Schiphol's sensors. R-2026-11-29i: the Amsterdam price already falls *before* the report (29% left), so someone probably trades it already.
   - Ruled out or weak: Warsaw (IMGW public data hourly), Wellington (no free MetService feed known), Toronto (ECCC SWOB for CYYZ uncertain), plus those already rejected (Munich, Singapore, Tel Aviv, Hong Kong, Madrid).
 - **The bar, from Tokyo and Hong Kong:** a feed is worth something only if (a) at the METAR minutes it matches the METAR ≥ 95% (same sensor); (b) it publishes readings *between* reports quickly; (c) the price in that city still waits for the report. Tokyo met (a) and (b) and failed (c): nothing was left after AMeDAS (R-2026-12-20a). (c) can be measured with `35_` once a city has a candidate.
+- **First measurement, Helsinki (owner's phone, 23.12):** FMI's 10-minute `t2m` for fmisid 100968 comes in tenths, with no key, in the phone's browser. The response stamped 12:18:32 UTC already held the 12:10 reading, so it was **≤ 8.5 min** old, about Tokyo's ~7 min. EFHK's routine METARs are at :20 and :50, so the readings at :00/:10/:30/:40 fall between reports. A Helsinki tab was added to `docs/watch/` (the phone page). (a) and (c) are still open.
 - **Next:** measure (a)–(b) on Helsinki first. That needs either the owner's phone or the hosts above allowed in this environment's network settings.
 - **Status:** open.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>טוקיו ומדריד בזמן אמת</title>
+<title>טוקיו, הלסינקי ומדריד</title>
 <style>
 :root{color-scheme:light dark;--bg:#f4f7f9;--card:#fff;--ink:#10212b;--mute:#5b6b75;--line:#dde4e8;--acc:#0a5cff;--dead:#b42318;--maybe:#b54708;--here:#067647;--hl:#e8f0ff}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1419;--card:#152029;--ink:#e6edf1;--mute:#93a4ae;--line:#26343e;--acc:#6ea0ff;--dead:#ff7a6e;--maybe:#ffb35c;--here:#4fd18b;--hl:#1b2a3d}}
@@ -38,6 +38,7 @@ details{margin-top:14px;font-size:14px;color:var(--mute)}
 <body>
 <nav>
   <button id="tab-tokyo" aria-selected="true">טוקיו</button>
+  <button id="tab-helsinki" aria-selected="false">הלסינקי</button>
   <button id="tab-madrid" aria-selected="false">מדריד</button>
 </nav>
 
@@ -53,6 +54,20 @@ details{margin-top:14px;font-size:14px;color:var(--mute)}
   <div class="err" id="t-err"></div>
   <table><thead><tr><th>דלי</th><th>קנייה</th><th>מכירה</th><th>מצב</th></tr></thead><tbody id="t-book"></tbody></table>
   <details><summary>כל הקריאות של היום</summary><div class="hist"><table><thead><tr><th>שעה</th><th>°C</th><th>מעוגל</th></tr></thead><tbody id="t-hist"></tbody></table></div></details>
+</section>
+
+<section id="helsinki" hidden>
+  <h1>הלסינקי · ואנטה</h1>
+  <p class="sub">FMI תחנה 100968 (שדה התעופה), קריאה כל 10 דקות, בלי מפתח · ההכרעה לפי METAR של EFHK (:20 ו-:50)</p>
+  <div class="big">
+    <div><span>קריאה אחרונה</span><b id="h-temp">—</b><span id="h-time"></span></div>
+    <div><span>מקסימום יומי</span><b id="h-dmax">—</b><span id="h-dmaxr"></span></div>
+    <div><span>מקסימום בדיווחים</span><b id="h-rmax">—</b><span>:20 / :50</span></div>
+  </div>
+  <div class="note" id="h-next"></div>
+  <div class="err" id="h-err"></div>
+  <table><thead><tr><th>דלי</th><th>קנייה</th><th>מכירה</th><th>מצב</th></tr></thead><tbody id="h-book"></tbody></table>
+  <details><summary>כל הקריאות של היום</summary><div class="hist"><table><thead><tr><th>שעה (הלסינקי)</th><th>°C</th><th>מעוגל</th></tr></thead><tbody id="h-hist"></tbody></table></div></details>
 </section>
 
 <section id="madrid" hidden>
@@ -173,6 +188,60 @@ async function tokyo() {
   catch (e) { $('t-err').textContent = 'פולימרקט: ' + e.message; }
 }
 
+// ---------- Helsinki ----------
+// FMI open data, no key: 10-minute t2m at Helsinki-Vantaa airport (fmisid 100968). EFHK's routine
+// METARs are at :20 and :50; the readings at :00/:10/:30/:40 fall between reports (as Tokyo's do).
+const HEL = 'Europe/Helsinki';
+const hel = {at: 0, rs: []};
+async function helsinki() {
+  const p = parts(HEL);
+  if (Date.now() - hel.at > 60e3) {
+    // local midnight in UTC: try both possible offsets (+2 winter, +3 summer) and keep the one that is midnight
+    let start = null;
+    for (const off of [2, 3]) {
+      const d = new Date(Date.UTC(p.y, p.m - 1, p.d, 0 - off, 0));
+      const q = parts(HEL, d);
+      if (q.h === 0 && q.mi === 0) start = d;
+    }
+    const url = 'https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature'
+      + '&storedquery_id=fmi::observations::weather::simple&fmisid=100968&parameters=t2m&timestep=10'
+      + '&starttime=' + (start || new Date(Date.now() - 24 * 3600e3)).toISOString().slice(0, 19) + 'Z';
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const xml = new DOMParser().parseFromString(await r.text(), 'application/xml');
+      const els = [...xml.getElementsByTagNameNS('*', 'BsWfsElement')];
+      hel.rs = els.map(e => ({t: new Date(e.getElementsByTagNameNS('*', 'Time')[0].textContent),
+                              v: parseFloat(e.getElementsByTagNameNS('*', 'ParameterValue')[0].textContent)}))
+        .filter(o => !isNaN(o.v) && !isNaN(o.t)).sort((a, b) => a.t - b.t);
+      hel.at = Date.now(); $('h-err').textContent = '';
+    } catch (e) {
+      $('h-err').textContent = (e instanceof TypeError) ? 'FMI חסם את הקריאה מהדפדפן (או שאין רשת).' : 'FMI: ' + e.message;
+    }
+  }
+  const rs = hel.rs;
+  if (!rs.length) return;
+  let dmax = null, rmax = null, top = null;
+  for (const o of rs) {
+    dmax = Math.max(dmax ?? -99, rnd(o.v)); top = Math.max(top ?? -99, o.v);
+    const mi = parts(HEL, o.t).mi;
+    if (mi === 20 || mi === 50) rmax = Math.max(rmax ?? -99, rnd(o.v));
+  }
+  const L = rs[rs.length - 1];
+  $('h-temp').textContent = f1(L.v) + '°';
+  $('h-time').textContent = `${hm(L.t, HEL)} → ${rnd(L.v)}° · לפני ${Math.round((Date.now() - L.t) / 60000)} דק׳`;
+  $('h-dmax').textContent = dmax + '°';
+  $('h-dmaxr').textContent = 'שיא ' + f1(top) + '°';
+  $('h-rmax').textContent = rmax == null ? '—' : rmax + '°';
+  $('h-next').innerHTML = nextLine(top);
+  $('h-hist').innerHTML = rs.slice().reverse().map(o => {
+    const mi = parts(HEL, o.t).mi, rep = mi === 20 || mi === 50;
+    return `<tr><td>${hm(o.t, HEL)}${rep ? ' ●' : ''}</td><td class="n">${f1(o.v)}</td><td class="n">${rnd(o.v)}</td></tr>`;
+  }).join('');
+  try { book($('h-book'), await buckets('helsinki', p), dmax, rmax, 'דיווח', 'קריאה בלבד'); }
+  catch (e) { $('h-err').textContent = 'פולימרקט: ' + e.message; }
+}
+
 // ---------- Madrid ----------
 // Fast: the hourly SYNOP of WMO 08221 (Madrid/Barajas) in tenths, from Ogimet, ~minutes after the hour.
 // Slow (optional, needs a key): AEMET OpenData 3129, ta / tamax of the hour, ~60-80 min after it.
@@ -278,20 +347,21 @@ async function madrid() {
 let cur = 'tokyo';
 function show(name) {
   cur = name;
-  for (const n of ['tokyo', 'madrid']) { $(n).hidden = n !== name; $('tab-' + n).setAttribute('aria-selected', n === name); }
+  for (const n of ['tokyo', 'helsinki', 'madrid']) { $(n).hidden = n !== name; $('tab-' + n).setAttribute('aria-selected', n === name); }
   try { localStorage.setItem('tab', name); } catch {}
   tick();
 }
 $('tab-tokyo').onclick = () => show('tokyo');
 $('tab-madrid').onclick = () => show('madrid');
+$('tab-helsinki').onclick = () => show('helsinki');
 async function tick() {
-  try { await (cur === 'tokyo' ? tokyo() : madrid()); }
-  catch (e) { $(cur === 'tokyo' ? 't-err' : 'm-err').textContent = String(e.message || e); }
+  try { await ({tokyo, helsinki, madrid})[cur](); }
+  catch (e) { $(({tokyo: 't-err', helsinki: 'h-err', madrid: 'm-err'})[cur]).textContent = String(e.message || e); }
   $('foot').textContent = `עודכן ${new Date().toLocaleTimeString('he-IL')} · מתעדכן לבד כל 30 שניות כשהדף פתוח. לא אות מסחר.`;
 }
 showKeybox();
 let start = 'tokyo'; try { start = localStorage.getItem('tab') || 'tokyo'; } catch {}
-show(start === 'madrid' ? 'madrid' : 'tokyo');
+show(['tokyo', 'helsinki', 'madrid'].includes(start) ? start : 'tokyo');
 setInterval(() => { if (!document.hidden) tick(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 }
