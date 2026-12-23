@@ -536,6 +536,12 @@ reverted, and 23 places where sources conflict — is in
 - **Margins:** m = 0.1 (reading ≥ T + 0.6, the page's "dead" rule) **main**; m = 0 and m = 0.5 beside it.
 - **Score:** NO pays 1 if the bucket lost. P&L per share = payout − NO price (fee ~0.1¢, noted, not deducted). t clustered by day.
 - **Pass:** ≥ +2¢/share with t ≥ 2 on the main cell; then again on a later period on its own before anything is built.
+- **Results (run once, after the commit above):** 290 buckets with a top, 30,797 taker trades.
+  - **m = 0.1 (main), publication +3.3 min: 6 entries on 6 days, NO won 5, −7.45¢/share (t −0.45). Fails.** The loss: 17.12, 3°C. The 00:10 reading was ≥ 3.6, NO was bought at 89.7¢, and no report ever showed 4, so the bucket won (−89.7¢). The five wins made +3 to +15¢ each.
+  - +5 min: 5 entries, −11.75¢ (t −0.60). m = 0: 17 entries, NO won 14, −0.72¢ (t −0.09); +5 min −3.34¢. m = 0.5: 0 entries, as in Tokyo.
+  - Fills came 4–8 min after the reading's time at NO 85–97¢: the market had already priced most of the death and kept the doubt that a between-report peak never reaches a report.
+- **What it means:** the same result as Tokyo (R-2026-12-20a, c). The feed is faster than JMA's, but the edge in the in-between reading is spent by the time a fill is possible, and the one false trigger in six costs more than the rest win. For the owner's page, a reading between reports is a **brake** ("dead?"), not a NO signal. Nothing to collect.
+- **Status:** rejected.
 
 ### R-2026-12-23b · Helsinki: FMI's 10-minute reading is the METAR's sensor, out ~3 min after its time; the price already moves between reports
 - **Owner (23.12):** opened opendata.fmi.fi (and KNMI) to these sessions; KMA and Météo-France were still refused. Follows R-2026-12-23a.

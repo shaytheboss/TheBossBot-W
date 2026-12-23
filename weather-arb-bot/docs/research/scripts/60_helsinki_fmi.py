@@ -3,6 +3,7 @@
 Three parts, each a separate step (as run on 23.12; standard httpx, public endpoints, no key):
     python -I 60_helsinki_fmi.py poll <minutes>   # when each new 10-minute slot first appears (every 15 s)
     python -I 60_helsinki_fmi.py stage1           # FMI vs EFHK routine METARs, 23.11-23.12 (IEM) -> fmi.csv, metar.csv
+    python -I 60_helsinki_fmi.py stage2           # R-2026-12-23c: NO after an in-between reading, first real fill
     python -I 60_helsinki_fmi.py stage3           # minute of the 10-minute cycle at which dead buckets' YES collapsed
 Run in an empty working folder; stage3 reads stage1's CSVs.
 """
@@ -135,5 +136,89 @@ def _stage3():
                 print(f"  {r['day']} {r['lab']:>14} {r['t'].astimezone(H):%H:%M}")
     asyncio.run(main())
 
+# ---------------- step: stage2 (R-2026-12-23c, pre-registered) ----------------
+def _stage2():
+    """Stage 2, Helsinki (R-2026-12-23c, pre-registered): NO on a bucket an FMI between-report reading
+    has killed, at the first real taker fill >= 60 s after publication. Reads fmi.csv / metar.csv (stage1)."""
+    import httpx, json, math, re, collections, asyncio
+    from datetime import datetime, timedelta, timezone, date
+    from zoneinfo import ZoneInfo
+    H = ZoneInfo("Europe/Helsinki")
+    fmi = sorted((datetime.fromisoformat(a), float(b)) for a, b in (l.strip().split(",") for l in open("fmi.csv")))
+    met = sorted((datetime.fromisoformat(a), int(b)) for a, b in (l.strip().split(",") for l in open("metar.csv")))
+    def cl_t(vals, groups):
+        n = len(vals)
+        if n < 3: return (sum(vals) / n if n else None), None
+        m = sum(vals) / n; ag = collections.defaultdict(lambda: [0.0, 0])
+        for v, g in zip(vals, groups): ag[g][0] += v; ag[g][1] += 1
+        G = len(ag)
+        if G < 3: return m, None
+        se = math.sqrt(G / (G - 1) * sum((s - c * m) ** 2 for s, c in ag.values())) / n
+        return m, (m / se if se else None)
+    async def main():
+        async with httpx.AsyncClient(timeout=60) as c:
+            sem = asyncio.Semaphore(8)
+            async def tape(cid):
+                rows, cur = [], None
+                async with sem:
+                    for _ in range(30):
+                        p = {"condition": cid, "limit": 1000}
+                        if cur: p["cursor"] = cur
+                        j = (await c.get("https://data-api.polymarket.com/v2/trades", params=p)).json()
+                        rows += j.get("data", []); cur = (j.get("pagination") or {}).get("next_cursor")
+                        if not (j.get("pagination") or {}).get("has_more"): break
+                return rows
+            B = []
+            for k in range(29):
+                d = date(2026, 11, 24) + timedelta(days=k)
+                j = (await c.get("https://gamma-api.polymarket.com/events", params={"slug": f"highest-temperature-in-helsinki-on-{d:%B}-{d.day}-{d.year}".lower()})).json()
+                if not j: continue
+                for m in j[0]["markets"]:
+                    lab = m.get("groupItemTitle") or ""
+                    try:
+                        n = int(re.search(r"-?\d+", lab).group()); pr = [float(x) for x in json.loads(m["outcomePrices"])]
+                        yi = [o.lower() for o in json.loads(m["outcomes"])].index("yes")
+                    except Exception: continue
+                    if "higher" in lab or not m.get("closed") or not (max(pr) >= 0.99): continue
+                    B.append(dict(day=d, lab=lab, hi=n, lost=pr[yi] <= 0.01, cid=m["conditionId"]))
+            tapes = await asyncio.gather(*[tape(b["cid"]) for b in B])
+        print("buckets with a top:", len(B), "| trades fetched:", sum(len(t) for t in tapes))
+        for mg in (0.1, 0.0, 0.5):
+            for pub_off in (3.3, 5.0):
+                res, grp, ent = [], [], []
+                for b, tp in zip(B, tapes):
+                    t0 = datetime(b["day"].year, b["day"].month, b["day"].day, tzinfo=H).astimezone(timezone.utc); t1 = t0 + timedelta(days=1)
+                    rs = [(t, v) for t, v in fmi if t0 <= t < t1]; ms = [(t + timedelta(minutes=1.5), v) for t, v in met if t0 <= t < t1]
+                    rm, trig = None, None
+                    for t, v in rs:
+                        rm = v if rm is None else max(rm, v)
+                        if t.minute in (0, 10, 30, 40) and rm >= b["hi"] + 0.5 + mg - 1e-9:
+                            pub = t + timedelta(minutes=pub_off)
+                            if any(v2 > b["hi"] for t2, v2 in ms if t2 <= pub): break          # a report already killed it
+                            trig = (t, pub); break
+                    if not trig: continue
+                    cand = []
+                    for x in tp:
+                        ts = datetime.fromtimestamp(x["timestamp"], timezone.utc)
+                        if ts < trig[1] + timedelta(seconds=60): continue
+                        o = (x.get("outcome") or "").lower()
+                        if x["side"] == "BUY" and o == "no": nop = x["price"]
+                        elif x["side"] == "SELL" and o == "yes": nop = 1 - x["price"]
+                        else: continue
+                        if nop > 0.97: continue
+                        cand.append((ts, nop))
+                    if not cand: continue
+                    ts, nop = min(cand)
+                    r = (1.0 if b["lost"] else 0.0) - nop
+                    res.append(100 * r); grp.append(b["day"]); ent.append((b, trig[0], ts, nop, r))
+                m_, t_ = cl_t(res, grp)
+                won = sum(1 for e in ent if e[0]["lost"])
+                print(f"m={mg:.1f} pub=+{pub_off} min: entries {len(res)} on {len(set(grp))} days, NO won {won}/{len(res)}, "
+                      f"mean {m_ if m_ is None else round(m_, 2)}c/share, t {None if t_ is None else round(t_, 2)}")
+                if mg == 0.1 and pub_off == 3.3:
+                    for b, tr, ts, nop, r in ent:
+                        print(f"   {b['day']} {b['lab']:>12} reading {tr.astimezone(H):%H:%M}  fill {ts.astimezone(H):%H:%M:%S}  NO {nop:.3f}  {'won' if b['lost'] else 'LOST'} {100*r:+.1f}c")
+    asyncio.run(main())
+
 if __name__ == "__main__":
-    {"poll": _poll, "stage1": _stage1, "stage3": _stage3}[sys.argv[1]]()
+    {"poll": _poll, "stage1": _stage1, "stage2": _stage2, "stage3": _stage3}[sys.argv[1]]()
