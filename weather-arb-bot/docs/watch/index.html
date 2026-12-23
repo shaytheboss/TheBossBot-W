@@ -57,19 +57,21 @@ details{margin-top:14px;font-size:14px;color:var(--mute)}
 
 <section id="madrid" hidden>
   <h1>מדריד · ברחאס</h1>
-  <p class="sub">AEMET OpenData תחנה 3129, קריאה פעם בשעה · ההכרעה לפי METAR של LEMD</p>
-  <div id="m-keybox">
-    <div class="row"><input id="m-key" type="password" autocomplete="off" placeholder="מפתח AEMET (נשמר רק בטלפון הזה)"><button class="btn" id="m-save">שמירה</button></div>
-  </div>
+  <p class="sub">SYNOP 08221 כל שעה (דרך Ogimet) + AEMET 3129 · ההכרעה לפי METAR של LEMD</p>
   <div class="big">
-    <div><span>קריאה בשעה</span><b id="m-temp">—</b><span id="m-time"></span></div>
-    <div><span>מקסימום השעה</span><b id="m-hmax">—</b><span>tamax</span></div>
+    <div><span>SYNOP אחרון</span><b id="s-temp">—</b><span id="s-time"></span></div>
     <div><span>מקסימום יומי</span><b id="m-dmax">—</b><span id="m-dmaxr"></span></div>
+    <div><span>AEMET (שעה)</span><b id="m-temp">—</b><span id="m-time"></span></div>
   </div>
   <div class="note" id="m-next"></div>
+  <div class="err" id="s-err"></div>
   <div class="err" id="m-err"></div>
   <table><thead><tr><th>דלי</th><th>קנייה</th><th>מכירה</th><th>מצב</th></tr></thead><tbody id="m-book"></tbody></table>
-  <details><summary>כל השעות של היום</summary><div class="hist"><table><thead><tr><th>שעה</th><th>°C</th><th>מקס׳ שעה</th></tr></thead><tbody id="m-hist"></tbody></table></div></details>
+  <details><summary>כל הקריאות של היום</summary><div class="hist"><table><thead><tr><th>שעה (מדריד)</th><th>SYNOP</th><th>AEMET</th><th>AEMET מקס׳ שעה</th></tr></thead><tbody id="m-hist"></tbody></table></div></details>
+  <div id="m-keybox">
+    <p class="sub">מפתח AEMET (לא חובה — מוסיף את מקסימום השעה, באיחור של כשעה):</p>
+    <div class="row"><input id="m-key" type="password" autocomplete="off" placeholder="מפתח AEMET (נשמר רק בטלפון הזה)"><button class="btn" id="m-save">שמירה</button></div>
+  </div>
   <div class="row"><button class="btn ghost" id="m-forget">מחיקת המפתח מהטלפון</button></div>
 </section>
 
@@ -172,6 +174,8 @@ async function tokyo() {
 }
 
 // ---------- Madrid ----------
+// Fast: the hourly SYNOP of WMO 08221 (Madrid/Barajas) in tenths, from Ogimet, ~minutes after the hour.
+// Slow (optional, needs a key): AEMET OpenData 3129, ta / tamax of the hour, ~60-80 min after it.
 const MAD = 'Europe/Madrid';
 const KEY = 'aemet_key';
 const getKey = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
@@ -180,57 +184,93 @@ $('m-save').onclick = () => {
   const k = $('m-key').value.trim();
   if (!k) return;
   try { localStorage.setItem(KEY, k); } catch { $('m-err').textContent = 'הדפדפן לא מאפשר לשמור את המפתח'; }
-  $('m-key').value = ''; showKeybox(); madrid();
+  $('m-key').value = ''; showKeybox(); mad.aemetAt = 0; madrid();
 };
 $('m-forget').onclick = () => { try { localStorage.removeItem(KEY); } catch {} showKeybox(); };
 
-async function madrid() {
-  const key = getKey();
-  if (!key) { $('m-err').textContent = 'צריך מפתח AEMET כדי להציג את מדריד.'; return; }
-  const p = parts(MAD);
-  let rows, step = 'שלב 1 (בקשה ל-API)';
-  try {
-    // the key goes in the query string, not a header: a custom header makes the browser ask AEMET
-    // first (CORS preflight), and AEMET refuses that. The URL goes only to AEMET, over HTTPS.
-    const meta = await getJSON('https://opendata.aemet.es/opendata/api/observacion/convencional/datos/estacion/3129?api_key='
-                               + encodeURIComponent(key));
-    if (meta.estado !== 200 || !meta.datos) throw new Error(`AEMET ${meta.estado}: ${meta.descripcion}`);
-    step = 'שלב 2 (קובץ הנתונים)';
-    const r = await fetch(meta.datos);
-    const buf = await r.arrayBuffer();
-    let txt; try { txt = new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch { txt = new TextDecoder('iso-8859-15').decode(buf); }
-    rows = JSON.parse(txt);
-  } catch (e) {
-    $('m-err').textContent = (e instanceof TypeError)
-      ? `AEMET חסם את הקריאה מהדפדפן ב${step} (או שאין רשת). אם זה חוזר — צריך מסלול אחר למדריד.`
-      : 'AEMET: ' + e.message;
-    return;
+const mad = {synop: [], aemet: [], synopAt: 0, aemetAt: 0};
+const utcStamp = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}${pad(d.getUTCHours())}00`;
+
+// "1sTTT" right after section 1's iRiXhVV and Nddff groups (and 00fff when the wind is >= 99)
+function synopTemp(report) {
+  const g = report.replace(/=+\s*$/, '').trim().split(/\s+/);
+  const i = g.indexOf('08221');
+  if (i < 0) return null;
+  let j = i + 3;
+  if (g[j] && g[j].startsWith('00')) j++;
+  const t = g[j];
+  if (!t || !/^1[01]\d{3}$/.test(t)) return null;
+  return (t[1] === '1' ? -1 : 1) * parseInt(t.slice(2), 10) / 10;
+}
+
+async function loadSynop() {
+  const from = new Date(Date.now() - 26 * 3600e3);
+  const r = await fetch(`https://www.ogimet.com/cgi-bin/getsynop?block=08221&begin=${utcStamp(from)}&end=${utcStamp(new Date(Date.now() + 3600e3))}`);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const out = [];
+  for (const line of (await r.text()).split('\n')) {
+    const f = line.split(',');
+    if (f.length < 7 || f[0] !== '08221') continue;
+    const t = new Date(Date.UTC(+f[1], +f[2] - 1, +f[3], +f[4], +f[5]));
+    const v = synopTemp(f.slice(6).join(','));
+    if (v != null && !isNaN(t)) out.push({t, v});
   }
-  const today = `${p.y}-${pad(p.m)}-${pad(p.d)}`;
-  const obs = rows.filter(r => String(r.idema) === '3129' && r.ta != null)
+  return out.sort((a, b) => a.t - b.t);
+}
+
+async function loadAemet(key) {
+  const meta = await getJSON('https://opendata.aemet.es/opendata/api/observacion/convencional/datos/estacion/3129?api_key='
+                             + encodeURIComponent(key));
+  if (meta.estado !== 200 || !meta.datos) throw new Error(`${meta.estado}: ${meta.descripcion}`);
+  const buf = await (await fetch(meta.datos)).arrayBuffer();
+  let txt; try { txt = new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch { txt = new TextDecoder('iso-8859-15').decode(buf); }
+  return JSON.parse(txt).filter(r => String(r.idema) === '3129' && r.ta != null)
     .map(r => ({t: new Date(r.fint.replace('Z', '').slice(0, 19) + 'Z'), ta: +r.ta, tx: r.tamax == null ? null : +r.tamax}))
-    .filter(o => { const q = parts(MAD, new Date(o.t - 60000)); return `${q.y}-${pad(q.m)}-${pad(q.d)}` === today; })
     .sort((a, b) => a.t - b.t);
-  if (!obs.length) { $('m-err').textContent = 'אין עדיין קריאה של היום מ-AEMET'; return; }
-  let dmax = null, hmax = null, top = null;
-  for (const o of obs) {
-    const hi = o.tx != null ? Math.max(o.ta, o.tx) : o.ta;
-    top = top == null ? hi : Math.max(top, hi);
-    dmax = rnd(top);
-    hmax = hmax == null ? rnd(o.ta) : Math.max(hmax, rnd(o.ta));
+}
+
+async function madrid() {
+  const p = parts(MAD), now = Date.now();
+  const today = `${p.y}-${pad(p.m)}-${pad(p.d)}`;
+  // SYNOP every 2 min at most (Ogimet is a free service; be gentle), AEMET every 5 min
+  const jobs = [];
+  if (now - mad.synopAt > 120e3) jobs.push(loadSynop().then(x => { mad.synop = x; mad.synopAt = now; $('s-err').textContent = ''; })
+    .catch(e => { $('s-err').textContent = (e instanceof TypeError)
+      ? 'Ogimet חסם את הקריאה מהדפדפן (או שאין רשת).' : 'Ogimet: ' + e.message; }));
+  const key = getKey();
+  if (key && now - mad.aemetAt > 300e3) jobs.push(loadAemet(key).then(x => { mad.aemet = x; mad.aemetAt = now; $('m-err').textContent = ''; })
+    .catch(e => { $('m-err').textContent = 'AEMET: ' + (e instanceof TypeError ? 'חסום מהדפדפן או אין רשת' : e.message); }));
+  await Promise.all(jobs);
+
+  const isToday = t => { const q = parts(MAD, t); return `${q.y}-${pad(q.m)}-${pad(q.d)}` === today; };
+  const syn = mad.synop.filter(o => isToday(o.t));
+  const aem = mad.aemet.filter(o => isToday(new Date(o.t - 60000)));   // tamax of the hour ending at 00:00 is yesterday's
+  // what a METAR has shown: the readings at the hour, rounded half up (SYNOP and AEMET ta are the same minute)
+  let hmax = null, top = null;
+  for (const o of syn) { hmax = Math.max(hmax ?? -99, rnd(o.v)); top = Math.max(top ?? -99, o.v); }
+  for (const o of aem) {
+    if (isToday(o.t)) { hmax = Math.max(hmax ?? -99, rnd(o.ta)); top = Math.max(top ?? -99, o.ta); }
+    if (o.tx != null) top = Math.max(top ?? -99, o.tx);
   }
-  const L = obs[obs.length - 1];
-  const late = Math.round((Date.now() - L.t) / 60000);
-  $('m-temp').textContent = f1(L.ta) + '°';
-  $('m-time').textContent = `${hm(L.t, MAD)} → ${rnd(L.ta)}° · לפני ${late} דק׳`;
-  $('m-hmax').textContent = f1(L.tx) + '°';
-  $('m-dmax').textContent = dmax + '°';
-  $('m-dmaxr').textContent = 'שיא ' + f1(top) + '° · בקריאות ' + hmax + '°';
-  $('m-next').innerHTML = nextLine(top);
-  $('m-hist').innerHTML = obs.slice().reverse().map(o =>
-    `<tr><td>${hm(o.t, MAD)}</td><td class="n">${f1(o.ta)}</td><td class="n">${f1(o.tx)}</td></tr>`).join('');
-  $('m-err').textContent = '';
-  try { book($('m-book'), await buckets('madrid', p), dmax, hmax, 'קריאה שעתית', 'מקס׳ שעה בלבד'); }
+  const dmax = top == null ? null : rnd(top);
+
+  const S = syn[syn.length - 1], A = aem[aem.length - 1];
+  const ago = t => Math.round((now - t) / 60000);
+  $('s-temp').textContent = S ? f1(S.v) + '°' : '—';
+  $('s-time').textContent = S ? `${hm(S.t, MAD)} → ${rnd(S.v)}° · לפני ${ago(S.t)} דק׳` : '';
+  $('m-temp').textContent = A ? f1(A.ta) + '°' : '—';
+  $('m-time').textContent = A ? `${hm(A.t, MAD)} · מקס׳ שעה ${f1(A.tx)}° · לפני ${ago(A.t)} דק׳` : (key ? '' : 'אין מפתח');
+  $('m-dmax').textContent = dmax == null ? '—' : dmax + '°';
+  $('m-dmaxr').textContent = top == null ? '' : `שיא ${f1(top)}° · בשעות עגולות ${hmax}°`;
+  $('m-next').innerHTML = top == null ? '' : nextLine(top);
+
+  const rows = {};
+  for (const o of syn) (rows[+o.t] ??= {t: o.t}).s = o.v;
+  for (const o of aem) (rows[+o.t] ??= {t: o.t}).a = o;
+  $('m-hist').innerHTML = Object.values(rows).sort((a, b) => b.t - a.t).map(r =>
+    `<tr><td>${hm(r.t, MAD)}</td><td class="n">${f1(r.s)}</td><td class="n">${f1(r.a?.ta)}</td><td class="n">${f1(r.a?.tx)}</td></tr>`).join('');
+
+  try { book($('m-book'), await buckets('madrid', p), dmax, hmax, 'קריאה בשעה עגולה', 'מקס׳ שעה בלבד'); }
   catch (e) { $('m-err').textContent = 'פולימרקט: ' + e.message; }
 }
 
