@@ -97,6 +97,11 @@ details{margin-top:14px;font-size:14px;color:var(--mute)}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd = x => Math.floor(x + 0.5);
+// Rounding a reading in tenths to the METAR's whole degree is not certain near .5: at Helsinki-Vantaa
+// (Nov-Dec 2026, R-2026-12-23b) the METAR rounded x.5 up only 76% of the time, x.4 up 19%, x.6 up 99%.
+// So a bucket is "dead" from a reading only at .6 or more above its top; .4-.5 is "dead?".
+// Tokyo keeps plain half-up: AMeDAS Haneda matched RJTT 1,345 of 1,345 (R-2026-12-20a).
+const rSure = x => Math.floor(x + 0.4 + 1e-9);
 const f1 = x => (x == null || isNaN(x)) ? '—' : x.toFixed(1);
 const pad = n => String(n).padStart(2, '0');
 
@@ -129,17 +134,18 @@ async function buckets(city, p) {
   return out.sort((a, b) => (a.lo ?? -99) - (b.lo ?? -99));
 }
 
-function status(b, dmax, rmax, killedBy, maybeBy) {
+function status(b, dmax, rmax, killedBy, maybeBy, top) {
   if (b.hi != null && rmax != null && rmax > b.hi) return ['dead', 'מת (' + killedBy + ')'];
   if (b.hi != null && dmax != null && dmax > b.hi) return ['maybe', 'מת? (' + maybeBy + ')'];
+  if (b.hi != null && top != null && top >= b.hi + 0.4 - 1e-9) return ['maybe', 'מת? (קרוב ל-‎.5‎)'];
   if (dmax != null && (b.lo == null || dmax >= b.lo) && (b.hi == null || dmax <= b.hi)) return ['here', '← כאן עכשיו'];
   return ['', ''];
 }
 
-function book(el, bs, dmax, rmax, killedBy, maybeBy) {
+function book(el, bs, dmax, rmax, killedBy, maybeBy, top = null) {
   if (!bs.length) { el.innerHTML = '<tr><td colspan="4">אין שוק להיום (עדיין)</td></tr>'; return; }
   el.innerHTML = bs.map(b => {
-    const [c, s] = status(b, dmax, rmax, killedBy, maybeBy);
+    const [c, s] = status(b, dmax, rmax, killedBy, maybeBy, top);
     const px = v => v == null ? '—' : (+v * 100).toFixed(1) + '¢';
     return `<tr class="${c === 'here' ? 'here' : ''}"><td>${esc(b.lab)}</td><td class="n">${px(b.bid)}</td><td class="n">${px(b.ask)}</td><td class="${c}">${esc(s)}</td></tr>`;
   }).join('');
@@ -225,7 +231,7 @@ async function helsinki() {
   for (const o of rs) {
     dmax = Math.max(dmax ?? -99, rnd(o.v)); top = Math.max(top ?? -99, o.v);
     const mi = parts(HEL, o.t).mi;
-    if (mi === 20 || mi === 50) rmax = Math.max(rmax ?? -99, rnd(o.v));
+    if (mi === 20 || mi === 50) rmax = Math.max(rmax ?? -99, rSure(o.v));
   }
   const L = rs[rs.length - 1];
   $('h-temp').textContent = f1(L.v) + '°';
@@ -238,7 +244,7 @@ async function helsinki() {
     const mi = parts(HEL, o.t).mi, rep = mi === 20 || mi === 50;
     return `<tr><td>${hm(o.t, HEL)}${rep ? ' ●' : ''}</td><td class="n">${f1(o.v)}</td><td class="n">${rnd(o.v)}</td></tr>`;
   }).join('');
-  try { book($('h-book'), await buckets('helsinki', p), dmax, rmax, 'דיווח', 'קריאה בלבד'); }
+  try { book($('h-book'), await buckets('helsinki', p), dmax, rmax, 'דיווח', 'קריאה בלבד', top); }
   catch (e) { $('h-err').textContent = 'פולימרקט: ' + e.message; }
 }
 
@@ -321,9 +327,9 @@ async function madrid() {
   const aem = mad.aemet.filter(o => isToday(new Date(o.t - 60000)));   // tamax of the hour ending at 00:00 is yesterday's
   // what a METAR has shown: the readings at the hour, rounded half up (SYNOP and AEMET ta are the same minute)
   let hmax = null, top = null;
-  for (const o of syn) { hmax = Math.max(hmax ?? -99, rnd(o.v)); top = Math.max(top ?? -99, o.v); }
+  for (const o of syn) { hmax = Math.max(hmax ?? -99, rSure(o.v)); top = Math.max(top ?? -99, o.v); }
   for (const o of aem) {
-    if (isToday(o.t)) { hmax = Math.max(hmax ?? -99, rnd(o.ta)); top = Math.max(top ?? -99, o.ta); }
+    if (isToday(o.t)) { hmax = Math.max(hmax ?? -99, rSure(o.ta)); top = Math.max(top ?? -99, o.ta); }
     if (o.tx != null) top = Math.max(top ?? -99, o.tx);
   }
   const dmax = top == null ? null : rnd(top);
@@ -344,7 +350,7 @@ async function madrid() {
   $('m-hist').innerHTML = Object.values(rows).sort((a, b) => b.t - a.t).map(r =>
     `<tr><td>${hm(r.t, MAD)}</td><td class="n">${f1(r.s)}</td><td class="n">${f1(r.a?.ta)}</td><td class="n">${f1(r.a?.tx)}</td></tr>`).join('');
 
-  try { book($('m-book'), await buckets('madrid', p), dmax, hmax, 'קריאה בשעה עגולה', 'מקס׳ שעה בלבד'); }
+  try { book($('m-book'), await buckets('madrid', p), dmax, hmax, 'קריאה בשעה עגולה', 'מקס׳ שעה בלבד', top); }
   catch (e) { $('m-err').textContent = 'פולימרקט: ' + e.message; }
 }
 
