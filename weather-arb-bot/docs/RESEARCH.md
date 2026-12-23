@@ -529,6 +529,20 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-23a · Which other city has a fast official decimal feed, like Tokyo? — candidates, not yet measured
+- **Owner (23.12):** Madrid gives no speed. AEMET's hourly reading arrived 60–80 min late, so its API is no faster than the web page. Barajas' hourly SYNOP (WMO 08221, in tenths) was on Ogimet within 34 min of 09:00 UTC (one reading, from the owner's phone), and the METAR is still first. Find a city with better data.
+- **Measured here:** only the settlement station and the book, from Gamma on 23.12 (liquidity summed over buckets): Helsinki EFHK $87k, Paris LFPB $94k, Amsterdam EHAM $62k, Seoul RKSI $150k, Busan RKPK $112k, Toronto CYYZ $29k, Wellington NZWN $161k, Warsaw EPWA $85k.
+- **Not measured:** every national service is refused by this session's proxy (opendata.fmi.fi, api.dataplatform.knmi.nl, public-api.meteofrance.fr, apihub.kma.go.kr, amo.kma.go.kr, dd.weather.gc.ca, danepubliczne.imgw.pl, api.met.no, www.ogimet.com, opendata.aemet.es).
+- **Candidates, ranked by prior knowledge:**
+  1. **Helsinki (EFHK):** FMI open data, no key, 10-minute observations in tenths for Helsinki-Vantaa airport (fmisid 100968). FMI is Finland's aviation weather provider, so the station is probably the METAR's sensor.
+  2. **Seoul (RKSI) / Busan (RKPK):** KMA's aviation office publishes AMOS one-minute observations for its airports; API with a free key at apihub.kma.go.kr. Largest books on the list.
+  3. **Paris (LFPB):** Météo-France public API, free key; 6-minute data for Le Bourget.
+  4. **Amsterdam (EHAM):** KNMI 10-minute in-situ data, free key; KNMI runs Schiphol's sensors. R-2026-11-29i: the Amsterdam price already falls *before* the report (29% left), so someone probably trades it already.
+  - Ruled out or weak: Warsaw (IMGW public data hourly), Wellington (no free MetService feed known), Toronto (ECCC SWOB for CYYZ uncertain), plus those already rejected (Munich, Singapore, Tel Aviv, Hong Kong, Madrid).
+- **The bar, from Tokyo and Hong Kong:** a feed is worth something only if (a) at the METAR minutes it matches the METAR ≥ 95% (same sensor); (b) it publishes readings *between* reports quickly; (c) the price in that city still waits for the report. Tokyo met (a) and (b) and failed (c): nothing was left after AMeDAS (R-2026-12-20a). (c) can be measured with `35_` once a city has a candidate.
+- **Next:** measure (a)–(b) on Helsinki first. That needs either the owner's phone or the hosts above allowed in this environment's network settings.
+- **Status:** open.
+
 ### R-2026-12-21a · Why a Haneda reading reaches us ~7 minutes late
 - **Owner (21.12, running `58_ live` in Colab):** why is there a gap of about
   7 min between a reading's time and when it is printed?
