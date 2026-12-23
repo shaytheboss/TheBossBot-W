@@ -304,8 +304,13 @@ async function madrid() {
   // SYNOP every 2 min at most (Ogimet is a free service; be gentle), AEMET every 5 min
   const jobs = [];
   if (now - mad.synopAt > 120e3) jobs.push(loadSynop().then(x => { mad.synop = x; mad.synopAt = now; $('s-err').textContent = ''; })
-    .catch(e => { $('s-err').textContent = (e instanceof TypeError)
-      ? 'Ogimet חסם את הקריאה מהדפדפן (או שאין רשת).' : 'Ogimet: ' + e.message; }));
+    .catch(e => {
+      // Ogimet sends no CORS header (seen on the owner's phone, 23.12), so the page cannot read it;
+      // offer the raw text instead: the line's 5-digit group after the wind group, 1sTTT, is the temperature
+      const u = `https://www.ogimet.com/cgi-bin/getsynop?block=08221&begin=${utcStamp(new Date(Date.now() - 12 * 3600e3))}`;
+      $('s-err').innerHTML = (e instanceof TypeError)
+        ? `Ogimet לא מאפשר לדף לקרוא ממנו. <a href="${u}">פתיחת ה-SYNOP ידנית</a> (הקבוצה 1sTTT: ‎10064‎ = 6.4°)`
+        : 'Ogimet: ' + esc(e.message); }));
   const key = getKey();
   if (key && now - mad.aemetAt > 300e3) jobs.push(loadAemet(key).then(x => { mad.aemet = x; mad.aemetAt = now; $('m-err').textContent = ''; })
     .catch(e => { $('m-err').textContent = 'AEMET: ' + (e instanceof TypeError ? 'חסום מהדפדפן או אין רשת' : e.message); }));
