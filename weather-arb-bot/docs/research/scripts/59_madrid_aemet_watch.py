@@ -109,7 +109,7 @@ def table(obs, day):
         loc = t.astimezone(MAD)
         if (loc - timedelta(minutes=1)).date() != day:
             continue
-        top = rnd(tx if tx is not None else ta)
+        top = rnd(max(ta, tx) if tx is not None else ta)        # tamax should be >= ta; guard anyway
         dmax = top if dmax is None else max(dmax, top)
         if loc.date() == day:            # the 00:00 reading itself is the next day's first minute
             hmax = rnd(ta) if hmax is None else max(hmax, rnd(ta))
@@ -155,7 +155,7 @@ def show(obs, seen=None):
         when = f"seen {seen.astimezone(MAD):%H:%M:%S} (+{(seen - t).total_seconds() / 60:.1f} min after the hour)"
     print(f"\n{now:%H:%M:%S} Madrid  AEMET {t.astimezone(MAD):%H:%M}: {ta:.1f} °C → {r}   "
           f"hour max {'—' if tx is None else f'{tx:.1f}'}   day max {dmax}   hourly max {hmax}   [{when}]")
-    top = tx if tx is not None else ta
+    top = max(ta, tx) if tx is not None else ta
     print(f"   to the next rounding: the hour max {top:.1f} needs +{math.floor(top + 0.5) + 0.5 - top:.1f} °C "
           f"to show {rnd(top) + 1} in a METAR")
     try:
@@ -167,6 +167,7 @@ def show(obs, seen=None):
 
 def live():
     print("waiting for AEMET's next hourly reading at Madrid-Barajas (Ctrl+C to stop) ...")
+    print(f"{datetime.now(MAD):%H:%M:%S} Madrid  asking AEMET for the last 24 h ...")
     obs, wait = {}, EVERY
     try:
         obs = parse(aemet_rows())
@@ -177,7 +178,10 @@ def live():
         now = datetime.now(timezone.utc)
         due = now.replace(minute=0, second=0, microsecond=0)        # the hour we are waiting for
         if obs and max(obs) >= due:                                 # already have it: sleep to the next hour
-            time.sleep(max(5, (due + timedelta(hours=1) - now).total_seconds()))
+            nxt = due + timedelta(hours=1)
+            print(f"{datetime.now(MAD):%H:%M:%S} have the {due.astimezone(MAD):%H:%M} reading; "
+                  f"sleeping until {nxt.astimezone(MAD):%H:%M}, then asking every {EVERY} s")
+            time.sleep(max(5, (nxt - now).total_seconds()))
             continue
         try:
             new = parse(aemet_rows())
@@ -194,6 +198,10 @@ def live():
         if new and (not obs or max(new) > max(obs)):
             obs = {**obs, **new}
             show(obs, datetime.now(timezone.utc))
+        else:
+            newest = f"{max(new).astimezone(MAD):%H:%M}" if new else "none"
+            print(f"{datetime.now(MAD):%H:%M:%S} asked AEMET: the {due.astimezone(MAD):%H:%M} reading is not out yet "
+                  f"(newest {newest}); asking again in {wait} s")
         time.sleep(wait)
 
 
