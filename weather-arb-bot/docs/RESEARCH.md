@@ -529,6 +529,14 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-23c · Helsinki: NO on a bucket an FMI reading has killed, at real fills — PRE-REGISTERED (written before any price was read)
+- **Why now:** the trade tape (`data-api v2 /trades?condition=`) is kept (November trades still served on 23.12), FMI's archive and IEM's METARs too. So the test runs now on a month instead of collecting for weeks (Challenger, 23.12).
+- **Data:** 24.11–22.12 (Helsinki local dates), every settled Helsinki bucket. FMI 10-minute `t2m` (fmisid 100968); EFHK routine METARs (IEM), counted from obs + 1.5 min (tgftp's EFHK lag, R-2026-12-19b); taker trades of each bucket (default tape).
+- **Rule:** bucket "T°C" or "T°C or below". The trigger is the first between-report FMI reading (:00/:10/:30/:40 UTC) at which the day's running FMI max ≥ T + 0.5 + m, while no METAR counted so far exceeds T. Publication = slot + 3.3 min (main), + 5 min beside it. Entry = the first taker trade on that bucket ≥ 60 s after publication that buys NO or sells YES, with YES ≥ 3¢, at that trade's NO price. One entry per bucket.
+- **Margins:** m = 0.1 (reading ≥ T + 0.6, the page's "dead" rule) **main**; m = 0 and m = 0.5 beside it.
+- **Score:** NO pays 1 if the bucket lost. P&L per share = payout − NO price (fee ~0.1¢, noted, not deducted). t clustered by day.
+- **Pass:** ≥ +2¢/share with t ≥ 2 on the main cell; then again on a later period on its own before anything is built.
+
 ### R-2026-12-23b · Helsinki: FMI's 10-minute reading is the METAR's sensor, out ~3 min after its time; the price already moves between reports
 - **Owner (23.12):** opened opendata.fmi.fi (and KNMI) to these sessions; KMA and Météo-France were still refused. Follows R-2026-12-23a.
 - **Data:** FMI 10-minute `t2m`, Helsinki-Vantaa airport (fmisid 100968), 23.11–23.12, 4,393 readings; EFHK routine METARs from IEM (1,465, all at :20 and :50); Helsinki minute prices (data-api v2 `prices-history`, losing buckets of 24.11–22.12). Script `research/scripts/60_helsinki_fmi.py`.
