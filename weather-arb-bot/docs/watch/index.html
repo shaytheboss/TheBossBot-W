@@ -188,17 +188,21 @@ async function madrid() {
   const key = getKey();
   if (!key) { $('m-err').textContent = 'צריך מפתח AEMET כדי להציג את מדריד.'; return; }
   const p = parts(MAD);
-  let rows;
+  let rows, step = 'שלב 1 (בקשה ל-API)';
   try {
-    const meta = await getJSON('https://opendata.aemet.es/opendata/api/observacion/convencional/datos/estacion/3129', {headers: {api_key: key}, cache: 'no-store'});
+    // the key goes in the query string, not a header: a custom header makes the browser ask AEMET
+    // first (CORS preflight), and AEMET refuses that. The URL goes only to AEMET, over HTTPS.
+    const meta = await getJSON('https://opendata.aemet.es/opendata/api/observacion/convencional/datos/estacion/3129?api_key='
+                               + encodeURIComponent(key));
     if (meta.estado !== 200 || !meta.datos) throw new Error(`AEMET ${meta.estado}: ${meta.descripcion}`);
-    const r = await fetch(meta.datos, {cache: 'no-store'});
+    step = 'שלב 2 (קובץ הנתונים)';
+    const r = await fetch(meta.datos);
     const buf = await r.arrayBuffer();
     let txt; try { txt = new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch { txt = new TextDecoder('iso-8859-15').decode(buf); }
     rows = JSON.parse(txt);
   } catch (e) {
     $('m-err').textContent = (e instanceof TypeError)
-      ? 'AEMET חסם את הקריאה מהדפדפן (או אין רשת). אם זה חוזר — צריך מסלול אחר למדריד.'
+      ? `AEMET חסם את הקריאה מהדפדפן ב${step} (או שאין רשת). אם זה חוזר — צריך מסלול אחר למדריד.`
       : 'AEMET: ' + e.message;
     return;
   }
