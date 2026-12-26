@@ -529,6 +529,43 @@ reverted, and 23 places where sources conflict — is in
   (§1 item 12). Wunderground stays as a forecast source and as reference text.
 - **Status:** adopted when merged.
 
+### R-2026-12-26a · Cape Town's positions: 36 of 41 won — real, or the best of 45 cities?
+- **Owner (26.12):** "what do you say about the results in this file?" The
+  file is a positions export filtered to Cape Town.
+- **Data:**
+  - 41 settled NO positions (α, 5 shares), event dates 24.9–24.12.2026.
+  - Entry at the ask, as in the positions export (R-2026-11-21a).
+  - Script `60_` (P&L per share, t clustered by event date; exact
+    Poisson-binomial chance with every entry price taken as right).
+- **Result:**
+  - **Won 36 of 41 (88%); the prices paid expected 73% (29.8 wins).**
+  - +15.1¢/share (t +2.84), +$31.00 at 5 shares.
+  - If every price were exactly right, ≥ 36 wins has a chance of **0.017**.
+  - **But the file is one city, picked after looking.** With ~45 cities each
+    taking that chance, some city does this well **≈ 53% of the time**. This
+    is a rough bound: it treats the cities as independent and of equal size.
+  - **By month:** September 4/5; October 13/13 (+25.7¢); November 13/15
+    (+16.3¢); **December 6/8, 75% against 73%, +2.0¢**. The lead is gone in
+    the latest month.
+  - **By lead:** same day 11/11; 1 day ahead 12/15 (+7.9¢); 2+ days ahead
+    13/15 (+13.1¢).
+  - **Earlier evidence on cities:**
+    - city results have not carried over between periods (correlation +0.07
+      to +0.11, R-2026-12-04a and R-2026-12-19c; §1 item 8);
+    - in the Real track, Cape Town won 4 of 6 (67%, −4.0¢, R-2026-12-19c);
+    - Adama's pre-registered site list puts Cape Town among the stations that
+      "decouple" from the regional weather (R-2026-12-01b). That is a reason
+      to trust the model *less* there, not more.
+- **What would settle it:**
+  - (a) The positions export for **all** cities, so that Cape Town's rank
+    and the persistence of city results (Sep–Oct against Nov–Dec) can be
+    checked in the same file.
+  - (b) A forward check registered now, before its data exists.
+    - Sample: a NO near 73¢ has a per-share sd of ~0.45, so **+15¢ at t ≥ 2
+      needs ~36 positions** (~3 months at ~13 a month), and +5¢ needs ~320.
+- **Decision:** none; the owner's call. Nothing was changed in the bot.
+- **Status:** open.
+
 ### R-2026-12-23d · In which cities does the price wait for the report? 15 cities, December — the list for a sensor feed
 - **Owner (23.12):** Tokyo is useful only while the owner sleeps; Helsinki's feed is already traded. Move to the next cities.
 - **Method (`research/scripts/61_who_leads_the_report.py`):** 24.11–22.12. For every bucket killed by a routine METAR (the first one above the bucket's top), take the first taker trade with YES < 5¢ after YES ≥ 15¢ within 30 min, and its time relative to the killing METAR's observation time. Tape: data-api v2 trades. METARs: IEM. No weather feed is needed.
