@@ -1,52 +1,52 @@
 {
- "date": "2026-12-29",
+ "date": "2026-12-31",
  "days": 14,
  "wallets": {
   "0xeb1d1cd1b31070fb34b1d1de20d700f59c9959b0": {
    "name": "1DVSBSTD",
-   "month_pnl": 55905,
+   "month_pnl": 63813,
    "all_pnl": null,
-   "trades_temp": 4492,
-   "trades_other": 111,
-   "settled_buys": 3981,
-   "bought": 307133,
-   "pnl": 279,
+   "trades_temp": 4788,
+   "trades_other": 115,
+   "settled_buys": 4148,
+   "bought": 324519,
+   "pnl": 206,
    "ret": 0.1,
-   "pnl_h1": 153,
-   "pnl_h2": 126,
-   "yes_share": 5,
-   "avg_price": 99.6,
+   "pnl_h1": 134,
+   "pnl_h2": 72,
+   "yes_share": 4,
+   "avg_price": 99.7,
    "sell_pct": 2,
    "leads": {
-    "-1": 755,
-    "0": 81094,
-    "1": 56156,
-    "2": 169128
+    "-1": 322,
+    "0": 88874,
+    "1": 56993,
+    "2": 178329
    },
    "local_hours": [
     15,
     13,
-    16,
-    11
+    14,
+    16
    ],
-   "burst_share": 97,
-   "pnl_taker": 319,
-   "pnl_maker": -40,
-   "maker_share": 14,
+   "burst_share": 96,
+   "pnl_taker": 243,
+   "pnl_maker": -38,
+   "maker_share": 15,
    "burst_slots_utc": [
-    "19:30",
     "18:40",
     "06:40",
-    "07:40",
-    "08:00"
+    "19:00",
+    "08:30",
+    "08:50"
    ],
    "bands": [
     {
      "band": "0-10c",
-     "buys": 5,
+     "buys": 4,
      "won": 0.0,
-     "paid": 0.055,
-     "pnl": -5.0
+     "paid": 0.045,
+     "pnl": -4.0
     },
     {
      "band": "10-25c",
@@ -57,17 +57,17 @@
     },
     {
      "band": "80-95c",
-     "buys": 24,
-     "won": 0.958,
-     "paid": 0.922,
-     "pnl": 356.8
+     "buys": 23,
+     "won": 0.957,
+     "paid": 0.923,
+     "pnl": 357.9
     },
     {
      "band": "95-100c",
-     "buys": 3951,
+     "buys": 4120,
      "won": 0.997,
      "paid": 0.998,
-     "pnl": -176.3
+     "pnl": -258.8
     }
    ],
    "style": [
@@ -76,422 +76,24 @@
     "NO on near-certain buckets"
    ]
   },
-  "0xb40e89677d59665d5188541ad860450a6e2a7cc9": {
-   "name": "Poligarch",
-   "month_pnl": 38633,
-   "all_pnl": 100664,
-   "trades_temp": 19698,
-   "trades_other": 7402,
-   "settled_buys": 16753,
-   "bought": 145420,
-   "pnl": -2131,
-   "ret": -1.5,
-   "pnl_h1": -369,
-   "pnl_h2": -1761,
-   "yes_share": 30,
-   "avg_price": 53.6,
-   "sell_pct": 0,
-   "leads": {
-    "0": 71182,
-    "1": 49824,
-    "2": 24413
-   },
-   "local_hours": [
-    13,
-    12,
-    11,
-    14
-   ],
-   "burst_share": 99,
-   "pnl_taker": -831,
-   "pnl_maker": -1300,
-   "maker_share": 42,
-   "burst_slots_utc": [
-    "07:00",
-    "17:50",
-    "02:30",
-    "15:50",
-    "22:50"
-   ],
-   "bands": [
-    {
-     "band": "0-10c",
-     "buys": 571,
-     "won": 0.072,
-     "paid": 0.068,
-     "pnl": -37.7
-    },
-    {
-     "band": "10-25c",
-     "buys": 1876,
-     "won": 0.158,
-     "paid": 0.175,
-     "pnl": -821.1
-    },
-    {
-     "band": "25-40c",
-     "buys": 2776,
-     "won": 0.309,
-     "paid": 0.326,
-     "pnl": -674.8
-    },
-    {
-     "band": "40-60c",
-     "buys": 4108,
-     "won": 0.466,
-     "paid": 0.496,
-     "pnl": -1740.0
-    },
-    {
-     "band": "60-80c",
-     "buys": 4428,
-     "won": 0.71,
-     "paid": 0.696,
-     "pnl": 716.7
-    },
-    {
-     "band": "80-95c",
-     "buys": 2940,
-     "won": 0.869,
-     "paid": 0.861,
-     "pnl": 395.4
-    },
-    {
-     "band": "95-100c",
-     "buys": 54,
-     "won": 0.963,
-     "paid": 0.958,
-     "pnl": 30.8
-    }
-   ],
-   "style": [
-    "bot-like bursts"
-   ]
-  },
-  "0xbc0242268cc02d536b897deb2fa84dd8f739b311": {
-   "name": "moodydeer4272",
-   "month_pnl": 30308,
-   "all_pnl": null,
-   "trades_temp": 202,
-   "trades_other": 5,
-   "settled_buys": 0,
-   "bought": 0,
-   "pnl": 0,
-   "ret": null,
-   "pnl_h1": 0,
-   "pnl_h2": 0,
-   "yes_share": null,
-   "avg_price": null,
-   "sell_pct": null,
-   "leads": {},
-   "local_hours": [],
-   "burst_share": null,
-   "pnl_taker": 0,
-   "pnl_maker": 0,
-   "maker_share": null,
-   "burst_slots_utc": [],
-   "bands": [],
-   "style": []
-  },
-  "0xeb1b3ef2729ab7be83e1337ec81f24467c7f87c0": {
-   "name": "0xeb1b3ef2729ab7be83e1337ec81f24467c7f87c0",
-   "month_pnl": 28961,
-   "all_pnl": 217664,
-   "trades_temp": 10601,
-   "trades_other": 0,
-   "settled_buys": 7166,
-   "bought": 191987,
-   "pnl": 11648,
-   "ret": 6.1,
-   "pnl_h1": 7295,
-   "pnl_h2": 4353,
-   "yes_share": 37,
-   "avg_price": 54.3,
-   "sell_pct": 19,
-   "leads": {
-    "0": 26110,
-    "1": 106579,
-    "2": 59297
-   },
-   "local_hours": [
-    8,
-    0,
-    9,
-    19
-   ],
-   "burst_share": 30,
-   "pnl_taker": 6795,
-   "pnl_maker": 4853,
-   "maker_share": 47,
-   "burst_slots_utc": [
-    "01:00",
-    "15:50",
-    "00:50",
-    "10:10",
-    "13:10"
-   ],
-   "bands": [
-    {
-     "band": "0-10c",
-     "buys": 4,
-     "won": 0.5,
-     "paid": 0.075,
-     "pnl": 345.6
-    },
-    {
-     "band": "10-25c",
-     "buys": 406,
-     "won": 0.256,
-     "paid": 0.205,
-     "pnl": -495.0
-    },
-    {
-     "band": "25-40c",
-     "buys": 1868,
-     "won": 0.33,
-     "paid": 0.32,
-     "pnl": 2339.3
-    },
-    {
-     "band": "40-60c",
-     "buys": 1617,
-     "won": 0.552,
-     "paid": 0.506,
-     "pnl": 4418.0
-    },
-    {
-     "band": "60-80c",
-     "buys": 2499,
-     "won": 0.767,
-     "paid": 0.694,
-     "pnl": 6567.2
-    },
-    {
-     "band": "80-95c",
-     "buys": 772,
-     "won": 0.895,
-     "paid": 0.847,
-     "pnl": 1548.0
-    }
-   ],
-   "style": [
-    "bot-like bursts",
-    "day(s) before"
-   ],
-   "copy": {
-    "n": 200,
-    "sampled": 200,
-    "own": 8.96,
-    "copy_1h": 4.04,
-    "t_1h": 0.98,
-    "copy_3h": 3.45,
-    "t_3h": 0.83
-   }
-  },
-  "0xce0b1054a2adb61a3efe8bcd42acc8d40154b974": {
-   "name": "241532532432",
-   "month_pnl": 26577,
-   "all_pnl": 135907,
-   "trades_temp": 48494,
-   "trades_other": 0,
-   "settled_buys": 43374,
-   "bought": 479430,
-   "pnl": -1638,
-   "ret": -0.3,
-   "pnl_h1": -3265,
-   "pnl_h2": 1626,
-   "yes_share": 30,
-   "avg_price": 51.3,
-   "sell_pct": 0,
-   "leads": {
-    "0": 303978,
-    "1": 175452
-   },
-   "local_hours": [
-    10,
-    9,
-    0,
-    12
-   ],
-   "burst_share": 100,
-   "pnl_taker": 60,
-   "pnl_maker": -1698,
-   "maker_share": 41,
-   "burst_slots_utc": [
-    "16:00",
-    "11:50",
-    "13:20",
-    "19:00",
-    "07:00"
-   ],
-   "bands": [
-    {
-     "band": "0-10c",
-     "buys": 2219,
-     "won": 0.064,
-     "paid": 0.057,
-     "pnl": -2.7
-    },
-    {
-     "band": "10-25c",
-     "buys": 5741,
-     "won": 0.163,
-     "paid": 0.175,
-     "pnl": -1755.6
-    },
-    {
-     "band": "25-40c",
-     "buys": 6792,
-     "won": 0.305,
-     "paid": 0.32,
-     "pnl": -1191.4
-    },
-    {
-     "band": "40-60c",
-     "buys": 11323,
-     "won": 0.493,
-     "paid": 0.498,
-     "pnl": -3364.2
-    },
-    {
-     "band": "60-80c",
-     "buys": 10218,
-     "won": 0.716,
-     "paid": 0.686,
-     "pnl": 3632.5
-    },
-    {
-     "band": "80-95c",
-     "buys": 5787,
-     "won": 0.891,
-     "paid": 0.872,
-     "pnl": 2019.8
-    },
-    {
-     "band": "95-100c",
-     "buys": 1294,
-     "won": 0.944,
-     "paid": 0.964,
-     "pnl": -968.9
-    }
-   ],
-   "style": [
-    "bot-like bursts",
-    "event day"
-   ]
-  },
-  "0x3b891937cab6ec81366eba8139c3c9dd1d15fe5b": {
-   "name": "Vic234",
-   "month_pnl": 25737,
-   "all_pnl": null,
-   "trades_temp": 1539,
-   "trades_other": 131,
-   "settled_buys": 398,
-   "bought": 7770,
-   "pnl": 2816,
-   "ret": 36.2,
-   "pnl_h1": 0,
-   "pnl_h2": 2816,
-   "yes_share": 10,
-   "avg_price": 42.8,
-   "sell_pct": 0,
-   "leads": {
-    "0": 3035,
-    "1": 4734
-   },
-   "local_hours": [
-    7,
-    4,
-    6,
-    3
-   ],
-   "burst_share": 44,
-   "pnl_taker": 2412,
-   "pnl_maker": 404,
-   "maker_share": 39,
-   "burst_slots_utc": [
-    "12:10",
-    "13:30",
-    "23:00",
-    "00:00",
-    "12:30"
-   ],
-   "bands": [
-    {
-     "band": "0-10c",
-     "buys": 40,
-     "won": 0.0,
-     "paid": 0.046,
-     "pnl": -62.7
-    },
-    {
-     "band": "10-25c",
-     "buys": 14,
-     "won": 0.0,
-     "paid": 0.234,
-     "pnl": -185.5
-    },
-    {
-     "band": "25-40c",
-     "buys": 90,
-     "won": 0.078,
-     "paid": 0.289,
-     "pnl": 1034.7
-    },
-    {
-     "band": "40-60c",
-     "buys": 219,
-     "won": 0.708,
-     "paid": 0.518,
-     "pnl": 1639.9
-    },
-    {
-     "band": "60-80c",
-     "buys": 22,
-     "won": 0.727,
-     "paid": 0.687,
-     "pnl": 320.8
-    },
-    {
-     "band": "80-95c",
-     "buys": 13,
-     "won": 1.0,
-     "paid": 0.831,
-     "pnl": 68.5
-    }
-   ],
-   "style": [
-    "bot-like bursts",
-    "day(s) before"
-   ],
-   "copy": {
-    "n": 145,
-    "sampled": 145,
-    "own": 20.36,
-    "copy_1h": 11.56,
-    "t_1h": 0.78,
-    "copy_3h": 15.22,
-    "t_3h": 0.88
-   }
-  },
   "0x9b7b804c3bf0342ea073c30244a0d0228e7bec5b": {
    "name": "Sylar012",
-   "month_pnl": 24853,
+   "month_pnl": 40927,
    "all_pnl": null,
-   "trades_temp": 6244,
-   "trades_other": 254,
-   "settled_buys": 5976,
-   "bought": 432510,
-   "pnl": 528,
+   "trades_temp": 6732,
+   "trades_other": 249,
+   "settled_buys": 6291,
+   "bought": 461337,
+   "pnl": 530,
    "ret": 0.1,
-   "pnl_h1": 275,
-   "pnl_h2": 254,
-   "yes_share": 34,
+   "pnl_h1": 253,
+   "pnl_h2": 277,
+   "yes_share": 36,
    "avg_price": 99.9,
    "sell_pct": 0,
    "leads": {
-    "-1": 21574,
-    "0": 410937
+    "-1": 26504,
+    "0": 434834
    },
    "local_hours": [
     23,
@@ -499,25 +101,18 @@
     17,
     18
    ],
-   "burst_share": 13,
-   "pnl_taker": 226,
-   "pnl_maker": 302,
-   "maker_share": 66,
+   "burst_share": 12,
+   "pnl_taker": 203,
+   "pnl_maker": 328,
+   "maker_share": 68,
    "burst_slots_utc": [
-    "22:30",
     "15:30",
     "23:00",
+    "22:30",
     "06:50",
     "23:50"
    ],
    "bands": [
-    {
-     "band": "60-80c",
-     "buys": 1,
-     "won": 1.0,
-     "paid": 0.7,
-     "pnl": 0.0
-    },
     {
      "band": "80-95c",
      "buys": 2,
@@ -527,10 +122,10 @@
     },
     {
      "band": "95-100c",
-     "buys": 5973,
+     "buys": 6289,
      "won": 1.0,
      "paid": 0.999,
-     "pnl": 528.3
+     "pnl": 530.5
     }
    ],
    "style": [
@@ -538,324 +133,355 @@
     "event day"
    ]
   },
-  "0xad5353afe30c2da57709e2704ef3ccdcf67eef24": {
-   "name": "xtxpleasecallme",
-   "month_pnl": 23667,
-   "all_pnl": 59259,
-   "trades_temp": 940,
-   "trades_other": 38695,
-   "settled_buys": 862,
-   "bought": 5199,
-   "pnl": -6,
-   "ret": -0.1,
-   "pnl_h1": 14,
-   "pnl_h2": -20,
-   "yes_share": 23,
+  "0xce0b1054a2adb61a3efe8bcd42acc8d40154b974": {
+   "name": "241532532432",
+   "month_pnl": 32196,
+   "all_pnl": 146090,
+   "trades_temp": 50518,
+   "trades_other": 0,
+   "settled_buys": 45323,
+   "bought": 499869,
+   "pnl": -32,
+   "ret": -0.0,
+   "pnl_h1": -3817,
+   "pnl_h2": 3784,
+   "yes_share": 30,
    "avg_price": 52.4,
-   "sell_pct": 0,
+   "sell_pct": 1,
    "leads": {
-    "0": 2706,
-    "1": 2217,
-    "2": 276
+    "0": 322883,
+    "1": 176986
    },
    "local_hours": [
-    12,
-    11,
+    10,
+    9,
     13,
-    9
+    12
    ],
-   "burst_share": 0,
-   "pnl_taker": -8,
-   "pnl_maker": 3,
-   "maker_share": 93,
-   "burst_slots_utc": [],
+   "burst_share": 100,
+   "pnl_taker": 1729,
+   "pnl_maker": -1761,
+   "maker_share": 40,
+   "burst_slots_utc": [
+    "12:50",
+    "14:50",
+    "04:40",
+    "09:00",
+    "05:10"
+   ],
    "bands": [
     {
      "band": "0-10c",
-     "buys": 42,
-     "won": 0.024,
-     "paid": 0.078,
-     "pnl": -18.1
+     "buys": 2012,
+     "won": 0.081,
+     "paid": 0.058,
+     "pnl": 1284.4
     },
     {
      "band": "10-25c",
-     "buys": 114,
-     "won": 0.149,
-     "paid": 0.169,
-     "pnl": -28.4
+     "buys": 5769,
+     "won": 0.169,
+     "paid": 0.176,
+     "pnl": 8.9
     },
     {
      "band": "25-40c",
-     "buys": 168,
-     "won": 0.298,
-     "paid": 0.323,
-     "pnl": -15.9
+     "buys": 6887,
+     "won": 0.307,
+     "paid": 0.32,
+     "pnl": -2156.8
     },
     {
      "band": "40-60c",
-     "buys": 167,
-     "won": 0.497,
-     "paid": 0.503,
-     "pnl": -2.7
+     "buys": 11733,
+     "won": 0.487,
+     "paid": 0.499,
+     "pnl": -3469.2
     },
     {
      "band": "60-80c",
-     "buys": 186,
-     "won": 0.64,
-     "paid": 0.68,
-     "pnl": -29.4
+     "buys": 11222,
+     "won": 0.71,
+     "paid": 0.687,
+     "pnl": 2542.6
     },
     {
      "band": "80-95c",
-     "buys": 172,
-     "won": 0.936,
-     "paid": 0.882,
-     "pnl": 90.3
+     "buys": 6457,
+     "won": 0.888,
+     "paid": 0.872,
+     "pnl": 1992.7
     },
     {
      "band": "95-100c",
-     "buys": 13,
-     "won": 0.923,
-     "paid": 0.979,
-     "pnl": -1.3
-    }
-   ],
-   "style": [
-    "mostly maker"
-   ]
-  },
-  "0xa3c7578db2f51c3e2e69fc81c04feb36d7e7af62": {
-   "name": "johnbuchanan69",
-   "month_pnl": 18658,
-   "all_pnl": null,
-   "trades_temp": 649,
-   "trades_other": 1803,
-   "settled_buys": 570,
-   "bought": 119952,
-   "pnl": -1052,
-   "ret": -0.9,
-   "pnl_h1": -675,
-   "pnl_h2": -376,
-   "yes_share": 0,
-   "avg_price": 98.6,
-   "sell_pct": 2,
-   "leads": {
-    "0": 42828,
-    "1": 77124
-   },
-   "local_hours": [
-    22,
-    15,
-    19,
-    10
-   ],
-   "burst_share": 84,
-   "pnl_taker": -896,
-   "pnl_maker": -155,
-   "maker_share": 4,
-   "burst_slots_utc": [
-    "11:40",
-    "23:40",
-    "20:00",
-    "19:40",
-    "01:00"
-   ],
-   "bands": [
-    {
-     "band": "95-100c",
-     "buys": 570,
-     "won": 0.97,
-     "paid": 0.986,
-     "pnl": -1047.1
+     "buys": 1243,
+     "won": 0.96,
+     "paid": 0.964,
+     "pnl": -225.1
     }
    ],
    "style": [
     "bot-like bursts",
-    "day(s) before",
-    "NO on near-certain buckets"
+    "event day"
    ]
   },
-  "0x65f7226a82e093e5115e47ec2f4f7e733cd28b98": {
-   "name": "0x65f7226a82e093e5115e47ec2f4f7e733cd28b98",
-   "month_pnl": 17604,
-   "all_pnl": 222677,
-   "trades_temp": 11854,
-   "trades_other": 0,
-   "settled_buys": 8807,
-   "bought": 238012,
-   "pnl": 3001,
-   "ret": 1.3,
-   "pnl_h1": 2969,
-   "pnl_h2": 31,
-   "yes_share": 37,
-   "avg_price": 53.8,
-   "sell_pct": 16,
+  "0xbc0242268cc02d536b897deb2fa84dd8f739b311": {
+   "name": "moodydeer4272",
+   "month_pnl": 28866,
+   "all_pnl": null,
+   "trades_temp": 1803,
+   "trades_other": 13,
+   "settled_buys": 505,
+   "bought": 11667,
+   "pnl": -525,
+   "ret": -4.5,
+   "pnl_h1": 0,
+   "pnl_h2": -525,
+   "yes_share": 25,
+   "avg_price": 50.4,
+   "sell_pct": 0,
    "leads": {
-    "0": 30274,
-    "1": 127597,
-    "2": 80141
+    "0": 2830,
+    "1": 8762,
+    "2": 75
    },
    "local_hours": [
-    14,
-    0,
-    21,
+    10,
+    9,
+    11,
     8
    ],
-   "burst_share": 52,
-   "pnl_taker": 1474,
-   "pnl_maker": 1527,
-   "maker_share": 45,
+   "burst_share": 64,
+   "pnl_taker": -525,
+   "pnl_maker": 0,
+   "maker_share": 0,
    "burst_slots_utc": [
-    "19:00",
+    "23:00",
     "01:00",
-    "12:40",
-    "07:20",
-    "13:20"
+    "03:30",
+    "04:00",
+    "04:40"
    ],
    "bands": [
     {
      "band": "0-10c",
-     "buys": 6,
-     "won": 0.0,
-     "paid": 0.049,
-     "pnl": -160.7
+     "buys": 89,
+     "won": 0.034,
+     "paid": 0.048,
+     "pnl": -37.6
     },
     {
      "band": "10-25c",
-     "buys": 488,
-     "won": 0.232,
-     "paid": 0.202,
-     "pnl": 2297.5
+     "buys": 43,
+     "won": 0.14,
+     "paid": 0.181,
+     "pnl": -32.9
     },
     {
      "band": "25-40c",
-     "buys": 2380,
-     "won": 0.315,
-     "paid": 0.318,
-     "pnl": -4843.5
+     "buys": 82,
+     "won": 0.134,
+     "paid": 0.324,
+     "pnl": -808.9
     },
     {
      "band": "40-60c",
-     "buys": 2072,
-     "won": 0.514,
-     "paid": 0.505,
-     "pnl": 498.3
+     "buys": 53,
+     "won": 0.623,
+     "paid": 0.48,
+     "pnl": 98.7
     },
     {
      "band": "60-80c",
-     "buys": 2865,
-     "won": 0.697,
-     "paid": 0.697,
-     "pnl": 3648.7
+     "buys": 103,
+     "won": 0.748,
+     "paid": 0.715,
+     "pnl": 72.7
     },
     {
      "band": "80-95c",
-     "buys": 996,
-     "won": 0.896,
-     "paid": 0.846,
-     "pnl": 1227.9
+     "buys": 135,
+     "won": 0.844,
+     "paid": 0.866,
+     "pnl": 182.2
     }
    ],
    "style": [
     "bot-like bursts",
     "day(s) before"
+   ]
+  },
+  "0xb40e89677d59665d5188541ad860450a6e2a7cc9": {
+   "name": "Poligarch",
+   "month_pnl": 28229,
+   "all_pnl": 101033,
+   "trades_temp": 22893,
+   "trades_other": 8714,
+   "settled_buys": 21611,
+   "bought": 189924,
+   "pnl": -3141,
+   "ret": -1.7,
+   "pnl_h1": -284,
+   "pnl_h2": -2857,
+   "yes_share": 30,
+   "avg_price": 54.0,
+   "sell_pct": 0,
+   "leads": {
+    "0": 92804,
+    "1": 65976,
+    "2": 31144
+   },
+   "local_hours": [
+    13,
+    12,
+    11,
+    14
    ],
-   "copy": {
-    "n": 200,
-    "sampled": 200,
-    "own": 1.45,
-    "copy_1h": -1.99,
-    "t_1h": -0.42,
-    "copy_3h": -3.01,
-    "t_3h": -0.66
-   }
+   "burst_share": 100,
+   "pnl_taker": -1571,
+   "pnl_maker": -1570,
+   "maker_share": 42,
+   "burst_slots_utc": [
+    "22:50",
+    "07:00",
+    "19:30",
+    "02:30",
+    "03:20"
+   ],
+   "bands": [
+    {
+     "band": "0-10c",
+     "buys": 718,
+     "won": 0.081,
+     "paid": 0.068,
+     "pnl": 109.1
+    },
+    {
+     "band": "10-25c",
+     "buys": 2330,
+     "won": 0.16,
+     "paid": 0.176,
+     "pnl": -645.3
+    },
+    {
+     "band": "25-40c",
+     "buys": 3520,
+     "won": 0.305,
+     "paid": 0.325,
+     "pnl": -1288.2
+    },
+    {
+     "band": "40-60c",
+     "buys": 5303,
+     "won": 0.469,
+     "paid": 0.496,
+     "pnl": -2595.2
+    },
+    {
+     "band": "60-80c",
+     "buys": 5870,
+     "won": 0.71,
+     "paid": 0.696,
+     "pnl": 937.1
+    },
+    {
+     "band": "80-95c",
+     "buys": 3803,
+     "won": 0.864,
+     "paid": 0.861,
+     "pnl": 297.0
+    },
+    {
+     "band": "95-100c",
+     "buys": 67,
+     "won": 0.97,
+     "paid": 0.958,
+     "pnl": 44.8
+    }
+   ],
+   "style": [
+    "bot-like bursts"
+   ]
   },
   "0x4676402c899cf5bd1eee5230380a446e7f3de808": {
    "name": "Mich43l",
-   "month_pnl": 15092,
-   "all_pnl": 21336,
-   "trades_temp": 5004,
-   "trades_other": 452,
-   "settled_buys": 3638,
-   "bought": 32554,
-   "pnl": 5307,
-   "ret": 16.3,
-   "pnl_h1": 2,
-   "pnl_h2": 5306,
-   "yes_share": 52,
-   "avg_price": 40.0,
-   "sell_pct": 8,
+   "month_pnl": 22873,
+   "all_pnl": 38611,
+   "trades_temp": 6413,
+   "trades_other": 464,
+   "settled_buys": 4641,
+   "bought": 52949,
+   "pnl": 11235,
+   "ret": 21.2,
+   "pnl_h1": 266,
+   "pnl_h2": 10970,
+   "yes_share": 59,
+   "avg_price": 38.9,
+   "sell_pct": 10,
    "leads": {
-    "0": 5981,
-    "1": 22654,
-    "2": 3919
+    "0": 5588,
+    "1": 41961,
+    "2": 5400
    },
    "local_hours": [
     0,
     12,
-    11,
-    20
+    20,
+    11
    ],
-   "burst_share": 57,
-   "pnl_taker": 4429,
-   "pnl_maker": 878,
-   "maker_share": 19,
+   "burst_share": 66,
+   "pnl_taker": 11853,
+   "pnl_maker": -618,
+   "maker_share": 17,
    "burst_slots_utc": [
     "15:00",
+    "16:00",
+    "10:00",
     "12:50",
-    "20:40",
-    "13:00",
-    "01:50"
+    "16:50"
    ],
    "bands": [
     {
      "band": "0-10c",
-     "buys": 261,
-     "won": 0.065,
-     "paid": 0.072,
-     "pnl": 6.9
+     "buys": 307,
+     "won": 0.117,
+     "paid": 0.073,
+     "pnl": 1042.2
     },
     {
      "band": "10-25c",
-     "buys": 822,
-     "won": 0.175,
-     "paid": 0.172,
-     "pnl": 1146.1
+     "buys": 1113,
+     "won": 0.21,
+     "paid": 0.171,
+     "pnl": 4768.8
     },
     {
      "band": "25-40c",
-     "buys": 829,
-     "won": 0.352,
-     "paid": 0.316,
-     "pnl": 1250.7
+     "buys": 1116,
+     "won": 0.376,
+     "paid": 0.319,
+     "pnl": 2058.9
     },
     {
      "band": "40-60c",
-     "buys": 914,
-     "won": 0.532,
-     "paid": 0.487,
-     "pnl": 213.2
+     "buys": 1158,
+     "won": 0.493,
+     "paid": 0.482,
+     "pnl": -1177.7
     },
     {
      "band": "60-80c",
-     "buys": 636,
-     "won": 0.783,
-     "paid": 0.689,
-     "pnl": 1861.7
+     "buys": 762,
+     "won": 0.802,
+     "paid": 0.687,
+     "pnl": 3479.9
     },
     {
      "band": "80-95c",
-     "buys": 169,
-     "won": 0.911,
-     "paid": 0.843,
-     "pnl": 535.4
-    },
-    {
-     "band": "95-100c",
-     "buys": 7,
-     "won": 0.857,
-     "paid": 0.976,
-     "pnl": -8.9
+     "buys": 185,
+     "won": 0.914,
+     "paid": 0.844,
+     "pnl": 591.9
     }
    ],
    "style": [
@@ -865,31 +491,316 @@
    "copy": {
     "n": 200,
     "sampled": 200,
-    "own": 1.54,
-    "copy_1h": -0.37,
-    "t_1h": -0.09,
-    "copy_3h": -1.57,
-    "t_3h": -0.4
+    "own": 18.88,
+    "copy_1h": 17.49,
+    "t_1h": 2.04,
+    "copy_3h": 16.86,
+    "t_3h": 2.02
+   }
+  },
+  "0x65f7226a82e093e5115e47ec2f4f7e733cd28b98": {
+   "name": "0x65f7226a82e093e5115e47ec2f4f7e733cd28b98",
+   "month_pnl": 20409,
+   "all_pnl": 236752,
+   "trades_temp": 12304,
+   "trades_other": 0,
+   "settled_buys": 9283,
+   "bought": 244568,
+   "pnl": 4388,
+   "ret": 1.8,
+   "pnl_h1": 4283,
+   "pnl_h2": 105,
+   "yes_share": 36,
+   "avg_price": 54.1,
+   "sell_pct": 15,
+   "leads": {
+    "0": 29573,
+    "1": 131157,
+    "2": 83838
+   },
+   "local_hours": [
+    0,
+    14,
+    9,
+    8
+   ],
+   "burst_share": 54,
+   "pnl_taker": 4164,
+   "pnl_maker": 224,
+   "maker_share": 47,
+   "burst_slots_utc": [
+    "19:00",
+    "01:00",
+    "07:00",
+    "12:40",
+    "11:30"
+   ],
+   "bands": [
+    {
+     "band": "0-10c",
+     "buys": 5,
+     "won": 0.0,
+     "paid": 0.05,
+     "pnl": -165.4
+    },
+    {
+     "band": "10-25c",
+     "buys": 397,
+     "won": 0.234,
+     "paid": 0.206,
+     "pnl": 2085.9
+    },
+    {
+     "band": "25-40c",
+     "buys": 2628,
+     "won": 0.312,
+     "paid": 0.319,
+     "pnl": -3123.0
+    },
+    {
+     "band": "40-60c",
+     "buys": 2148,
+     "won": 0.492,
+     "paid": 0.503,
+     "pnl": -351.1
+    },
+    {
+     "band": "60-80c",
+     "buys": 3005,
+     "won": 0.701,
+     "paid": 0.697,
+     "pnl": 4664.0
+    },
+    {
+     "band": "80-95c",
+     "buys": 1100,
+     "won": 0.871,
+     "paid": 0.845,
+     "pnl": 623.5
+    }
+   ],
+   "style": [
+    "bot-like bursts",
+    "day(s) before"
+   ],
+   "copy": {
+    "n": 200,
+    "sampled": 200,
+    "own": -0.27,
+    "copy_1h": -3.35,
+    "t_1h": -0.78,
+    "copy_3h": -3.49,
+    "t_3h": -0.83
+   }
+  },
+  "0xeb1b3ef2729ab7be83e1337ec81f24467c7f87c0": {
+   "name": "0xeb1b3ef2729ab7be83e1337ec81f24467c7f87c0",
+   "month_pnl": 20221,
+   "all_pnl": 231380,
+   "trades_temp": 10520,
+   "trades_other": 0,
+   "settled_buys": 7747,
+   "bought": 200672,
+   "pnl": 13540,
+   "ret": 6.7,
+   "pnl_h1": 9558,
+   "pnl_h2": 3982,
+   "yes_share": 37,
+   "avg_price": 54.3,
+   "sell_pct": 17,
+   "leads": {
+    "0": 24599,
+    "1": 112122,
+    "2": 63951
+   },
+   "local_hours": [
+    8,
+    0,
+    19,
+    20
+   ],
+   "burst_share": 36,
+   "pnl_taker": 8402,
+   "pnl_maker": 5138,
+   "maker_share": 49,
+   "burst_slots_utc": [
+    "00:50",
+    "13:10",
+    "01:00",
+    "15:50",
+    "07:10"
+   ],
+   "bands": [
+    {
+     "band": "0-10c",
+     "buys": 3,
+     "won": 0.667,
+     "paid": 0.077,
+     "pnl": 375.5
+    },
+    {
+     "band": "10-25c",
+     "buys": 309,
+     "won": 0.207,
+     "paid": 0.208,
+     "pnl": -574.7
+    },
+    {
+     "band": "25-40c",
+     "buys": 2072,
+     "won": 0.325,
+     "paid": 0.318,
+     "pnl": 2595.3
+    },
+    {
+     "band": "40-60c",
+     "buys": 1897,
+     "won": 0.544,
+     "paid": 0.503,
+     "pnl": 4544.0
+    },
+    {
+     "band": "60-80c",
+     "buys": 2635,
+     "won": 0.769,
+     "paid": 0.693,
+     "pnl": 7288.2
+    },
+    {
+     "band": "80-95c",
+     "buys": 831,
+     "won": 0.893,
+     "paid": 0.847,
+     "pnl": 1207.9
+    }
+   ],
+   "style": [
+    "bot-like bursts",
+    "day(s) before"
+   ],
+   "copy": {
+    "n": 200,
+    "sampled": 200,
+    "own": 4.08,
+    "copy_1h": -0.58,
+    "t_1h": -0.12,
+    "copy_3h": -0.19,
+    "t_3h": -0.04
+   }
+  },
+  "0x3b891937cab6ec81366eba8139c3c9dd1d15fe5b": {
+   "name": "Vic234",
+   "month_pnl": 19924,
+   "all_pnl": 19664,
+   "trades_temp": 2290,
+   "trades_other": 175,
+   "settled_buys": 1621,
+   "bought": 32641,
+   "pnl": 8950,
+   "ret": 27.4,
+   "pnl_h1": 0,
+   "pnl_h2": 8950,
+   "yes_share": 10,
+   "avg_price": 37.4,
+   "sell_pct": 0,
+   "leads": {
+    "0": 5965,
+    "1": 13234,
+    "2": 13442
+   },
+   "local_hours": [
+    2,
+    7,
+    6,
+    12
+   ],
+   "burst_share": 70,
+   "pnl_taker": 7198,
+   "pnl_maker": 1752,
+   "maker_share": 33,
+   "burst_slots_utc": [
+    "11:00",
+    "12:10",
+    "13:10",
+    "13:50",
+    "22:50"
+   ],
+   "bands": [
+    {
+     "band": "0-10c",
+     "buys": 265,
+     "won": 0.0,
+     "paid": 0.063,
+     "pnl": -483.9
+    },
+    {
+     "band": "10-25c",
+     "buys": 185,
+     "won": 0.022,
+     "paid": 0.176,
+     "pnl": -851.4
+    },
+    {
+     "band": "25-40c",
+     "buys": 404,
+     "won": 0.252,
+     "paid": 0.322,
+     "pnl": -247.1
+    },
+    {
+     "band": "40-60c",
+     "buys": 591,
+     "won": 0.692,
+     "paid": 0.498,
+     "pnl": 9475.9
+    },
+    {
+     "band": "60-80c",
+     "buys": 123,
+     "won": 0.748,
+     "paid": 0.717,
+     "pnl": 1031.2
+    },
+    {
+     "band": "80-95c",
+     "buys": 53,
+     "won": 0.774,
+     "paid": 0.829,
+     "pnl": 24.8
+    }
+   ],
+   "style": [
+    "bot-like bursts",
+    "day(s) before"
+   ],
+   "copy": {
+    "n": 200,
+    "sampled": 200,
+    "own": 0.55,
+    "copy_1h": -1.74,
+    "t_1h": -0.22,
+    "copy_3h": 0.27,
+    "t_3h": 0.03
    }
   },
   "0x3970ce9259501e736a4a1bfcd6e643d68a28f56b": {
    "name": "0x3970ce",
-   "month_pnl": 14451,
+   "month_pnl": 16047,
    "all_pnl": null,
-   "trades_temp": 2427,
-   "trades_other": 142,
-   "settled_buys": 2279,
-   "bought": 122471,
-   "pnl": 75,
-   "ret": 0.1,
-   "pnl_h1": -55,
-   "pnl_h2": 130,
-   "yes_share": 27,
+   "trades_temp": 2417,
+   "trades_other": 170,
+   "settled_buys": 2263,
+   "bought": 123875,
+   "pnl": 293,
+   "ret": 0.2,
+   "pnl_h1": 344,
+   "pnl_h2": -52,
+   "yes_share": 26,
    "avg_price": 98.9,
    "sell_pct": 4,
    "leads": {
-    "-1": 601,
-    "0": 121870
+    "-1": 381,
+    "0": 123494
    },
    "local_hours": [
     15,
@@ -898,26 +809,26 @@
     13
    ],
    "burst_share": 1,
-   "pnl_taker": 94,
-   "pnl_maker": -19,
-   "maker_share": 52,
+   "pnl_taker": 66,
+   "pnl_maker": 227,
+   "maker_share": 54,
    "burst_slots_utc": [
     "07:00"
    ],
    "bands": [
     {
      "band": "80-95c",
-     "buys": 63,
-     "won": 0.81,
-     "paid": 0.925,
-     "pnl": -88.0
+     "buys": 71,
+     "won": 0.859,
+     "paid": 0.922,
+     "pnl": 89.5
     },
     {
      "band": "95-100c",
-     "buys": 2216,
-     "won": 0.996,
+     "buys": 2192,
+     "won": 0.997,
      "paid": 0.991,
-     "pnl": 158.9
+     "pnl": 206.2
     }
    ],
    "style": [
@@ -927,7 +838,7 @@
   },
   "0x47069688cd38270b55571fa713e69c547f16419e": {
    "name": "flakyalpaca7064",
-   "month_pnl": 13711,
+   "month_pnl": 14006,
    "all_pnl": null,
    "trades_temp": 109,
    "trades_other": 0,
@@ -966,69 +877,111 @@
     "YES at low prices"
    ]
   },
-  "0xae6d1b5181d17157c6111fc574a3ff6b1a45ded2": {
-   "name": "0xAE6d1b5181d17157c6111fC574a3ff6b1A45DED2-1770555317426",
-   "month_pnl": 8348,
-   "all_pnl": null,
-   "trades_temp": 771,
-   "trades_other": 136,
-   "settled_buys": 713,
-   "bought": 118544,
-   "pnl": 174,
-   "ret": 0.1,
-   "pnl_h1": 131,
-   "pnl_h2": 43,
-   "yes_share": 0,
-   "avg_price": 99.9,
+  "0xad5353afe30c2da57709e2704ef3ccdcf67eef24": {
+   "name": "xtxpleasecallme",
+   "month_pnl": 10856,
+   "all_pnl": 65696,
+   "trades_temp": 1061,
+   "trades_other": 37792,
+   "settled_buys": 1001,
+   "bought": 5974,
+   "pnl": 2,
+   "ret": 0.0,
+   "pnl_h1": 4,
+   "pnl_h2": -2,
+   "yes_share": 23,
+   "avg_price": 52.1,
    "sell_pct": 0,
    "leads": {
-    "0": 118544
+    "0": 3021,
+    "1": 2613,
+    "2": 339
    },
    "local_hours": [
-    14,
-    13,
-    16,
-    15
+    12,
+    11,
+    9,
+    13
    ],
    "burst_share": 0,
-   "pnl_taker": 37,
-   "pnl_maker": 136,
-   "maker_share": 69,
+   "pnl_taker": -8,
+   "pnl_maker": 11,
+   "maker_share": 94,
    "burst_slots_utc": [],
    "bands": [
     {
+     "band": "0-10c",
+     "buys": 47,
+     "won": 0.021,
+     "paid": 0.078,
+     "pnl": -22.8
+    },
+    {
+     "band": "10-25c",
+     "buys": 143,
+     "won": 0.133,
+     "paid": 0.17,
+     "pnl": -69.3
+    },
+    {
+     "band": "25-40c",
+     "buys": 189,
+     "won": 0.296,
+     "paid": 0.322,
+     "pnl": -34.2
+    },
+    {
+     "band": "40-60c",
+     "buys": 195,
+     "won": 0.492,
+     "paid": 0.502,
+     "pnl": -12.1
+    },
+    {
+     "band": "60-80c",
+     "buys": 219,
+     "won": 0.671,
+     "paid": 0.687,
+     "pnl": 16.0
+    },
+    {
+     "band": "80-95c",
+     "buys": 195,
+     "won": 0.944,
+     "paid": 0.881,
+     "pnl": 126.0
+    },
+    {
      "band": "95-100c",
-     "buys": 713,
-     "won": 1.0,
-     "paid": 0.999,
-     "pnl": 173.6
+     "buys": 13,
+     "won": 0.923,
+     "paid": 0.979,
+     "pnl": -1.3
     }
    ],
    "style": [
-    "mostly maker",
-    "event day",
-    "NO on near-certain buckets"
+    "mostly maker"
    ]
   },
   "0x279c5de35108afc30b99f09e595555b428e92b82": {
    "name": "0x279C5de35108AFC30b99f09e595555B428E92b82-1777882786715",
-   "month_pnl": 8277,
-   "all_pnl": 37484,
-   "trades_temp": 75090,
-   "trades_other": 24910,
-   "settled_buys": 33238,
-   "bought": 251514,
-   "pnl": 622,
-   "ret": 0.2,
+   "month_pnl": 10636,
+   "all_pnl": 40066,
+   "trades_temp": 74761,
+   "trades_other": 25239,
+   "settled_buys": 37849,
+   "bought": 280536,
+   "pnl": 1819,
+   "ret": 0.6,
    "pnl_h1": 0,
-   "pnl_h2": 622,
-   "yes_share": 28,
-   "avg_price": 46.9,
+   "pnl_h2": 1819,
+   "yes_share": 26,
+   "avg_price": 47.2,
    "sell_pct": 46,
    "leads": {
-    "0": 178074,
-    "1": 63735,
-    "2": 9705
+    "0": 191390,
+    "1": 75070,
+    "2": 14076
    },
    "local_hours": [
     13,
@@ -1037,65 +990,65 @@
     11
    ],
    "burst_share": 99,
-   "pnl_taker": 1034,
-   "pnl_maker": -412,
-   "maker_share": 64,
+   "pnl_taker": 430,
+   "pnl_maker": 1389,
+   "maker_share": 65,
    "burst_slots_utc": [
-    "06:50",
-    "23:00",
-    "05:10",
-    "08:10",
-    "09:30"
+    "22:50",
+    "08:50",
+    "14:10",
+    "18:50",
+    "20:40"
    ],
    "bands": [
     {
      "band": "0-10c",
-     "buys": 4181,
-     "won": 0.055,
+     "buys": 4497,
+     "won": 0.06,
      "paid": 0.05,
-     "pnl": 122.1
+     "pnl": 420.6
     },
     {
      "band": "10-25c",
-     "buys": 5150,
-     "won": 0.151,
-     "paid": 0.17,
-     "pnl": -1216.1
+     "buys": 5576,
+     "won": 0.15,
+     "paid": 0.172,
+     "pnl": -1216.7
     },
     {
      "band": "25-40c",
-     "buys": 4937,
-     "won": 0.356,
-     "paid": 0.323,
-     "pnl": 1615.4
+     "buys": 6066,
+     "won": 0.345,
+     "paid": 0.32,
+     "pnl": 1079.6
     },
     {
      "band": "40-60c",
-     "buys": 7409,
-     "won": 0.509,
+     "buys": 8526,
+     "won": 0.527,
      "paid": 0.492,
-     "pnl": 330.0
+     "pnl": 1624.9
     },
     {
      "band": "60-80c",
-     "buys": 5755,
-     "won": 0.74,
+     "buys": 6731,
+     "won": 0.754,
      "paid": 0.693,
-     "pnl": 2774.2
+     "pnl": 4260.7
     },
     {
      "band": "80-95c",
-     "buys": 3599,
-     "won": 0.936,
+     "buys": 4071,
+     "won": 0.91,
      "paid": 0.875,
-     "pnl": 4852.5
+     "pnl": 3380.3
     },
     {
      "band": "95-100c",
-     "buys": 2207,
+     "buys": 2382,
      "won": 0.997,
      "paid": 0.97,
-     "pnl": 2100.1
+     "pnl": 2204.5
     }
    ],
    "style": [
@@ -1104,97 +1057,12 @@
     "event day"
    ]
   },
-  "0x881713021866ab84467b2b552b6cd7a51ac9cda8": {
-   "name": "BeginnersLuck2",
-   "month_pnl": 7985,
-   "all_pnl": 27424,
-   "trades_temp": 6222,
-   "trades_other": 8,
-   "settled_buys": 5879,
-   "bought": 348019,
-   "pnl": 970,
-   "ret": 0.3,
-   "pnl_h1": 765,
-   "pnl_h2": 205,
-   "yes_share": 30,
-   "avg_price": 98.6,
-   "sell_pct": 3,
-   "leads": {
-    "-1": 556,
-    "0": 347463
-   },
-   "local_hours": [
-    14,
-    15,
-    13,
-    16
-   ],
-   "burst_share": 44,
-   "pnl_taker": 990,
-   "pnl_maker": -19,
-   "maker_share": 34,
-   "burst_slots_utc": [
-    "14:40",
-    "12:50",
-    "21:30",
-    "10:20",
-    "14:30"
-   ],
-   "bands": [
-    {
-     "band": "0-10c",
-     "buys": 3,
-     "won": 0.0,
-     "paid": 0.055,
-     "pnl": -2.6
-    },
-    {
-     "band": "10-25c",
-     "buys": 4,
-     "won": 0.5,
-     "paid": 0.177,
-     "pnl": 34.3
-    },
-    {
-     "band": "40-60c",
-     "buys": 21,
-     "won": 0.667,
-     "paid": 0.522,
-     "pnl": 149.3
-    },
-    {
-     "band": "60-80c",
-     "buys": 57,
-     "won": 0.754,
-     "paid": 0.719,
-     "pnl": 24.5
-    },
-    {
-     "band": "80-95c",
-     "buys": 207,
-     "won": 0.937,
-     "paid": 0.908,
-     "pnl": 82.9
-    },
-    {
-     "band": "95-100c",
-     "buys": 5587,
-     "won": 0.997,
-     "paid": 0.995,
-     "pnl": 463.1
-    }
-   ],
-   "style": [
-    "bot-like bursts",
-    "event day"
-   ]
-  },
-  "0x682dbb961b8b4c4c99d9d56557d5ad68847e4cd6": {
-   "name": "St3f",
-   "month_pnl": 7642,
-   "all_pnl": 9737,
+  "0xd71c1719cd923d7f6796451dcc173abdc0f5c4c5": {
+   "name": "edwardmarkfly",
+   "month_pnl": 9969,
+   "all_pnl": 9935,
    "trades_temp": 0,
-   "trades_other": 1754,
+   "trades_other": 391,
    "settled_buys": 0,
    "bought": 0,
    "pnl": 0,
@@ -1214,230 +1082,285 @@
    "bands": [],
    "style": []
   },
-  "0xecfffc9a5561ca7588740d47d7da43ea473b5645": {
-   "name": "HWReborn",
-   "month_pnl": 6690,
-   "all_pnl": 22824,
-   "trades_temp": 4106,
-   "trades_other": 0,
-   "settled_buys": 3742,
-   "bought": 45499,
-   "pnl": -89,
-   "ret": -0.2,
-   "pnl_h1": 122,
-   "pnl_h2": -211,
-   "yes_share": 29,
-   "avg_price": 47.5,
-   "sell_pct": 0,
+  "0x682dbb961b8b4c4c99d9d56557d5ad68847e4cd6": {
+   "name": "St3f",
+   "month_pnl": 9734,
+   "all_pnl": 9868,
+   "trades_temp": 0,
+   "trades_other": 2114,
+   "settled_buys": 0,
+   "bought": 0,
+   "pnl": 0,
+   "ret": null,
+   "pnl_h1": 0,
+   "pnl_h2": 0,
+   "yes_share": null,
+   "avg_price": null,
+   "sell_pct": null,
+   "leads": {},
+   "local_hours": [],
+   "burst_share": null,
+   "pnl_taker": 0,
+   "pnl_maker": 0,
+   "maker_share": null,
+   "burst_slots_utc": [],
+   "bands": [],
+   "style": []
+  },
+  "0x881713021866ab84467b2b552b6cd7a51ac9cda8": {
+   "name": "BeginnersLuck2",
+   "month_pnl": 8395,
+   "all_pnl": 27585,
+   "trades_temp": 5584,
+   "trades_other": 6,
+   "settled_buys": 5271,
+   "bought": 320034,
+   "pnl": 584,
+   "ret": 0.2,
+   "pnl_h1": 848,
+   "pnl_h2": -263,
+   "yes_share": 30,
+   "avg_price": 98.6,
+   "sell_pct": 2,
    "leads": {
-    "0": 2747,
-    "1": 21189,
-    "2": 21563
+    "-1": 779,
+    "0": 319254
    },
    "local_hours": [
-    21,
-    3,
+    15,
     14,
-    2
+    13,
+    16
    ],
-   "burst_share": 100,
-   "pnl_taker": -89,
-   "pnl_maker": 0,
-   "maker_share": 0,
+   "burst_share": 41,
+   "pnl_taker": 509,
+   "pnl_maker": 75,
+   "maker_share": 32,
    "burst_slots_utc": [
-    "13:10",
-    "07:10",
-    "19:10",
-    "18:50",
-    "01:10"
+    "14:50",
+    "14:40",
+    "19:50",
+    "12:50",
+    "17:10"
    ],
    "bands": [
     {
      "band": "0-10c",
-     "buys": 268,
-     "won": 0.03,
-     "paid": 0.06,
-     "pnl": -273.0
+     "buys": 2,
+     "won": 0.0,
+     "paid": 0.062,
+     "pnl": -1.6
     },
     {
      "band": "10-25c",
-     "buys": 748,
-     "won": 0.168,
-     "paid": 0.173,
-     "pnl": -298.6
-    },
-    {
-     "band": "25-40c",
-     "buys": 708,
-     "won": 0.292,
-     "paid": 0.313,
-     "pnl": -240.2
+     "buys": 5,
+     "won": 0.4,
+     "paid": 0.175,
+     "pnl": 31.4
     },
     {
      "band": "40-60c",
-     "buys": 662,
-     "won": 0.479,
-     "paid": 0.49,
-     "pnl": 65.0
+     "buys": 24,
+     "won": 0.708,
+     "paid": 0.522,
+     "pnl": 154.5
     },
     {
      "band": "60-80c",
-     "buys": 618,
-     "won": 0.71,
-     "paid": 0.692,
-     "pnl": 327.0
+     "buys": 51,
+     "won": 0.745,
+     "paid": 0.712,
+     "pnl": -0.0
     },
     {
      "band": "80-95c",
-     "buys": 738,
-     "won": 0.905,
-     "paid": 0.891,
-     "pnl": 330.9
+     "buys": 175,
+     "won": 0.886,
+     "paid": 0.907,
+     "pnl": -64.5
+    },
+    {
+     "band": "95-100c",
+     "buys": 5014,
+     "won": 0.996,
+     "paid": 0.995,
+     "pnl": 325.1
     }
    ],
    "style": [
     "bot-like bursts",
-    "day(s) before"
+    "event day"
    ]
   },
-  "0x333af1947bead3fb01271a6b55875c12fcbc75c1": {
-   "name": "quadratic1",
-   "month_pnl": 6604,
+  "0xb3a4b7b20aed19baf3e2205221034aef017fee37": {
+   "name": "ereborminer",
+   "month_pnl": 7767,
    "all_pnl": null,
-   "trades_temp": 2840,
-   "trades_other": 0,
-   "settled_buys": 2741,
-   "bought": 226346,
-   "pnl": 277,
+   "trades_temp": 3910,
+   "trades_other": 445,
+   "settled_buys": 3747,
+   "bought": 237798,
+   "pnl": 449,
+   "ret": 0.2,
+   "pnl_h1": 302,
+   "pnl_h2": 148,
+   "yes_share": 26,
+   "avg_price": 99.5,
+   "sell_pct": 0,
+   "leads": {
+    "0": 220326,
+    "1": 17472
+   },
+   "local_hours": [
+    16,
+    18,
+    17,
+    11
+   ],
+   "burst_share": 51,
+   "pnl_taker": 303,
+   "pnl_maker": 146,
+   "maker_share": 5,
+   "burst_slots_utc": [
+    "15:20",
+    "08:00",
+    "03:00",
+    "18:50",
+    "09:50"
+   ],
+   "bands": [
+    {
+     "band": "80-95c",
+     "buys": 83,
+     "won": 1.0,
+     "paid": 0.924,
+     "pnl": 155.1
+    },
+    {
+     "band": "95-100c",
+     "buys": 3664,
+     "won": 0.999,
+     "paid": 0.997,
+     "pnl": 299.2
+    }
+   ],
+   "style": [
+    "bot-like bursts",
+    "event day"
+   ]
+  },
+  "0xae6d1b5181d17157c6111fc574a3ff6b1a45ded2": {
+   "name": "0xAE6d1b5181d17157c6111fC574a3ff6b1A45DED2-1770555317426",
+   "month_pnl": 7626,
+   "all_pnl": null,
+   "trades_temp": 654,
+   "trades_other": 85,
+   "settled_buys": 596,
+   "bought": 91672,
+   "pnl": 133,
    "ret": 0.1,
-   "pnl_h1": 142,
-   "pnl_h2": 135,
+   "pnl_h1": 117,
+   "pnl_h2": 16,
    "yes_share": 0,
    "avg_price": 99.9,
    "sell_pct": 0,
    "leads": {
-    "-1": 979,
-    "0": 225367
+    "0": 91672
    },
    "local_hours": [
     14,
     13,
-    12,
-    15
+    15,
+    18
    ],
-   "burst_share": 2,
-   "pnl_taker": 171,
-   "pnl_maker": 107,
-   "maker_share": 47,
-   "burst_slots_utc": [
-    "18:50"
-   ],
+   "burst_share": 0,
+   "pnl_taker": 27,
+   "pnl_maker": 106,
+   "maker_share": 71,
+   "burst_slots_utc": [],
    "bands": [
     {
      "band": "95-100c",
-     "buys": 2741,
+     "buys": 596,
      "won": 1.0,
      "paid": 0.999,
-     "pnl": 277.0
+     "pnl": 132.8
     }
    ],
    "style": [
+    "mostly maker",
     "event day",
     "NO on near-certain buckets"
    ]
   },
-  "0x1d5e0de9cef9c2df5b24ae3ca7828a749cbe64dd": {
-   "name": "bigfunky",
-   "month_pnl": 6470,
+  "0x41cbc73a8407e16bfb074440d6b22a76b9a98fc5": {
+   "name": "popopopopop",
+   "month_pnl": 6361,
    "all_pnl": null,
-   "trades_temp": 4542,
-   "trades_other": 622,
-   "settled_buys": 3313,
-   "bought": 20515,
-   "pnl": -19,
-   "ret": -0.1,
-   "pnl_h1": 483,
-   "pnl_h2": -501,
-   "yes_share": 44,
-   "avg_price": 37.9,
-   "sell_pct": 17,
+   "trades_temp": 1246,
+   "trades_other": 126,
+   "settled_buys": 1196,
+   "bought": 84799,
+   "pnl": 91,
+   "ret": 0.1,
+   "pnl_h1": 45,
+   "pnl_h2": 46,
+   "yes_share": 0,
+   "avg_price": 99.9,
+   "sell_pct": 0,
    "leads": {
-    "0": 4365,
-    "1": 10007,
-    "2": 6144
+    "0": 84799
    },
    "local_hours": [
-    1,
-    18,
-    16,
-    2
+    13,
+    12,
+    14,
+    11
    ],
-   "burst_share": 77,
-   "pnl_taker": -19,
-   "pnl_maker": 0,
-   "maker_share": 0,
-   "burst_slots_utc": [
-    "08:00",
-    "00:00",
-    "07:00",
-    "17:00",
-    "22:00"
-   ],
+   "burst_share": 0,
+   "pnl_taker": 42,
+   "pnl_maker": 50,
+   "maker_share": 56,
+   "burst_slots_utc": [],
    "bands": [
     {
-     "band": "0-10c",
-     "buys": 575,
-     "won": 0.05,
-     "paid": 0.072,
-     "pnl": -227.5
-    },
-    {
-     "band": "10-25c",
-     "buys": 967,
-     "won": 0.14,
-     "paid": 0.159,
-     "pnl": -214.9
-    },
-    {
-     "band": "25-40c",
-     "buys": 476,
-     "won": 0.288,
-     "paid": 0.321,
-     "pnl": 36.3
-    },
-    {
-     "band": "40-60c",
-     "buys": 444,
-     "won": 0.471,
-     "paid": 0.483,
-     "pnl": -177.7
-    },
-    {
-     "band": "60-80c",
-     "buys": 384,
-     "won": 0.667,
-     "paid": 0.699,
-     "pnl": -154.4
-    },
-    {
-     "band": "80-95c",
-     "buys": 301,
-     "won": 0.92,
-     "paid": 0.878,
-     "pnl": 167.6
-    },
-    {
      "band": "95-100c",
-     "buys": 166,
-     "won": 0.976,
-     "paid": 0.975,
-     "pnl": -2.6
+     "buys": 1196,
+     "won": 1.0,
+     "paid": 0.999,
+     "pnl": 91.4
     }
    ],
    "style": [
-    "bot-like bursts",
-    "day(s) before"
+    "mostly maker",
+    "event day",
+    "NO on near-certain buckets"
    ]
+  },
+  "0x7bd9019211677f5db6e221d6a6da030ebcd0bd75": {
+   "name": "fElon",
+   "month_pnl": 6304,
+   "all_pnl": null,
+   "trades_temp": 0,
+   "trades_other": 480,
+   "settled_buys": 0,
+   "bought": 0,
+   "pnl": 0,
+   "ret": null,
+   "pnl_h1": 0,
+   "pnl_h2": 0,
+   "yes_share": null,
+   "avg_price": null,
+   "sell_pct": null,
+   "leads": {},
+   "local_hours": [],
+   "burst_share": null,
+   "pnl_taker": 0,
+   "pnl_maker": 0,
+   "maker_share": null,
+   "burst_slots_utc": [],
+   "bands": [],
+   "style": []
   }
  }
 }
