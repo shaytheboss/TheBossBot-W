@@ -321,6 +321,21 @@ reverted, and 23 places where sources conflict — is in
   "NO near 99¢" bots earn ~0% on temperature markets.
 - **Status:** adopted (research only; nothing trades).
 
+### R-2027-01-01-researcher · Wallet study: the Mich43l copy window closes one day after it opened
+- **Question:** scheduled run — does the copy result of R-2026-12-31-researcher hold?
+- **Data and method:** `research/reports/2027-01-01-wallets.md`, script `20_researcher_wallets.py`, 14 days from 18.12, top 20 wallets; 13 of 14 days shared with the 31.12 run.
+- **Copy, Mich43l:** +1 h +6.86¢ (t 1.07), +3 h +5.46¢ (t 0.86), against +17.49¢ (t 2.04) and +16.86¢ (t 2.02) on 31.12. The other three wallets are between −2.15¢ and +1.42¢, |t| < 0.4.
+- **Wallets:** Mich43l still meets the consistency rule (+$20,015 on $65,124, 30.7%, 5210 buys, halves $992 / $19,023; almost all recent). 0xeb1b3e… falls just under the 5% line (4.96%, halves $6,655 / $3,573), method unchanged.
+- **Decision:** no copy rule. The t > 2 reading did not survive a one-day shift of the window. §1 is unchanged.
+- **Status:** watch. The frozen rule (its taker buys after 31.12, at +1 h) is still to be scored; there is not enough new data yet.
+
+### R-2026-12-31-researcher · Wallet study: Mich43l, a marginal new consistent winner; its copy test crosses t 2 for the first time
+- **Data:** `research/reports/2026-12-31-wallets.md` — top 20 weather wallets by month P&L, temperature trades 17–31 Dec (14 days), maker and taker fills.
+- **Result:** Mich43l meets the consistency rule: +$11,235 on $52,949 (21.2%, 4641 buys), halves $266 / $10,970, so nearly all of it is recent. Buys mostly 1 day ahead, 66% in bursts, 59% YES at 38.9¢ on average, 83% taker. 0xeb1b3e… stays consistent (6.7%, halves $9,558 / $3,982), method unchanged.
+- **Copy, Mich43l:** +1 h +17.49¢ (t 2.04), +3 h +16.86¢ (t 2.02), after a 2¢ half-spread. The same test gave +6.71¢ (t 1.59) on 27.12 and −0.37¢ (t −0.09) on 29.12, on windows that mostly overlap. Best of four wallets tested; the other three are between −3.35¢ and −0.58¢, |t| < 1.
+- **Reading:** a candidate, not an edge. t is barely over 2, before any allowance for four wallets and a repeat every two days. §1 item 6 is unchanged.
+- **Status:** watch; nothing to act on. Next: score the frozen rule (copy its taker buys at +1 h) only on buys made after 31.12, also equal-weighted and without its three best events.
+
 ### R-2026-12-22b · Do the winners hold to the end? And a resting buy at their price
 - **Question (owner):** after buying, do they hold to settlement or exit on a trigger? If I rest a limit buy at the price they paid (it fills only sometimes), do I make money?
 - **Data:** the fills of R-2026-12-22a plus their `/activity` (MERGE, REDEEM, CONVERSION); the full market tape (`/trades?condition=…&taker_only=false`) of 259 + 278 markets. Script `research/scripts/46_wallet_exits_and_limit_copy.py`.
